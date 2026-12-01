@@ -1,0 +1,162 @@
+"""Command-line interface for Release Check."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Sequence
+
+from release_check.graph import ReleaseGraph
+from release_check.receipt import sign_verdict_receipt, verify_verdict_receipt
+from release_check.scanner import scan_release_directory
+from release_check.verdict import evaluate_release
+
+EXIT_CODES = {
+    "GO": 0,
+    "HOLD": 2,
+    "NO_GO": 3,
+}
+
+
+def _cmd_scan(args: argparse.Namespace) -> int:
+    graph = scan_release_directory(args.repo_dir)
+    out_path = Path(args.out)
+    graph.save_snapshot(out_path)
+    if args.cypher_out:
+        cpath = Path(args.cypher_out)
+        cpath.parent.mkdir(parents=True, exist_ok=True)
+        cpath.write_text(graph.export_cypher_seed(), encoding="utf-8")
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "release_id": graph.release_id,
+                "nodes": len(graph.nodes()),
+                "edges": len(graph.edges()),
+                "graph_digest": graph.graph_digest(),
+                "snapshot": str(out_path),
+            },
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
+def _cmd_check(args: argparse.Namespace) -> int:
+    target = Path(args.target)
+    if target.is_file() and target.suffix == ".json":
+        graph = ReleaseGraph.load_snapshot(target)
+    else:
+        graph = scan_release_directory(target)
+
+    report = evaluate_release(
+        graph,
+        db_path=args.db,
+        backend=args.backend,
+        replay=args.replay,
+    )
+
+    if args.cypher_out:
+        cpath = Path(args.cypher_out)
+        cpath.parent.mkdir(parents=True, exist_ok=True)
+        cpath.write_text(graph.export_cypher_seed(), encoding="utf-8")
+
+    if args.out:
+        opath = Path(args.out)
+        opath.parent.mkdir(parents=True, exist_ok=True)
+        opath.write_text(
+            json.dumps(report, sort_keys=True, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    if args.sign:
+        envelope = sign_verdict_receipt(
+            report,
+            key_path=args.key,
+            signed_by=args.signed_by,
+            signed_at="2026-12-01T00:00:00+00:00" if args.replay else None,
+        )
+        spath = Path(args.sign)
+        spath.parent.mkdir(parents=True, exist_ok=True)
+        spath.write_text(
+            json.dumps(envelope, sort_keys=True, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    print(
+        f"Release Check [{report['release_id']}]: {report['verdict']} "
+        f"(backend={report['backend']}, digest={report['graph_digest'][:23]}...)"
+    )
+    for name, count in report["summary"].items():
+        if count:
+            print(f"  - {name}: {count} ({report['checks'][name]['severity']})")
+    return EXIT_CODES.get(report["verdict"], 1)
+
+
+def _cmd_verify(args: argparse.Namespace) -> int:
+    path = Path(args.receipt)
+    try:
+        envelope = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"Attestation: INVALID (could not parse JSON: {exc})")
+        return 1
+    result = verify_verdict_receipt(envelope)
+    if result["valid"]:
+        print(f"Attestation: VALID")
+        print(f"  Signed by: {result['signed_by']}")
+        print(f"  Key ID:    {result['key_id']}")
+        print(f"  Verdict:   {result.get('verdict')}")
+        return 0
+    print(f"Attestation: INVALID ({result['reason']})")
+    return 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="release-check",
+        description="Graph-native release readiness checker built on Relate by Neo4j (.rl).",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_scan = sub.add_parser("scan", help="Scan a release directory into a canonical graph snapshot.")
+    p_scan.add_argument("repo_dir", help="Directory containing release-manifest.json and source files.")
+    p_scan.add_argument("--out", required=True, help="Output path for the canonical graph snapshot JSON.")
+    p_scan.add_argument("--cypher-out", help="Optional path to write the Cypher 25 seed script.")
+    p_scan.set_defaults(func=_cmd_scan)
+
+    p_check = sub.add_parser("check", help="Evaluate release readiness and compute GO / HOLD / NO_GO.")
+    p_check.add_argument("target", help="Release directory or previously saved graph snapshot JSON.")
+    p_check.add_argument("--db", help="Optional Relate .rl database file path.")
+    p_check.add_argument(
+        "--backend",
+        choices=("auto", "relate", "memory"),
+        default="auto",
+        help="Execution backend (default: auto).",
+    )
+    p_check.add_argument(
+        "--replay",
+        action="store_true",
+        help="Run deterministic offline replay (forces memory engine and fixed receipt timestamp).",
+    )
+    p_check.add_argument("--out", help="Optional output path for report.json.")
+    p_check.add_argument("--sign", help="Optional output path for an Ed25519 signed receipt JSON.")
+    p_check.add_argument("--key", help="Optional PEM path for the Ed25519 signing key.")
+    p_check.add_argument("--signed-by", help="Optional signer label (defaults to ed25519 key fingerprint).")
+    p_check.add_argument("--cypher-out", help="Optional path to write the Cypher 25 seed script.")
+    p_check.set_defaults(func=_cmd_check)
+
+    p_verify = sub.add_parser("verify", help="Verify a signed Release Check receipt offline.")
+    p_verify.add_argument("receipt", help="Path to signed receipt JSON file.")
+    p_verify.set_defaults(func=_cmd_verify)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

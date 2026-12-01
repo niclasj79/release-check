@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "release-check"
+version = "0.1.0"
+description = "Graph-native release readiness checker built on Relate by Neo4j (.rl) with Cypher 25 decision queries, deterministic --replay, and offline-verifiable Ed25519 receipts."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+relate = ["relate-db"]
+sign = ["cryptography>=42.0"]
+dev = ["pytest>=8.0", "cryptography>=42.0"]
+
+[project.scripts]
+release-check = "release_check.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
