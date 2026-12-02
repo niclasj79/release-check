@@ -25,6 +25,8 @@ jobs:
         id: gate
         run: |
           set +e
+          # Add --junit pytest.xml and/or --sarif semgrep.sarif from earlier CI steps;
+          # Markdown ADRs under docs/adr/ are auto-discovered with zero config.
           release-check check . \
             --from-git \
             --since origin/main \

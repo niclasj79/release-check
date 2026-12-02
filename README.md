@@ -24,8 +24,12 @@ release-check what-if demo/clean_release.rl --revoke-decision D-03
 # 4. Compare RC1 vs GA directly across two .rl databases (NO_GO -> GO, 5 checks resolved)
 release-check diff demo/failing_release.rl demo/clean_release.rl
 
-# 5. Audit a REAL Git repository (this repo itself!) from git log + live SHA-256 + Python AST symbols
-release-check check . --from-git --policy examples/self-check-policy.json --backend relate --format markdown
+# 5. Zero-config audit of ANY real Git repo (auto-discovers docs/adr/ + ingests JUnit XML & SARIF 2.1.0!)
+pytest --junitxml=pytest.xml
+release-check check . --from-git --junit pytest.xml --backend relate --format markdown
+
+# Or point at a repo with a real ADR vault (e.g. relatedb/relate's 682 ADRs!) — zero policy JSON needed:
+# release-check check /path/to/relate --from-git --since v1.5.0 --backend relate --db relate.rl
 
 # 6. Sign & verify an offline Ed25519 receipt (exits 0 = VALID)
 release-check check demo/failing_release.rl --sign failing.receipt.json
@@ -38,7 +42,7 @@ release-check verify failing.receipt.json
 
 - **Native `relate-db 1.5.0` backend verified at exact parity:** All six `queries/*.cypher` files — including nested `NOT EXISTS { ... }`, `COUNT { ... }`, and transitive `[:SUPERSEDES*1..16]` path queries — execute natively against `.rl` files via `relate-db 1.5.0` (`execute()` / `cursor.data()`, indexed `UNWIND` single-transaction seeding), verified row-for-row and path-for-path against the deterministic `--replay` memory evaluator across `check`, `what-if`, `explain`, and `diff` (`tests/test_release_check.py`).
 - **Inspectable persistent Relate databases included:** [`demo/failing_release.rl`](demo/failing_release.rl) (`NO_GO`, 24 nodes, indexed) and [`demo/clean_release.rl`](demo/clean_release.rl) (`GO`, 21 nodes, indexed) are committed in the repository and queried read-only in CI and tests.
-- **Works on real Git repositories and curated fixtures:** `--from-git` scans real `git log` history, computes live on-disk SHA-256 digests, extracts public symbols from Python (AST), Rust, and TypeScript/JavaScript sources, and overlays optional `release-policy.json` findings, waivers, doc claims, test suites, and artifacts (tested up to 405 commits / 3,050+ nodes in ~3.6 s end-to-end).
+- **Works zero-config on real Git repositories and standard CI artifacts:** `--from-git` scans real `git log` history, live on-disk SHA-256 digests, and Python (AST) / Rust / TypeScript-JS public symbols; automatically discovers Markdown ADRs (`docs/adr/`, supporting both Relate's YAML-frontmatter vault format and MADR/Nygard ADRs) plus doc citations; and natively imports **SARIF 2.1.0** (`--sarif`, CodeQL/Semgrep/Trivy/Bandit/Ruff) and **JUnit XML** (`--junit`, pytest/cargo nextest/Jest) — verified live with zero manual policy JSON on `relatedb/relate` (682 real ADRs, 149 docs, 1,693 symbols, 89 real multi-hop superseded ADR chains).
 - **Receipts cross-verify in `verify.html`:** `tests/test_release_check.py` verifies both a signed receipt (valid) and a tampered one (rejected) through a standalone browser `verify.html` under Node when `RELEASE_CHECK_VERIFY_HTML` is set.
 
 ---
@@ -143,7 +147,7 @@ Signed receipts follow the open `attestation_version: 1` (`portable_artifact`) E
 ## Tool Stack Disclosure
 
 - **Relate by Neo4j capabilities used:** Embedded `relate-db` (`1.5.0`) Python SDK (`relate.connect` read-only and read-write, `Connection.execute`, `Cursor.data`, `autocommit=False` / `commit` / `rollback`, `flush`), per-label `CREATE INDEX ... IF NOT EXISTS`, single-file persistent `.rl` graph storage (`demo/failing_release.rl`, `demo/clean_release.rl`), Cypher 25 multi-hop queries including nested `NOT EXISTS { ... }`, `COUNT { ... }`, and variable-length `[:SUPERSEDES*1..16]` path comprehensions (`queries/*.cypher`), transactional counterfactual Cypher mutations (`what-if`), and `relate` CLI / `relate serve` (MCP) read-only agent inspection workflows.
-- **Third-party libraries:** Python standard library (`ast`, `hashlib`, `json`, `subprocess`, `argparse`), optional `cryptography` (Ed25519 receipt signing & verification), and `pytest` (test suite).
+- **Third-party libraries:** Python standard library (`ast`, `hashlib`, `json`, `re`, `subprocess`, `argparse`, `xml.etree.ElementTree` for SARIF/JUnit/ADR ingestion), optional `cryptography` (Ed25519 receipt signing & verification), and `pytest` (test suite).
 - **AI / agentic coding tools used during development:** AI coding assistants (Gemini and Claude) were used for code drafting, test authoring, and documentation review; all code, Cypher queries, `relate-db 1.5.0` execution, transactional counterfactuals, and parity assertions were executed and verified locally via `pytest`.
 
 ## Project Brief & Team Coordination

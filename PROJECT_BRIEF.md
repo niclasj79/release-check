@@ -28,12 +28,12 @@ A hackathon judge should understand the problem, run one command, and inspect th
 ## 2. Current State (Honest Baseline — Dec 2, 2026)
 
 ### Already built and passing on `main`
-- **Graph model & scanner** (`src/release_check/scanner.py`) — reads `release-manifest.json` **or** real Git repositories (`--from-git`: `git log` commits, touched files, live on-disk SHA-256 hashes, Python AST symbols, per-target `DOCUMENTS.source_sha` binding, plus optional `release-policy.json` overlay).
-- **Native `relate-db 1.5.0` backend + verified parity** (`src/release_check/graph.py`) — executes all six Cypher 25 decision queries (`queries/*.cypher`, including transitive `[:SUPERSEDES*1..16]` lineage) natively against `.rl` files via indexed single-transaction `UNWIND` seeding and read-only `.rl` querying (`release-check check demo/failing_release.rl`), verified row-for-row and path-for-path against the deterministic `--replay` memory evaluator.
-- **Counterfactual simulation, entity explanation & release diffing** (`src/release_check/simulate.py`, `src/release_check/analyze.py`) — `release-check what-if` (transactional Cypher mutations + rollback without mutating disk `.rl`), `release-check explain`, and `release-check diff` across `.rl` files, directories, or snapshots.
-- **CI-ready outputs, workflows & persistent `.rl` demo stores** (`src/release_check/formatters.py`, `demo/failing_release.rl`, `demo/clean_release.rl`, `.github/workflows/ci.yml`, `examples/`) — `--format markdown|json` GitHub PR summaries, committed indexed `.rl` databases verified read-only, drop-in GitHub Actions gate template, and `examples/self-check-policy.json` auditing this repo itself.
-- **Verdict engine & Ed25519 receipts** (`src/release_check/verdict.py`, `src/release_check/receipt.py`) — schema-pinned `report.json` (`release-check-report/1`) with inline Cypher 25 query text (`cypher`) for offline `file://` viewing, plus offline Ed25519 receipts cross-verified under Node against standalone `verify.html`.
-- **CLI & test suite** (`src/release_check/cli.py`, `tests/test_release_check.py`) — starter fixtures (`fixture_repo/failing_release/`, `fixture_repo/clean_release/`) and 20 tests passing across native `relate-db 1.5.0` and cold replay environments.
+- **Zero-config real-toolchain scanner & importers** (`src/release_check/scanner.py`, `src/release_check/importers.py`) — reads `release-manifest.json` **or** any real Git repository (`--from-git`: `git log` commits, touched files, live SHA-256 hashes, Python AST + Rust + TS/JS public symbols), **auto-discovers Markdown ADRs** (both Relate vault YAML frontmatter `SUPERSEDES:` / `REFERENCES:` and MADR/Nygard ADRs + non-ADR doc citations), and natively imports **SARIF 2.1.0** (`--sarif`) security scans and **JUnit XML** (`--junit`) test suites — zero manual policy JSON required.
+- **Native `relate-db 1.5.0` & `relate` CLI v1.5.0 backends + verified parity** (`src/release_check/graph.py`) — all three backends (`relate-sdk`, `relate-cli`, `memory`) verified at exact parity across all six Cypher 25 queries (including transitive `[:SUPERSEDES*1..16]` chains), indexed single-transaction `UNWIND` seeding, and read-only `.rl` querying (`release-check check demo/failing_release.rl`).
+- **Counterfactual simulation, entity explanation & release diffing** (`src/release_check/simulate.py`, `src/release_check/analyze.py`) — `release-check what-if` (transactional Cypher mutations + rollback without mutating disk `.rl`), `release-check explain`, and `release-check diff`.
+- **CI-ready outputs, workflows & persistent `.rl` demo stores** (`src/release_check/formatters.py`, `demo/failing_release.rl`, `demo/clean_release.rl`, `.github/workflows/ci.yml`, `examples/`) — `--format markdown|json` GitHub PR summaries, committed indexed `.rl` databases, drop-in GitHub Actions gate, and `examples/self-check-policy.json`.
+- **Verdict engine & Ed25519 receipts** (`src/release_check/verdict.py`, `src/release_check/receipt.py`) — schema-pinned `report.json` (`release-check-report/1`) with inline Cypher 25 text (`cypher`), plus offline Ed25519 receipts cross-verified under Node against standalone `verify.html`.
+- **CLI & test suite** (`src/release_check/cli.py`, `tests/test_release_check.py`) — starter fixtures (`fixture_repo/failing_release/`, `fixture_repo/clean_release/`) and 22 tests passing with `relate-db 1.5.0` (20 cold).
 
 ### Remaining work before Dec 11 submission
 - **Niki (25%):** polish `fixture_repo/` + add `fixture_repo/hold_release/`, build standalone offline `viewer/index.html`, and run the Dec 9–10 cold-machine judge smoke (`SMOKE.md`).
@@ -108,18 +108,42 @@ The two starter fixtures (`fixture_repo/failing_release/` and `fixture_repo/clea
 >
 > **How to stay green:** Enrich prose/code/messages freely while keeping those IDs, paths, and counts intact — **and run `pytest -q` before opening your PR**. If you want to expand entity counts in `failing_release/`, flag it in your PR so Niclas updates the test pins in lockstep.
 
-### Deliverable 2: Static Single-File Viewer (`viewer/index.html`)
-Build a zero-backend, zero-CDN, single-file `viewer/index.html` that opens directly from `file://` (double-click in Chrome, Firefox, Edge, or Safari):
-- **Input:**
-  - Drag-and-drop zone + file picker for any `report.json` (`schema: "release-check-report/1"`).
-  - Built-in sample loader button(s) with embedded sample report(s) (e.g., `NO_GO` failing release — and optionally `HOLD` / `GO` toggles) so a judge sees it live in one click without hunting for files.
-  - Nice-to-have (optional): if someone drops a signed `receipt.json` (`attestation_version: 1` wrapping `payload`), gracefully unwrap `envelope.payload` and show a badge with `signed_by` / `key_id` (while noting cryptographic verification is done via `release-check verify` or `verify.html`).
-- **Required visual sections:**
-  1. **Verdict banner:** Prominent color-coded **`GO`** (green), **`HOLD`** (amber), or **`NO_GO`** (red), displaying `release_id`, `version`, `backend`, `replay` badge, truncated + copyable `graph_digest`, and top-line issue counts.
-  2. **Blast-radius summary cards:** Visual counts for `commits`, `files`, `symbols`, `doc_claims`, `test_suites`, `findings`, `decisions`, `artifacts`.
-  3. **Expandable evidence cards for all 5 hazard checks:** Group by `NO_GO` vs `HOLD`, show count + severity badge, and render each hit's metadata plus its multi-hop `path` array (e.g., `Release:rel-2.4.0-rc1 → Commit:c-101 → File:src/auth/rate_limit.py → Finding:F-01`) as a clean visual node chain.
-  4. **Collapsible Cypher query inspector:** List all 6 entries from `report.cypher_queries` with name, file path, `sha256` digest, and the full **Cypher 25 query text** (`cypher` field) shown in a clean collapsible code block so judges can read the exact multi-hop Cypher offline beside the evidence chains.
-- **Hard offline constraint:** **Zero external network requests.** No `http://`, `https://`, Google Fonts, CDN `<script src>`, or remote CSS. Everything (HTML, CSS, JS) lives inside `viewer/index.html`. Zero console errors on load and interaction.
+### Deliverable 2: Static Single-File Viewer (`viewer/index.html`) — Competition-Edge Requirements
+
+Build a **zero-backend, zero-build, zero-CDN, single-file `viewer/index.html`** that opens directly from `file://` (double-click in Chrome, Firefox, Edge, or Safari) with **zero network calls** and **zero console errors**.
+
+*Why this matters for judging:* The hackathon gallery has 144+ public entries (and ~25–30 in the code/ADR/impact lane), many with polished visual UIs. Judges skim entries in ~90 seconds. `viewer/index.html` is our single biggest lever for **visual memorability**, **Documentation & Reproducibility (15%)**, and **Creativity (10%)** — and the two Tier-2 features below give us capabilities virtually no rival in our lane has.
+
+#### Tier 1 — Required Baseline (must ship for Dec 8 integration)
+1. **Dual Drop-Zone & File Picker + Instant Scenario Switcher:**
+   - Drop or pick **either** a plain `report.json` (`schema: "release-check-report/1"`) **or** a signed `*.receipt.json` (`attestation_version: 1`, unwrapping `envelope.payload` automatically).
+   - **1-click built-in sample switcher** (embedded JSONs directly inside `viewer/index.html` so a judge sees it live in 3 seconds without hunting for files): **`NO_GO`** (`failing_release`), **`HOLD`** (`hold_release`), and **`GO`** (`clean_release`) — optionally plus a compact real-world multi-hop ADR sample (e.g., 3-hop `DocClaim -> ADR-0046 -> ADR-0116 -> ADR-0307`).
+2. **Prominent Verdict Banner:**
+   - Color-coded **`GO`** (green), **`HOLD`** (amber), or **`NO_GO`** (red) banner showing `release_id`, `version`, `backend` badge (`relate-sdk` / `relate-cli` / `memory`), `replay` pill, truncated + 1-click copyable `graph_digest`, and top-line `NO_GO` / `HOLD` totals.
+3. **Blast-Radius Summary Strip:**
+   - Compact cards for `commits`, `files`, `symbols`, `doc_claims`, `test_suites`, `findings`, `decisions`, and `artifacts`.
+4. **Expandable Hazard Evidence Cards (all 5 checks):**
+   - Grouped clearly into **`NO_GO` Blockers** (`unwaived_blockers`, `artifact_provenance_drift`) and **`HOLD` Review Gates** (`stale_doc_claims`, `superseded_references`, `untested_risk_surface`), showing count, severity badge, full hit metadata (including SHA-256 before/after diff on drift and old → governing decision titles on transitive chains), and the ordered multi-hop `path` pill chain (`Release:rel-2.4.0-rc1 → Commit:c-101 → File:src/auth/rate_limit.py → Finding:F-01`).
+5. **Inline Cypher 25 Query Inspector:**
+   - Collapsible (or side-by-side) query drawer listing all 6 entries from `report.cypher_queries` with name, file path, `sha256` digest, and the full **Cypher 25 source text** (`cypher` field, already embedded in `report.json` so zero `fetch()` calls are needed under `file://`). Clicking **"View Cypher"** on any hazard card should jump straight to that check's exact Cypher 25 query.
+
+#### Tier 2 — Competition Differentiators (what separates top-3 from the pack — align on these in Sync #1)
+1. **Interactive Multi-Hop Evidence Graph Canvas (zero-dependency SVG or HTML5 Canvas, ~150–250 lines):**
+   - Extract unique nodes (`Label:id`) and directed hop edges from `checks[*].hits[*].path` and render a crisp dark optical-glass **layered or concentric orbital graph** (e.g., `Release` at center/left → `Commit` / `Artifact` → `File` → `Finding` / `Decision` / `DocClaim`).
+   - **Interactive link to evidence cards:** Hovering or clicking any hazard card (or check filter) **illuminates that exact multi-hop chain** with glowing severity-colored paths (red = `NO_GO`, amber = `HOLD`) while dimming other nodes; clicking any node in the graph filters/highlights all hazard cards touching that entity.
+   - Keeps multi-hop chains visually iconic in our 2-minute demo video **while** keeping every file path, SHA-256, and Cypher query razor-legible beside it.
+2. **Built-In Offline Cryptographic Receipt Verifier + "Simulate 1-Byte Tamper" Button (WebCrypto API, ~60 lines, zero deps):**
+   - Virtually none of the ~25 rivals in our lane perform real cryptographic attestation in the browser.
+   - When a signed `*.receipt.json` is loaded (or via a 1-click **"Load Signed Receipt Sample"** button), verify **offline in the browser**:
+     1. Recompute canonical sorted compact UTF-8 JSON SHA-256 over `envelope.payload` and confirm exact match with `envelope.payload_hash`.
+     2. Confirm `key_id === "ed25519:" + sha256(raw_public_key).slice(0, 16)`.
+     3. Verify the Ed25519 signature over the canonical 7-field protected header (`attestation_version`, `payload_type`, `payload_hash`, `signed_at`, `signed_by`, `key_id`, `public_key`) using `crypto.subtle.importKey("raw", ..., { name: "Ed25519" }, ...)` + `crypto.subtle.verify("Ed25519", ...)` (with graceful fallback to SHA-256 payload integrity + note to run `release-check verify` if an older browser lacks WebCrypto Ed25519).
+   - Display a prominent **`CRYPTOGRAPHICALLY VERIFIED (Ed25519)`** green seal (`signed_by`, `key_id`, `signed_at`) **and** a 1-click **"Simulate 1-Byte Tamper"** demo button that flips `"NO_GO"` → `"GO"` in memory and re-verifies live, instantly turning the seal red (**`TAMPERED — payload hash mismatch`**) — plus a **"Reset"** button to restore the valid receipt.
+
+#### Tier 3 — Hard Constraints & Explicitly Out of Scope
+- **Zero external network requests:** No `http://`, `https://`, Google Fonts, CDN `<script src>`, or remote CSS. Everything (HTML, CSS, JS) lives inside `viewer/index.html`.
+- **Zero build step:** No `npm`, Vite, React, or Three.js — pure vanilla HTML/CSS/JS so cold-machine judge testing is literally double-clicking `viewer/index.html`.
+- **Accessible & clean:** Keyboard-navigable cards/tabs, readable contrast, and meaning never carried by color alone (explicit `NO_GO` / `HOLD` / `GO` and `VALID` / `TAMPERED` text badges).
 
 ### Deliverable 3: Cold-Machine Judge Smoke (`SMOKE.md`, Dec 9–10)
 After the Dec 8 integration merge (once Niclas's `relate-db 1.5.0` port and your fixtures + viewer are all on `main`), test from a **brand-new virtual environment** with zero pre-installed deps and commit a short `SMOKE.md` recording environment (OS, Python version, browser) and exact pass/fail for every step:
@@ -141,7 +165,7 @@ After the Dec 8 integration merge (once Niclas's `relate-db 1.5.0` port and your
 5. Offline viewer:
    - Open `viewer/index.html` directly via `file://` in a desktop browser (with DevTools Console + Network tab open).
    - Confirm zero network requests and zero console errors.
-   - Load `report-failing.json`, `report-hold.json`, and `report-clean.json` (plus the built-in sample) → all render cleanly with multi-hop path chains and Cypher digests.
+   - Load `report-failing.json`, `report-hold.json`, and `report-clean.json` (plus `failing.receipt.json` if Tier 2 verification is included, and the built-in samples) → all render cleanly with multi-hop path chains, Cypher 25 queries, and valid/tampered receipt states.
 
 ---
 
@@ -156,7 +180,7 @@ Placed at the root of each fixture directory (`fixture_repo/<name>/release-manif
 - `commits`: `[{id, message, author, committed_at, files: [relpath, ...]}]`
 - `findings`: `[{id, severity: "critical"|"high"|"medium"|"low", title, target_file, target_symbol}]`
 - `decisions`: `[{id, title, decided_at, waives_findings: [finding_id], supersedes: [decision_id]}]`
-- `doc_claims`: `[{id, doc_path, claim_text, verified_at, source_sha, targets: [file_path], references_decisions: [decision_id], superseded_by: null|claim_id}]` *(use `"@live"` for `source_sha` to bind to the first target's current on-disk SHA-256)*
+- `doc_claims`: `[{id, doc_path, claim_text, verified_at, source_sha, targets: [file_path], references_decisions: [decision_id], superseded_by: null|claim_id}]` *(use `"@live"` for `source_sha` to bind each `DOCUMENTS` edge to its target file's current on-disk SHA-256)*
 - `test_suites`: `[{id, name, status: "passed"|"failed"|"skipped", covers: [file_path]}]`
 - `artifacts`: `[{id, name, built_at, derived_from: [{file, input_sha256}]}]` *(use `"@live"` for `input_sha256` to bind cleanly to the file's current on-disk SHA-256)*
 
@@ -219,7 +243,16 @@ Placed at the root of each fixture directory (`fixture_repo/<name>/release-manif
 - `backend` is `"memory"`, `"relate-sdk"`, or `"relate-cli"`.
 - Every `path` is an ordered array of `"Label:id"` strings (length ≥ 3) suitable for rendering as a visual hop chain.
 
-### 6.3 CLI Exit Codes
+### 6.3 `*.receipt.json` (`attestation_version: 1` — Signed Receipt Contract)
+Generated via `release-check check ... --sign <path>` and verified by `src/release_check/receipt.py`:
+- Top-level fields: `attestation_version` (`1`), `payload_type` (`"portable_artifact"`), `payload_hash` (`"sha256:<64-hex>"`), `signed_at` (ISO-8601 UTC), `signed_by`, `key_id` (`"ed25519:<16-hex>"`), `public_key` (standard Base64 of raw 32-byte Ed25519 public key), `signature` (standard Base64 of raw 64-byte Ed25519 signature), and `payload` (the full `release-check-report/1` JSON object).
+- **Canonical JSON rule:** Recursive sorted object keys, compact separators (`","` and `":"`, zero whitespace), literal UTF-8 (`ensure_ascii=False`).
+- **Verification steps (for Tier 2 in `viewer/index.html`):**
+  1. `"sha256:" + hex(SHA-256(canonicalJsonBytes(envelope.payload))) === envelope.payload_hash`.
+  2. `"ed25519:" + hex(SHA-256(base64Decode(envelope.public_key))).slice(0, 16) === envelope.key_id`.
+  3. Verify `base64Decode(envelope.signature)` against `canonicalJsonBytes` of the 7-field protected header (`attestation_version`, `key_id`, `payload_hash`, `payload_type`, `public_key`, `signed_at`, `signed_by`) using WebCrypto `Ed25519`.
+
+### 6.4 CLI Exit Codes
 - `0` → `GO` (all checks clear) or `verify` returned `VALID`
 - `2` → `HOLD` (zero `NO_GO` findings, at least one `HOLD` finding)
 - `3` → `NO_GO` (unwaived critical/high blocker or artifact provenance drift)
