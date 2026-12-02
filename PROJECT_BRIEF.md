@@ -50,7 +50,7 @@ The repo is partitioned into **disjoint write scopes** so Niclas and Niki can wo
 | Area / Path | Owner | Scope & Responsibilities |
 |---|---|---|
 | `src/release_check/` | **Niclas (75%)** | Core engine, scanner, CLI, receipts, **`relate-db 1.5.0` backend port** (`execute()`/`cursor`), Relate-vs-memory parity |
-| `queries/*.cypher` | **Niclas (75%)** | Six Cypher 25 decision queries and syntax/output parity with `relate-db 1.5.0` |
+| `queries/*.cypher`, `demo/` | **Niclas (75%)** | Six Cypher 25 decision queries, dialect parity with `relate-db 1.5.0`, and committed inspectable `.rl` demo store |
 | `tests/` | **Niclas (75%)** | Unit/integration tests, Relate parity tests, receipt cross-check (Niki may add viewer/fixture tests on request) |
 | `pyproject.toml`, `README.md`, `LICENSE` | **Niclas (75%)** | Packaging, docs, repo metadata, public release flip |
 | Devpost, demo video, optional `verify.html` | **Niclas (75%)** | Devpost registration & submission, demo walkthrough recording, optional `verify.html` receipt cross-check |
@@ -72,17 +72,22 @@ The repo is partitioned into **disjoint write scopes** so Niclas and Niki can wo
    - Register the team/project on Devpost.
    - Add Niki as a collaborator on `niclasj79/release-check` and hold the short kickoff sync.
 2. **Port Relate backend to `relate-db 1.5.0` (target Dec 4–6; hard gate before Dec 9):**
-   - Update `RelateGraphStore._seed_relate_sdk()` and `run_query()` in `src/release_check/graph.py` from `Connection.query()` to the `relate-db 1.5.0` `execute()` / `cursor` API (and handle `QueryResult` / `Record` conversion cleanly, plus clean `close()`).
+   - Update `RelateGraphStore._seed_relate_sdk()` and `run_query()` in `src/release_check/graph.py` from `Connection.query()` to the `relate-db 1.5.0` `execute()` / `cursor` API (with clean `QueryResult` / `Record` normalization and `close()`).
    - Verify all six `queries/*.cypher` files execute natively against a real `.rl` file in `relate-db 1.5.0` (adjust Cypher dialect only if 1.5.0 rejects a clause, and keep memory evaluator in exact lockstep).
+   - Include each query's full Cypher 25 source text (`cypher`) in `report["cypher_queries"]` so `viewer/index.html` can render the exact Cypher offline from `file://` (browsers block local `fetch()` on `file://`).
    - Run a **Relate-vs-memory parity diff** across `failing_release/`, `clean_release/`, and `hold_release/`: assert identical verdicts, `summary`, `blast_radius`, and per-check `hits` (rows, columns, sort order, and `path` arrays).
-   - Add a `tests/` parity test that runs whenever `relate-db` is installed (and still keeps the clean skip/error test when `relate-db` is absent).
-   - Update `README.md` § Status once Relate 1.5.0 parity is green.
-3. **Receipts & optional `verify.html` cross-check (Dec 6–8):**
+   - Add a `tests/` parity test that runs whenever `relate-db` is installed (keeping the clean error test when `relate-db` is absent).
+3. **Real Git repo scanner + inspectable `.rl` store + MCP/CLI agent recipe (Dec 4–7):**
+   - Add a `--from-git` mode (`scan` / `check`) that reads real `git log` commits, touched files, and live on-disk SHA-256s from any Git repository (optionally overlaid with a lightweight `release-policy.json` for findings, waivers, doc claims, test suites, and artifacts), so Release Check works on real repositories (including self-checking `release-check` itself) — not just static fixtures.
+   - Commit a persistent, inspectable Relate `.rl` database under `demo/` (e.g., `demo/failing_release.rl`) so judges can immediately inspect the live graph with `relate --database` or `relate serve` (MCP).
+   - Document a concise `relate serve` (MCP) / `relate` CLI agent walkthrough in `README.md` showing an AI coding agent querying the `.rl` graph live (*"Why is this release NO_GO? What changes if we revoke D-03?"*).
+4. **Receipts & optional `verify.html` cross-check (Dec 6–8):**
    - Run `pytest` with `RELEASE_CHECK_VERIFY_HTML` pointed at a standalone `verify.html` to confirm browser receipt verification stays green.
-4. **Demo, Devpost write-up & submission (Dec 9–11):**
+5. **Devpost compliance pack, demo & submission (Dec 9–11):**
    - Review Niki's `SMOKE.md` and fix any cold-machine issues.
-   - Record the demo walkthrough (CLI + `.rl` Relate graph + `viewer/index.html` + signed receipt verification).
-   - Flip `niclasj79/release-check` public (if still private) and submit on Devpost by **Dec 11 18:00 CET** (hard cutoff **18:00 PST / Dec 12 03:00 CET**).
+   - Ensure `README.md` includes a clear **Tool Stack Disclosure** (Relate capabilities, third-party libraries, and AI/agentic tools used) and setup instructions pointing to the persistent `.rl` store.
+   - Record a crisp **1–2 minute** publicly accessible demo walkthrough (CLI + `.rl` Relate graph + `relate` MCP/CLI agent query + `viewer/index.html` + signed receipt verification).
+   - Flip `niclasj79/release-check` public, add the required GitHub topic tag **`relate`**, and submit on Devpost by **Dec 11 18:00 CET** (hard cutoff **18:00 PST / Dec 12 03:00 CET**).
 
 ---
 
@@ -115,7 +120,7 @@ Build a zero-backend, zero-CDN, single-file `viewer/index.html` that opens direc
   1. **Verdict banner:** Prominent color-coded **`GO`** (green), **`HOLD`** (amber), or **`NO_GO`** (red), displaying `release_id`, `version`, `backend`, `replay` badge, truncated + copyable `graph_digest`, and top-line issue counts.
   2. **Blast-radius summary cards:** Visual counts for `commits`, `files`, `symbols`, `doc_claims`, `test_suites`, `findings`, `decisions`, `artifacts`.
   3. **Expandable evidence cards for all 5 hazard checks:** Group by `NO_GO` vs `HOLD`, show count + severity badge, and render each hit's metadata plus its multi-hop `path` array (e.g., `Release:rel-2.4.0-rc1 → Commit:c-101 → File:src/auth/rate_limit.py → Finding:F-01`) as a clean visual node chain.
-  4. **Collapsible Cypher query inspector:** List all 6 entries from `report.cypher_queries` with name, file path, and `sha256` digest.
+  4. **Collapsible Cypher query inspector:** List all 6 entries from `report.cypher_queries` with name, file path, `sha256` digest, and the full **Cypher 25 query text** (`cypher` field) shown in a clean collapsible code block so judges can read the exact multi-hop Cypher offline beside the evidence chains.
 - **Hard offline constraint:** **Zero external network requests.** No `http://`, `https://`, Google Fonts, CDN `<script src>`, or remote CSS. Everything (HTML, CSS, JS) lives inside `viewer/index.html`. Zero console errors on load and interaction.
 
 ### Deliverable 3: Cold-Machine Judge Smoke (`SMOKE.md`, Dec 9–10)
@@ -192,7 +197,12 @@ Placed at the root of each fixture directory (`fixture_repo/<name>/release-manif
     "untested_risk_surface": { "severity": "HOLD", "count": 1, "hits": [] }
   },
   "cypher_queries": [
-    { "name": "unwaived_blockers", "file": "queries/unwaived_blockers.cypher", "sha256": "sha256:..." }
+    {
+      "name": "unwaived_blockers",
+      "file": "queries/unwaived_blockers.cypher",
+      "sha256": "sha256:...",
+      "cypher": "// Query 1: ...\nMATCH ..."
+    }
   ]
 }
 ```
