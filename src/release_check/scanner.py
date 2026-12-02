@@ -120,7 +120,9 @@ _LOW_RISK_EXTENSIONS: tuple[str, ...] = (
 
 def _infer_risk_tier(rel_path: str) -> str:
     norm = rel_path.lower()
-    if norm.startswith("docs/") or norm.endswith(_LOW_RISK_EXTENSIONS):
+    if norm.startswith(("docs/", "fixture_repo/", "fixtures/", "testdata/", "examples/")) or norm.endswith(
+        _LOW_RISK_EXTENSIONS
+    ):
         return "low"
     if norm.startswith(("queries/", "tests/")) or "/tests/" in norm:
         return "medium"

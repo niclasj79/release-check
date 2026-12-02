@@ -63,6 +63,7 @@
         "src/release_check/cli.py",
         "src/release_check/formatters.py",
         "src/release_check/graph.py",
+        "src/release_check/importers.py",
         "src/release_check/receipt.py",
         "src/release_check/scanner.py",
         "src/release_check/simulate.py",
