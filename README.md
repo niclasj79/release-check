@@ -6,15 +6,16 @@ Standalone Apache-2.0 package. Zero external service dependencies, zero cloud ca
 
 ## Status (read first)
 
-- **Every run so far used the built-in memory backend.** The Relate paths (the
-  `relate-db` SDK and the `relate` CLI) were written against their documented
-  API but have never run: neither was installed when this was built. The SDK
-  calls (`relate.connect(..., read_only=False)`, `.query(cypher, params)`) and
-  the CLI flags are unconfirmed.
+- **Every passing run so far used the built-in memory backend.** Against a real
+  `relate-db 1.5.0` install, the package installs cleanly, but `Connection`
+  exposes DB-API-style `execute()` / `cursor` rather than `.query()`, so
+  `src/release_check/graph.py` currently crashes on `--backend relate` and needs
+  porting to `execute()` / `cursor` (assigned in [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md)).
+  The `relate` CLI flags also remain unconfirmed.
 - **The memory backend reimplements the six queries in Python.** It follows the
-  `queries/*.cypher` files, but no run has compared the two, so "same rows,
-  same columns" is a goal, not a result. The first Relate run should diff the
-  two backends' reports on both fixtures.
+  `queries/*.cypher` files, and once the `relate-db 1.5.0` port lands, the next
+  gate is diffing both backends' reports on all fixtures to verify identical
+  rows, columns, and paths.
 - **Receipts cross-verify in `verify.html`**: `tests/test_release_check.py`
   checks a signed receipt (valid) and a tampered one (rejected) through the
   page's own script under Node. This repo does not vendor `verify.html`; set
@@ -84,6 +85,6 @@ release-check check fixture_repo/failing_release --cypher-out demo.cypher
 
 Signed receipts follow the open `attestation_version: 1` (`portable_artifact`) Ed25519 envelope specification: canonical sorted compact UTF-8 JSON, `sha256:` payload hash, protected header, and `ed25519:<16-hex>` key fingerprint. Every signed receipt verifies both with `release-check verify receipt.json` and by dragging it directly onto a standalone browser `verify.html`.
 
-## Contributor Handoff
+## Project Brief & Team Coordination
 
-See [`NIKI_SPEC.md`](NIKI_SPEC.md) for the boxed 25% contributor scope (`fixture_repo/` enrichment, static `viewer/index.html` over `report.json`, and cold-machine judge smoke checklist).
+See [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) for the shared project description, ownership boundaries (75/25 split), frozen `release-manifest.json` / `report.json` contracts, `relate-db 1.5.0` port assignment, milestone schedule, and cold-machine judge smoke checklist.
