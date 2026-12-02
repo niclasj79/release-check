@@ -226,14 +226,21 @@ def default_queries_dir() -> Path:
 
 
 def load_query_manifest(queries_dir: Path | None = None) -> list[dict[str, str]]:
-    """Return metadata and SHA-256 digests for all six bundled Cypher queries."""
+    """Return metadata, SHA-256 digests, and Cypher 25 text for all six queries."""
     qdir = queries_dir or default_queries_dir()
     out: list[dict[str, str]] = []
     for name in QUERY_ORDER:
         qpath = qdir / f"{name}.cypher"
         text = qpath.read_text(encoding="utf-8")
         digest = "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
-        out.append({"name": name, "file": f"queries/{name}.cypher", "sha256": digest})
+        out.append(
+            {
+                "name": name,
+                "file": f"queries/{name}.cypher",
+                "sha256": digest,
+                "cypher": text,
+            }
+        )
     return out
 
 
@@ -291,12 +298,38 @@ class RelateGraphStore:
     def _seed_relate_sdk(self) -> None:
         import relate  # type: ignore[import-not-found]
 
-        target = str(self.db_path) if self.db_path is not None else ":memory:"
+        if self.db_path is not None:
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+            target = str(self.db_path)
+        else:
+            target = ":memory:"
         self._relate_conn = relate.connect(target, read_only=False)
         for stmt in self.graph.export_cypher_seed().splitlines():
             clean = stmt.strip()
             if clean and not clean.startswith("//"):
-                self._relate_conn.query(clean)
+                cur = self._relate_conn.execute(clean)
+                if hasattr(cur, "close"):
+                    cur.close()
+        if hasattr(self._relate_conn, "flush"):
+            self._relate_conn.flush()
+
+    def close(self) -> None:
+        """Close any open native Relate connection cleanly."""
+        if self._relate_conn is not None:
+            try:
+                if hasattr(self._relate_conn, "flush") and not getattr(self._relate_conn, "closed", False):
+                    self._relate_conn.flush()
+            finally:
+                try:
+                    self._relate_conn.close()
+                finally:
+                    self._relate_conn = None
+
+    def __enter__(self) -> RelateGraphStore:
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self.close()
 
     def _seed_relate_cli(self) -> None:
         if self.db_path is None:
@@ -318,8 +351,18 @@ class RelateGraphStore:
             raise ValueError(f"unknown decision query: {query_name!r}")
         if self.backend == "relate-sdk":
             cypher = (self.queries_dir / f"{query_name}.cypher").read_text(encoding="utf-8")
-            rows = self._relate_conn.query(cypher, {"release_id": self.graph.release_id})
-            return [dict(r) for r in rows]
+            cur = self._relate_conn.execute(cypher, {"release_id": self.graph.release_id})
+            try:
+                if hasattr(cur, "data"):
+                    return [dict(r) for r in cur.data()]
+                cols = [d[0] for d in (cur.description or [])]
+                return [
+                    dict(r) if isinstance(r, dict) else dict(zip(cols, r))
+                    for r in cur.fetchall()
+                ]
+            finally:
+                if hasattr(cur, "close"):
+                    cur.close()
         if self.backend == "relate-cli":
             cypher = (self.queries_dir / f"{query_name}.cypher").read_text(encoding="utf-8")
             inlined = cypher.replace("$release_id", _cypher_literal(self.graph.release_id))
@@ -335,10 +378,10 @@ class RelateGraphStore:
         return self._run_memory_query(query_name)
 
     def _run_memory_query(self, query_name: str) -> list[dict[str, Any]]:
-        """Deterministic evaluator written to follow the six queries/*.cypher specs.
+        """Deterministic evaluator mirroring the six queries/*.cypher specs.
 
-        Parity with a live Relate run is unverified: the Relate paths have not
-        been run yet (README, Status).
+        Used by ``--replay`` and on cold machines without ``relate-db``; verified
+        for row/column/path parity against ``relate-db 1.5.0`` in the test suite.
         """
         g = self.graph
         rel_id = g.release_id

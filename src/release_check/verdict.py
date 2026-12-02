@@ -26,35 +26,36 @@ def evaluate_release(
     queries_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Run all six decision queries and return the schema-pinned report dict."""
-    store = RelateGraphStore(
-        graph,
-        db_path=db_path,
-        backend=backend,
-        replay=replay,
-        queries_dir=queries_dir,
-    )
-
     checks: dict[str, dict[str, Any]] = {}
     summary: dict[str, int] = {}
     has_no_go = False
     has_hold = False
 
-    for name, severity in HAZARD_SEVERITY.items():
-        hits = store.run_query(name)
-        count = len(hits)
-        summary[name] = count
-        checks[name] = {
-            "severity": severity,
-            "count": count,
-            "hits": hits,
-        }
-        if count > 0:
-            if severity == "NO_GO":
-                has_no_go = True
-            else:
-                has_hold = True
+    with RelateGraphStore(
+        graph,
+        db_path=db_path,
+        backend=backend,
+        replay=replay,
+        queries_dir=queries_dir,
+    ) as store:
+        backend_used = store.backend
+        for name, severity in HAZARD_SEVERITY.items():
+            hits = store.run_query(name)
+            count = len(hits)
+            summary[name] = count
+            checks[name] = {
+                "severity": severity,
+                "count": count,
+                "hits": hits,
+            }
+            if count > 0:
+                if severity == "NO_GO":
+                    has_no_go = True
+                else:
+                    has_hold = True
 
-    blast_rows = store.run_query("blast_radius_summary")
+        blast_rows = store.run_query("blast_radius_summary")
+
     blast = (
         dict(blast_rows[0])
         if blast_rows
@@ -78,7 +79,7 @@ def evaluate_release(
         "schema": REPORT_SCHEMA,
         "release_id": graph.release_id,
         "version": graph.version,
-        "backend": store.backend,
+        "backend": backend_used,
         "replay": bool(replay),
         "verdict": verdict,
         "graph_digest": graph.graph_digest(),

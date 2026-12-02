@@ -83,10 +83,12 @@ def test_failing_release_triggers_all_five_checks_and_no_go() -> None:
     untested = [h["file_path"] for h in report["checks"]["untested_risk_surface"]["hits"]]
     assert untested == ["src/payments/ledger.py"]
 
-    # All 6 Cypher queries manifest entries match bundled queries/
+    # All 6 Cypher queries manifest entries match bundled queries/ and embed Cypher text
     manifest = load_query_manifest()
     assert [q["name"] for q in report["cypher_queries"]] == list(QUERY_ORDER)
     assert report["cypher_queries"] == manifest
+    for q in report["cypher_queries"]:
+        assert "MATCH" in q["cypher"] and "RETURN" in q["cypher"]
 
 
 def test_clean_release_verdict_is_go_and_live_file_edit_triggers_drift(tmp_path: Path) -> None:
@@ -264,6 +266,81 @@ def test_explicit_relate_backend_errors_clearly_when_uninstalled() -> None:
         pytest.skip("relate CLI is installed in this environment")
     with pytest.raises(RuntimeError, match="Relate backend requested"):
         RelateGraphStore(graph, backend="relate")
+
+
+def test_relate_sdk_backend_matches_memory_backend_parity_and_persists_rl(tmp_path: Path) -> None:
+    """Native relate-db 1.5.0 execution matches memory evaluator exactly and persists .rl."""
+    relate = pytest.importorskip("relate")
+
+    # Build a synthetic HOLD fixture alongside failing and clean fixtures
+    hold_dir = tmp_path / "hold_release"
+    shutil.copytree(CLEAN_FIXTURE, hold_dir)
+    manifest_path = hold_dir / "release-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["doc_claims"][0]["verified_at"] = "2026-11-01T00:00:00Z"
+    manifest["doc_claims"][0]["references_decisions"] = ["D-01"]
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    cases = [
+        ("failing", FAILING_FIXTURE, "NO_GO", 3),
+        ("hold", hold_dir, "HOLD", 2),
+        ("clean", CLEAN_FIXTURE, "GO", 0),
+    ]
+    for label, fixture_path, expected_verdict, expected_rc in cases:
+        rl_path = tmp_path / f"{label}.rl"
+        out_relate = tmp_path / f"report-{label}-relate.json"
+        out_mem = tmp_path / f"report-{label}-mem.json"
+
+        rc_rel = main([
+            "check",
+            str(fixture_path),
+            "--backend",
+            "relate",
+            "--db",
+            str(rl_path),
+            "--out",
+            str(out_relate),
+        ])
+        rc_mem = main([
+            "check",
+            str(fixture_path),
+            "--backend",
+            "memory",
+            "--out",
+            str(out_mem),
+        ])
+        assert rc_rel == expected_rc
+        assert rc_mem == expected_rc
+        assert rl_path.is_file() and rl_path.stat().st_size > 0
+
+        rep_rel = json.loads(out_relate.read_text(encoding="utf-8"))
+        rep_mem = json.loads(out_mem.read_text(encoding="utf-8"))
+        assert rep_rel["backend"] == "relate-sdk"
+        assert rep_mem["backend"] == "memory"
+        assert rep_rel["verdict"] == expected_verdict
+
+        # Exact parity on every field except backend name
+        comparable_rel = {k: v for k, v in rep_rel.items() if k != "backend"}
+        comparable_mem = {k: v for k, v in rep_mem.items() if k != "backend"}
+        assert comparable_rel == comparable_mem, f"Relate vs memory mismatch on {label}"
+
+        # Persisted .rl database reopens read-only with the exact node count
+        conn = relate.connect(str(rl_path), read_only=True)
+        try:
+            rows = conn.execute("MATCH (n) RETURN count(n) AS n").data()
+            expected_nodes = len(scan_release_directory(fixture_path).nodes())
+            assert rows == [{"n": expected_nodes}]
+        finally:
+            conn.close()
+
+        # Re-seeding the same .rl path is idempotent (no duplicate nodes/edges)
+        rc_reseed = main(["check", str(fixture_path), "--backend", "relate", "--db", str(rl_path)])
+        assert rc_reseed == expected_rc
+        conn2 = relate.connect(str(rl_path), read_only=True)
+        try:
+            assert conn2.execute("MATCH (n) RETURN count(n) AS n").data() == [{"n": expected_nodes}]
+        finally:
+            conn2.close()
 
 
 def test_signed_receipt_cross_verifies_in_browser_verify_html(tmp_path: Path) -> None:
