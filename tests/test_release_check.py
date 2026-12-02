@@ -1091,12 +1091,22 @@ def test_offline_viewer_zero_external_deps_and_embedded_receipts_verify() -> Non
     assert viewer.is_file()
     html = viewer.read_text(encoding="utf-8")
 
-    # Zero external network URLs, CDNs, or fetch() calls
+    # Zero external network/resource loads (only the intentional clickable outbound GitHub repo link)
     lower = html.lower()
-    assert "http://" not in lower and "https://" not in lower
+    assert "http://" not in lower
     assert "fetch(" not in lower
     assert "<script src=" not in lower
-    assert "<link rel=\"stylesheet\"" not in lower
+    assert '<link rel="stylesheet"' not in lower
+    assert '<img src="https://' not in lower
+    assert "url(https://" not in lower
+    # Any https:// occurrence must solely be the intentional GitHub repo anchor href
+    https_stripped = lower.replace('href="https://github.com/niclasj79/release-check"', "")
+    assert "https://" not in https_stripped
+
+    # Inline SVG favicon + calm default "None selected" landing state present
+    assert '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,' in html
+    assert 'id="welcomePanel"' in html and '<div id="reportWorkspace" hidden>' in html
+    assert 'data-sample="none"' in html
 
     # Parse embedded signed samples JSON block and verify every sample via Python Ed25519 verifier
     marker = '<script id="embeddedSamples" type="application/json">'
