@@ -142,12 +142,26 @@ Every verdict is computed by six readable Cypher 25 queries under [`queries/`](q
 
 | Query | File | Gate | Multi-Hop Graph Join |
 |---|---|---|---|
-| Unwaived Blockers | [`unwaived_blockers.cypher`](queries/unwaived_blockers.cypher) | `NO_GO` | `Release -> Commit -> File <- Finding` with no active (unsuperseded) `Decision -[:WAIVES]-> Finding` |
+| Unwaived Blockers | [`unwaived_blockers.cypher`](queries/unwaived_blockers.cypher) | `NO_GO` | `Release -> Commit -> File <- Finding` with no active (unsuperseded, non-expired `expires_at`) `Decision -[:WAIVES]-> Finding` |
 | Artifact Provenance Drift | [`artifact_provenance_drift.cypher`](queries/artifact_provenance_drift.cypher) | `NO_GO` | `Release -[:BUILDS]-> Artifact -[:DERIVES_FROM]-> File` where `input_sha256 <> file.sha256` |
 | Stale Doc Claims | [`stale_doc_claims.cypher`](queries/stale_doc_claims.cypher) | `HOLD` | Active `DocClaim -[doc:DOCUMENTS]-> File <-[:TOUCHES]- Commit <-[:INCLUDES]- Release` modified after verification or `doc.source_sha <> f.sha256` |
 | Superseded References | [`superseded_references.cypher`](queries/superseded_references.cypher) | `HOLD` | Active `DocClaim -[:REFERENCES]-> old:Decision <-[:SUPERSEDES*1..16]- gov:Decision` tracing full multi-hop lineage |
 | Untested Risk Surface | [`untested_risk_surface.cypher`](queries/untested_risk_surface.cypher) | `HOLD` | High-risk `File` touched by `Release` with no passing `TestSuite -[:COVERS]-> File` |
 | Blast Radius Summary | [`blast_radius_summary.cypher`](queries/blast_radius_summary.cypher) | Context | Reachable counts across commits, files, symbols, findings, decisions, doc claims, test suites, and artifacts |
+
+---
+
+## Relate Mode & Measured Empirical Results
+
+- **Relate mode:** **`Single file`** (`.rl`) — chosen so every release compiles into one self-contained, indexed, read-only inspectable artifact (`demo/failing_release.rl`, `demo/hold_release.rl`, `demo/clean_release.rl`) that uploads cleanly in CI, runs `what-if` counterfactuals via isolated transactions with rollback, and opens directly in Python (`relate-db`), `relate` CLI, and `relate serve --mcp` with zero server setup.
+- **Minimal causal proof export (`--export-proof proof.rl`):** Shrinks a full repository `.rl` database down to *only* the causal nodes and edges reproducing the verdict — verified mechanically for exact verdict & 5-check parity before returning.
+
+| Target / Benchmark | Config Needed | Scale Scanned | Verdict & Key Findings | Parity / Artifact Proof |
+|---|---|---|---|---|
+| **`relatedb/relate`** (`v1.5.0..HEAD`) | **Zero config** (`--from-git` only) | 35 commits · 511 files · 1,693 Rust/Py/TS symbols · **682 real ADRs** · 149 docs | **`HOLD`** (`exit 2`): **453 superseded ADR refs** (including **89 ≥3-hop chains** such as `AGENTS.md → ADR-0046 → ADR-0116 → ADR-0307`) in ~18.7 s | `--export-proof`: **3,071 → 440 nodes / 4,194 → 835 edges (`-82.5%`, 1.93 MB → 369 KB)** with verified identical `HOLD` parity |
+| **`neo4j/neo4j-python-driver`** (`6.3.0..HEAD`) | `--from-git` + sample policy | 28 commits · 317 files · **2,233 Python AST symbols** | **`GO`** (`exit 0`) with live SHA-256 provenance binding across release files | Signed Ed25519 receipt verified offline |
+| **`release-check` self-audit** (`.`) | **Zero policy JSON** (`pytest --junitxml`) | Live repo commits + JUnit XML coverage | **`GO`** (`exit 0`, `relate-sdk`) | Verified in CI & local smoke |
+| **`demo/*.rl` triad** (`failing`, `hold`, `clean`) | Committed `.rl` stores | 3-verdict suite (`NO_GO` / `HOLD` 3-hop / `GO`) | Exact row-for-row & path-for-path parity across `relate-sdk`, `relate-cli`, and `--replay` | 0 disk bytes mutated on read-only `check` and transactional `what-if` |
 
 ---
 
@@ -193,7 +207,7 @@ conn.close()
 
 | Command | Purpose |
 |---|---|
-| `release-check check <target>` | Evaluate a `.rl` file (read-only), fixture dir, Git repo (`--from-git`), or snapshot JSON → `GO` (`0`), `HOLD` (`2`), `NO_GO` (`3`). Supports `--backend {auto,relate,memory}`, `--db`, `--replay`, `--sarif`, `--junit`, `--policy`, `--out`, `--sign`, `--cypher-out`, `--format {text,markdown,json}`. |
+| `release-check check <target>` | Evaluate a `.rl` file (read-only), fixture dir, Git repo (`--from-git`), or snapshot JSON → `GO` (`0`), `HOLD` (`2`), `NO_GO` (`3`). Supports `--backend {auto,relate,memory}`, `--db`, `--export-proof`, `--replay`, `--sarif`, `--junit`, `--policy`, `--out`, `--sign`, `--cypher-out`, `--format {text,markdown,json}`. |
 | `release-check what-if <target>` | Simulate mutations (`--revoke-decision`, `--waive`, `--pass-suite`, `--rebuild-artifact`) inside an isolated Relate transaction with rollback — zero disk changes. |
 | `release-check explain <target> <entity>` | Trace any entity (`F-01`, `D-01`, `src/crypto/signer.py`, or `Label:id`) across incoming/outgoing edges, causal notes, and active hazards. |
 | `release-check diff <before> <after>` | Compare two releases (`.rl` files, fixture dirs, or snapshots) and list resolved, newly introduced, and persisting hazards. |

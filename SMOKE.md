@@ -35,6 +35,8 @@ Verified from a brand-new virtual environment with zero pre-installed dependenci
 | Transactional counterfactual | `release-check what-if demo/clean_release.rl --revoke-decision D-03` | **PASS** — exit `3` (`GO -> NO_GO`), rolled back cleanly, 0 disk bytes modified |
 | Cross-release diff | `release-check diff demo/failing_release.rl demo/hold_release.rl` | **PASS** — `NO_GO -> HOLD` (`unwaived_blockers: 2 -> 0`, `artifact_provenance_drift: 1 -> 0`) |
 | Zero-config real repo | `release-check check <relate-repo> --from-git --since v1.5.0 --backend relate` | **PASS** — 35 commits, 682 real ADRs, 149 docs, 511 files, 1,693 symbols, 453 superseded ADR refs (89 ≥3-hop chains) in ~18.7 s |
+| Minimal proof `.rl` export | `release-check check relate-zeroconfig.rl --export-proof relate-proof.rl` | **PASS** — shrank 3,071 → 440 nodes & 4,194 → 835 edges (`-82.5%`, 1.93 MB → 369 KB) with verified exact `HOLD` parity |
+| Time-bounded waiver expiry | `Decision.expires_at < Release.created_at` (Relate + memory parity) | **PASS** — expired waiver surfaces finding as `NO_GO` and reports expiry in `explain`; future `valid_until` keeps waiver active (`GO`) |
 | Zero-config JUnit self-check | `pytest tests -q --junitxml=self.xml` → `release-check check . --from-git --junit self.xml --backend relate` | **PASS** — exit `0` (`GO`) |
 
 ---
