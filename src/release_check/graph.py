@@ -200,6 +200,85 @@ class ReleaseGraph:
     def load_snapshot(cls, path: str | Path) -> ReleaseGraph:
         return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
 
+    @classmethod
+    def from_relate_db(
+        cls,
+        db_path: str | Path,
+        *,
+        release_id: str | None = None,
+    ) -> ReleaseGraph:
+        """Load a canonical ReleaseGraph read-only from an existing Relate ``.rl`` file."""
+        path = Path(db_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"Relate database file not found: {path}")
+        try:
+            import relate  # type: ignore[import-not-found]
+        except ImportError as exc:
+            raise RuntimeError(
+                "Reading a Relate .rl database requires the `relate-db` package "
+                "(install with `pip install relate-db`)."
+            ) from exc
+
+        conn = relate.connect(str(path), read_only=True)
+        try:
+            rel_rows = conn.execute(
+                "MATCH (r:Release) RETURN r.id AS id, r.version AS version ORDER BY r.id ASC"
+            ).data()
+            if not rel_rows:
+                raise ValueError(f"No :Release node found in Relate database: {path}")
+            if release_id is not None:
+                matched = [r for r in rel_rows if str(r.get("id", "")) == release_id]
+                if not matched:
+                    available = [str(r.get("id", "")) for r in rel_rows]
+                    raise ValueError(
+                        f"Release {release_id!r} not found in {path}; available: {available}"
+                    )
+                chosen = matched[0]
+            else:
+                if len(rel_rows) > 1:
+                    available = [str(r.get("id", "")) for r in rel_rows]
+                    raise ValueError(
+                        f"Multiple :Release nodes in {path} ({available}); pass --release-id"
+                    )
+                chosen = rel_rows[0]
+
+            graph = cls(
+                release_id=str(chosen["id"]),
+                version=str(chosen.get("version") or ""),
+            )
+            node_rows = conn.execute(
+                "MATCH (n) RETURN labels(n) AS labels, properties(n) AS props"
+            ).data()
+            for row in node_rows:
+                labels = list(row.get("labels") or [])
+                props = dict(row.get("props") or {})
+                if not labels or "id" not in props:
+                    continue
+                nid = str(props.pop("id"))
+                graph.add_node(str(labels[0]), nid, **props)
+
+            edge_rows = conn.execute(
+                "MATCH (a)-[r]->(b) "
+                "RETURN type(r) AS rel_type, labels(a) AS src_labels, a.id AS src_id, "
+                "labels(b) AS dst_labels, b.id AS dst_id, properties(r) AS props"
+            ).data()
+            for row in edge_rows:
+                s_labels = list(row.get("src_labels") or [])
+                d_labels = list(row.get("dst_labels") or [])
+                if not s_labels or not d_labels:
+                    continue
+                graph.add_edge(
+                    str(row["rel_type"]),
+                    str(s_labels[0]),
+                    str(row["src_id"]),
+                    str(d_labels[0]),
+                    str(row["dst_id"]),
+                    **dict(row.get("props") or {}),
+                )
+            return graph
+        finally:
+            conn.close()
+
     def export_cypher_seed(self) -> str:
         """Emit an idempotent Cypher 25 seed script for Relate by Neo4j (.rl)."""
         lines = [
@@ -260,20 +339,28 @@ class RelateGraphStore:
         graph: ReleaseGraph,
         *,
         db_path: str | Path | None = None,
+        read_only_db: str | Path | None = None,
         backend: str = "auto",
         replay: bool = False,
         queries_dir: Path | None = None,
     ) -> None:
         self.graph = graph
         self.db_path = Path(db_path) if db_path is not None else None
+        self.read_only_db = Path(read_only_db) if read_only_db is not None else None
         self.queries_dir = queries_dir or default_queries_dir()
         self.replay = replay
         self.backend = self._resolve_backend(backend, replay)
         self._relate_conn: Any = None
         if self.backend == "relate-sdk":
-            self._seed_relate_sdk()
+            if self.read_only_db is not None:
+                self._open_relate_sdk_readonly()
+            else:
+                self._seed_relate_sdk()
         elif self.backend == "relate-cli":
-            self._seed_relate_cli()
+            if self.read_only_db is not None:
+                self.db_path = self.read_only_db
+            else:
+                self._seed_relate_cli()
 
     @staticmethod
     def _resolve_backend(requested: str, replay: bool) -> str:
@@ -294,6 +381,13 @@ class RelateGraphStore:
                 "nor `relate` CLI binary is installed on PATH."
             )
         return "memory"
+
+    def _open_relate_sdk_readonly(self) -> None:
+        import relate  # type: ignore[import-not-found]
+
+        if self.read_only_db is None or not self.read_only_db.is_file():
+            raise FileNotFoundError(f"Relate database file not found: {self.read_only_db}")
+        self._relate_conn = relate.connect(str(self.read_only_db), read_only=True)
 
     def _seed_relate_sdk(self) -> None:
         import relate  # type: ignore[import-not-found]
@@ -316,6 +410,13 @@ class RelateGraphStore:
             nodes_by_label: dict[str, list[dict[str, Any]]] = {}
             for node in self.graph.nodes():
                 nodes_by_label.setdefault(node.label, []).append(node.properties)
+            for label in sorted(nodes_by_label):
+                idx_cur = conn.execute(
+                    f"CREATE INDEX idx_{label.lower()}_id IF NOT EXISTS "
+                    f"FOR (n:{label}) ON (n.id)"
+                )
+                if hasattr(idx_cur, "close"):
+                    idx_cur.close()
             for label, rows in nodes_by_label.items():
                 cur = conn.execute(
                     f"UNWIND $rows AS row CREATE (n:{label}) SET n = row",
@@ -357,7 +458,11 @@ class RelateGraphStore:
         """Close any open native Relate connection cleanly."""
         if self._relate_conn is not None:
             try:
-                if hasattr(self._relate_conn, "flush") and not getattr(self._relate_conn, "closed", False):
+                if (
+                    self.read_only_db is None
+                    and hasattr(self._relate_conn, "flush")
+                    and not getattr(self._relate_conn, "closed", False)
+                ):
                     self._relate_conn.flush()
             finally:
                 try:
@@ -591,8 +696,28 @@ class RelateGraphStore:
             for e in g.edges("SUPERSEDES"):
                 if e.src_label == "Decision" and e.dst_label == "Decision":
                     superseding_of.setdefault(e.dst_id, []).append(e.src_id)
+
+            def _governing_chains(start_id: str, max_hops: int = 16) -> list[list[str]]:
+                """Walk transitive SUPERSEDES chains from old -> active governing decision."""
+                chains: list[list[str]] = []
+                stack: list[tuple[str, list[str]]] = [(start_id, [start_id])]
+                while stack:
+                    cur_id, trail = stack.pop()
+                    next_ids = sorted(superseding_of.get(cur_id, []))
+                    if not next_ids:
+                        if len(trail) > 1:
+                            chains.append(trail)
+                        continue
+                    if len(trail) - 1 >= max_hops:
+                        continue
+                    for nxt in next_ids:
+                        if nxt in trail:
+                            continue
+                        stack.append((nxt, trail + [nxt]))
+                return chains
+
             hits = []
-            seen_r: set[tuple[str, str, str]] = set()
+            seen_r: set[tuple[str, str, str, tuple[str, ...]]] = set()
             for e in g.edges("REFERENCES"):
                 if e.src_label != "DocClaim" or e.dst_label != "Decision":
                     continue
@@ -602,11 +727,14 @@ class RelateGraphStore:
                 old_dec = g.get_node("Decision", e.dst_id)
                 if claim is None or old_dec is None:
                     continue
-                for new_id in sorted(superseding_of.get(old_dec.node_id, [])):
-                    new_dec = g.get_node("Decision", new_id)
+                for chain in _governing_chains(old_dec.node_id):
+                    new_dec = g.get_node("Decision", chain[-1])
                     if new_dec is None:
                         continue
-                    key = (claim.node_id, old_dec.node_id, new_dec.node_id)
+                    path_list = [f"DocClaim:{claim.node_id}"] + [
+                        f"Decision:{did}" for did in chain
+                    ]
+                    key = (claim.node_id, old_dec.node_id, new_dec.node_id, tuple(path_list))
                     if key in seen_r:
                         continue
                     seen_r.add(key)
@@ -618,11 +746,7 @@ class RelateGraphStore:
                             "superseded_decision_title": str(old_dec.properties.get("title", "")),
                             "superseding_decision_id": new_dec.node_id,
                             "superseding_decision_title": str(new_dec.properties.get("title", "")),
-                            "path": [
-                                f"DocClaim:{claim.node_id}",
-                                f"Decision:{old_dec.node_id}",
-                                f"Decision:{new_dec.node_id}",
-                            ],
+                            "path": path_list,
                         }
                     )
             hits.sort(
@@ -630,6 +754,7 @@ class RelateGraphStore:
                     r["claim_id"],
                     r["superseded_decision_id"],
                     r["superseding_decision_id"],
+                    r["path"],
                 )
             )
             return hits

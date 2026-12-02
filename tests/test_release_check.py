@@ -612,3 +612,54 @@ def test_multi_target_doc_claim_live_sha_and_static_asset_risk_tier(tmp_path: Pa
     assert {k: v for k, v in rel_rep.items() if k != "backend"} == {
         k: v for k, v in mem_rep.items() if k != "backend"
     }
+
+
+def test_direct_rl_evaluation_is_readonly_and_matches_source_scan(tmp_path: Path) -> None:
+    """release-check check <file.rl> evaluates read-only with identical digest and zero disk mutation."""
+    pytest.importorskip("relate")
+    import hashlib
+
+    rl_copy = tmp_path / "failing.rl"
+    shutil.copy2(PKG_ROOT / "demo" / "failing_release.rl", rl_copy)
+    before_bytes = hashlib.sha256(rl_copy.read_bytes()).hexdigest()
+
+    out_rl = tmp_path / "from-rl.json"
+    rc = main(["check", str(rl_copy), "--out", str(out_rl)])
+    assert rc == 3
+    after_bytes = hashlib.sha256(rl_copy.read_bytes()).hexdigest()
+    assert before_bytes == after_bytes, "read-only .rl evaluation must not modify file bytes on disk"
+
+    rep_rl = json.loads(out_rl.read_text(encoding="utf-8"))
+    rep_src = evaluate_release(scan_release_directory(FAILING_FIXTURE), backend="relate")
+    assert rep_rl == rep_src
+
+
+def test_transitive_three_hop_supersession_chain_parity() -> None:
+    """Transitive SUPERSEDES chain (D-1 <- D-2 <- D-3) resolves to active governing D-3 on both backends."""
+    g = ReleaseGraph("rel-chain-1", "1.0.0")
+    g.add_node("Release", "rel-chain-1", version="1.0.0", created_at="2026-12-01T00:00:00Z")
+    g.add_node("Decision", "D-1", title="Original policy", decided_at="2026-01-01T00:00:00Z")
+    g.add_node("Decision", "D-2", title="Interim update", decided_at="2026-06-01T00:00:00Z")
+    g.add_node("Decision", "D-3", title="Final governing policy", decided_at="2026-11-01T00:00:00Z")
+    g.add_node("DocClaim", "DC-1", doc_path="docs/policy.md", claim_text="Cites D-1", verified_at="2026-12-01T00:00:00Z", source_sha="")
+    g.add_edge("REFERENCES", "DocClaim", "DC-1", "Decision", "D-1")
+    g.add_edge("SUPERSEDES", "Decision", "D-2", "Decision", "D-1")
+    g.add_edge("SUPERSEDES", "Decision", "D-3", "Decision", "D-2")
+
+    mem_rep = evaluate_release(g, backend="memory")
+    assert mem_rep["verdict"] == "HOLD"
+    hits = mem_rep["checks"]["superseded_references"]["hits"]
+    assert len(hits) == 1
+    assert hits[0]["superseded_decision_id"] == "D-1"
+    assert hits[0]["superseding_decision_id"] == "D-3"
+    assert hits[0]["path"] == ["DocClaim:DC-1", "Decision:D-1", "Decision:D-2", "Decision:D-3"]
+
+    try:
+        import relate  # type: ignore[import-not-found]  # noqa: F401
+    except ImportError:
+        return
+
+    rel_rep = evaluate_release(g, backend="relate")
+    assert {k: v for k, v in rel_rep.items() if k != "backend"} == {
+        k: v for k, v in mem_rep.items() if k != "backend"
+    }

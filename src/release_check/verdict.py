@@ -21,6 +21,7 @@ def evaluate_release(
     graph: ReleaseGraph,
     *,
     db_path: str | Path | None = None,
+    read_only_db: str | Path | None = None,
     backend: str = "auto",
     replay: bool = False,
     queries_dir: Path | None = None,
@@ -34,6 +35,7 @@ def evaluate_release(
     with RelateGraphStore(
         graph,
         db_path=db_path,
+        read_only_db=read_only_db,
         backend=backend,
         replay=replay,
         queries_dir=queries_dir,
@@ -88,3 +90,21 @@ def evaluate_release(
         "checks": checks,
         "cypher_queries": load_query_manifest(queries_dir),
     }
+
+
+def evaluate_relate_database(
+    db_path: str | Path,
+    *,
+    release_id: str | None = None,
+    replay: bool = False,
+    queries_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Evaluate an existing persisted Relate ``.rl`` file read-only without re-seeding."""
+    graph = ReleaseGraph.from_relate_db(db_path, release_id=release_id)
+    return evaluate_release(
+        graph,
+        read_only_db=None if replay else db_path,
+        backend="memory" if replay else "relate",
+        replay=replay,
+        queries_dir=queries_dir,
+    )

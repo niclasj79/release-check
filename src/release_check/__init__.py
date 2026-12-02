@@ -10,7 +10,7 @@ from release_check.receipt import (
     verify_verdict_receipt,
 )
 from release_check.scanner import scan_git_repository, scan_release_directory
-from release_check.verdict import evaluate_release
+from release_check.verdict import evaluate_relate_database, evaluate_release
 
 __all__ = [
     "__version__",
@@ -19,6 +19,7 @@ __all__ = [
     "Node",
     "RelateGraphStore",
     "ReleaseGraph",
+    "evaluate_relate_database",
     "evaluate_release",
     "scan_git_repository",
     "scan_release_directory",

@@ -19,23 +19,32 @@ EXIT_CODES = {
 }
 
 
-def _load_graph_from_args(target_str: str, args: argparse.Namespace) -> ReleaseGraph:
+def _load_target(target_str: str, args: argparse.Namespace) -> tuple[ReleaseGraph, Path | None]:
+    """Load a ReleaseGraph and optionally return a read-only ``.rl`` path."""
     if getattr(args, "from_git", False):
-        return scan_git_repository(
-            target_str,
-            since=getattr(args, "since", None),
-            max_commits=getattr(args, "max_commits", 15),
-            release_id=getattr(args, "release_id", None),
-            policy_path=getattr(args, "policy", None),
+        return (
+            scan_git_repository(
+                target_str,
+                since=getattr(args, "since", None),
+                max_commits=getattr(args, "max_commits", 15),
+                release_id=getattr(args, "release_id", None),
+                policy_path=getattr(args, "policy", None),
+            ),
+            None,
         )
     target = Path(target_str)
+    if target.is_file() and target.suffix == ".rl":
+        graph = ReleaseGraph.from_relate_db(
+            target, release_id=getattr(args, "release_id", None)
+        )
+        return graph, target
     if target.is_file() and target.suffix == ".json":
-        return ReleaseGraph.load_snapshot(target)
-    return scan_release_directory(target)
+        return ReleaseGraph.load_snapshot(target), None
+    return scan_release_directory(target), None
 
 
 def _cmd_scan(args: argparse.Namespace) -> int:
-    graph = _load_graph_from_args(args.repo_dir, args)
+    graph, _ = _load_target(args.repo_dir, args)
     out_path = Path(args.out)
     graph.save_snapshot(out_path)
     if args.cypher_out:
@@ -59,11 +68,13 @@ def _cmd_scan(args: argparse.Namespace) -> int:
 
 
 def _cmd_check(args: argparse.Namespace) -> int:
-    graph = _load_graph_from_args(args.target, args)
+    graph, readonly_rl = _load_target(args.target, args)
+    use_readonly = readonly_rl if (readonly_rl is not None and not args.db and not args.replay and args.backend != "memory") else None
 
     report = evaluate_release(
         graph,
         db_path=args.db,
+        read_only_db=use_readonly,
         backend=args.backend,
         replay=args.replay,
     )
