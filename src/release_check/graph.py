@@ -484,7 +484,7 @@ class RelateGraphStore:
             clean = stmt.strip()
             if clean and not clean.startswith("//"):
                 subprocess.run(
-                    ["relate", "--database", str(self.db_path), clean],
+                    ["relate", "--database", str(self.db_path), "-c", clean],
                     check=True,
                     capture_output=True,
                     text=True,
@@ -510,16 +510,32 @@ class RelateGraphStore:
                     cur.close()
         if self.backend == "relate-cli":
             cypher = (self.queries_dir / f"{query_name}.cypher").read_text(encoding="utf-8")
-            inlined = cypher.replace("$release_id", _cypher_literal(self.graph.release_id))
             proc = subprocess.run(
-                ["relate", "--database", str(self.db_path), "--read-only", "--json", inlined],
+                [
+                    "relate",
+                    "--database",
+                    str(self.db_path),
+                    "--read-only",
+                    "--json",
+                    "--param",
+                    f"release_id={self.graph.release_id}",
+                    "-c",
+                    cypher,
+                ],
                 check=True,
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
             )
             parsed = json.loads(proc.stdout or "[]")
-            return parsed if isinstance(parsed, list) else parsed.get("rows", [])
+            if isinstance(parsed, list):
+                return parsed
+            if isinstance(parsed, dict):
+                if "data" in parsed:
+                    return list(parsed["data"])
+                if "rows" in parsed:
+                    return list(parsed["rows"])
+            return []
         return self._run_memory_query(query_name)
 
     def _run_memory_query(self, query_name: str) -> list[dict[str, Any]]:

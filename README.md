@@ -102,16 +102,19 @@ print(conn.execute(cypher, {"release_id": "rel-2.4.0-rc1"}).data())
 conn.close()
 ```
 
-**2. Query from the terminal (`relate` CLI):**
+**2. Query from the terminal (`relate` CLI v1.5.0):**
 ```bash
 relate --database demo/failing_release.rl --read-only \
-  "MATCH (r:Release)-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[:FLAGS]-(fn:Finding) RETURN r.id, c.id, f.path, fn.id, fn.severity"
+  -c "MATCH (r:Release)-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[:FLAGS]-(fn:Finding) RETURN r.id, c.id, f.path, fn.id, fn.severity"
 ```
 
-**3. Connect an AI coding agent over MCP (`relate serve`):**
+**3. Connect an AI coding agent over MCP (`relate serve`) or inspect in Neo4j Browser (`--bolt`):**
 ```bash
-# Start Relate's built-in single-process MCP server over the persisted .rl graph
-relate serve --database demo/failing_release.rl --read-only
+# Streamable HTTP MCP server (for agents) + Bolt (for Neo4j Browser / cypher-shell)
+relate serve --database demo/failing_release.rl --read-only --mcp 8000 --bolt 7687
+
+# Or stdio MCP transport directly for Claude Code / Cursor / MCP hosts:
+relate serve --database demo/failing_release.rl --read-only --mcp stdio
 ```
 Once connected (e.g., from Claude Code, Cursor, or any MCP client), ask the agent multi-hop release questions directly against the live graph:
 - *"Why is `rel-2.4.0-rc1` marked `NO_GO`? Trace the exact path from each finding to its commit and waiver history."*
