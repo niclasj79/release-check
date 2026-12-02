@@ -18,6 +18,7 @@ from release_check.verdict import REPORT_SCHEMA, evaluate_release
 
 PKG_ROOT = Path(__file__).resolve().parents[1]
 FAILING_FIXTURE = PKG_ROOT / "fixture_repo" / "failing_release"
+HOLD_FIXTURE = PKG_ROOT / "fixture_repo" / "hold_release"
 CLEAN_FIXTURE = PKG_ROOT / "fixture_repo" / "clean_release"
 
 
@@ -1041,3 +1042,45 @@ def test_zero_config_git_with_markdown_adrs_sarif_and_junit_parity(tmp_path: Pat
     assert {k: v for k, v in rep_rel.items() if k != "backend"} == {
         k: v for k, v in rep_mem.items() if k != "backend"
     }
+
+
+def test_bundled_hold_release_fixture_and_demo_rl(tmp_path: Path) -> None:
+    """Bundled fixture_repo/hold_release and demo/hold_release.rl cover HOLD + 3-hop chain."""
+    out_mem = tmp_path / "hold-mem.json"
+    rc = main(["check", str(HOLD_FIXTURE), "--replay", "--out", str(out_mem)])
+    assert rc == 2
+    rep = json.loads(out_mem.read_text(encoding="utf-8"))
+    assert rep["verdict"] == "HOLD"
+    assert rep["release_id"] == "rel-2.4.0-rc2"
+    assert rep["summary"] == {
+        "unwaived_blockers": 0,
+        "artifact_provenance_drift": 0,
+        "stale_doc_claims": 1,
+        "superseded_references": 1,
+        "untested_risk_surface": 1,
+    }
+    sup = rep["checks"]["superseded_references"]["hits"][0]
+    assert sup["path"] == ["DocClaim:DC-02", "Decision:D-01", "Decision:D-02", "Decision:D-04"]
+    assert sup["superseded_decision_id"] == "D-01"
+    assert sup["superseding_decision_id"] == "D-04"
+    assert rep["checks"]["untested_risk_surface"]["hits"][0]["file_path"] == "src/payments/reconcile.py"
+
+    demo_rl = PKG_ROOT / "demo" / "hold_release.rl"
+    assert demo_rl.is_file()
+    try:
+        import relate  # type: ignore[import-not-found]  # noqa: F401
+    except ImportError:
+        return
+
+    before_bytes = demo_rl.read_bytes()
+    out_rl = tmp_path / "hold-rl.json"
+    rc_rl = main(["check", str(demo_rl), "--out", str(out_rl)])
+    assert rc_rl == 2
+    assert demo_rl.read_bytes() == before_bytes
+    rep_rl = json.loads(out_rl.read_text(encoding="utf-8"))
+    assert rep_rl["backend"] == "relate-sdk"
+    assert rep_rl["verdict"] == "HOLD"
+    assert rep_rl["summary"] == rep["summary"]
+    assert rep_rl["checks"] == rep["checks"]
+    assert rep_rl["blast_radius"] == rep["blast_radius"]
+

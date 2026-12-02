@@ -1,0 +1,164 @@
+{
+  "release_id": "rel-2.4.0-rc2",
+  "version": "2.4.0-rc2",
+  "created_at": "2026-11-30T19:00:00Z",
+  "files": [
+    {
+      "path": "src/auth/rate_limit.py",
+      "risk_tier": "high",
+      "symbols": ["enforce_rate_limit", "token_bucket"]
+    },
+    {
+      "path": "src/payments/ledger.py",
+      "risk_tier": "high",
+      "symbols": ["post_settlement", "verify_balance"]
+    },
+    {
+      "path": "src/payments/reconcile.py",
+      "risk_tier": "high",
+      "symbols": ["compute_net_delta", "reconcile_batch"]
+    },
+    {
+      "path": "src/crypto/signer.py",
+      "risk_tier": "high",
+      "symbols": ["sign_envelope"]
+    },
+    {
+      "path": "docs/security.md",
+      "risk_tier": "low",
+      "symbols": []
+    }
+  ],
+  "commits": [
+    {
+      "id": "c-151",
+      "message": "Canonicalize X-Forwarded-For and cap ledger settlement retries",
+      "author": "alice",
+      "committed_at": "2026-11-30T11:15:00Z",
+      "files": ["src/auth/rate_limit.py", "src/payments/ledger.py"]
+    },
+    {
+      "id": "c-152",
+      "message": "Add settlement reconciliation batch helper and rebuild RC2 wheel",
+      "author": "bob",
+      "committed_at": "2026-11-30T16:40:00Z",
+      "files": ["src/payments/reconcile.py", "src/crypto/signer.py"]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-03",
+      "severity": "high",
+      "title": "Legacy digest option still exposed behind compile-time guard",
+      "target_file": "src/crypto/signer.py",
+      "target_symbol": "sign_envelope"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-01",
+      "title": "Temporary rate-limit waiver for v2.3 pilot",
+      "decided_at": "2026-10-12T12:00:00Z",
+      "waives_findings": [],
+      "supersedes": []
+    },
+    {
+      "id": "D-02",
+      "title": "Revoke pilot rate-limit waiver prior to v2.4 GA",
+      "decided_at": "2026-11-27T16:00:00Z",
+      "waives_findings": [],
+      "supersedes": ["D-01"]
+    },
+    {
+      "id": "D-04",
+      "title": "Mandate canonical first-hop IP extraction for v2.4 GA",
+      "decided_at": "2026-11-30T10:30:00Z",
+      "waives_findings": [],
+      "supersedes": ["D-02"]
+    },
+    {
+      "id": "D-03",
+      "title": "Accept compile-time guarded digest helper for v2.4",
+      "decided_at": "2026-11-28T15:00:00Z",
+      "waives_findings": ["F-03"],
+      "supersedes": []
+    }
+  ],
+  "doc_claims": [
+    {
+      "id": "DC-01",
+      "doc_path": "docs/security.md",
+      "claim_text": "Rate limiting rejects >100 req/min per IP before auth",
+      "verified_at": "2026-11-20T00:00:00Z",
+      "source_sha": "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+      "targets": ["src/auth/rate_limit.py"],
+      "references_decisions": [],
+      "superseded_by": null
+    },
+    {
+      "id": "DC-02",
+      "doc_path": "docs/security.md",
+      "claim_text": "Pilot waiver D-01 remains active for edge proxy headers",
+      "verified_at": "2026-11-29T18:00:00Z",
+      "source_sha": "@live",
+      "targets": ["docs/security.md"],
+      "references_decisions": ["D-01"],
+      "superseded_by": null
+    },
+    {
+      "id": "DC-03",
+      "doc_path": "docs/security.md",
+      "claim_text": "Envelope signatures use Ed25519 over sorted canonical JSON",
+      "verified_at": "2026-11-30T18:30:00Z",
+      "source_sha": "@live",
+      "targets": ["src/crypto/signer.py"],
+      "references_decisions": ["D-03"],
+      "superseded_by": null
+    }
+  ],
+  "test_suites": [
+    {
+      "id": "TS-auth",
+      "name": "Auth & Crypto Unit Suite",
+      "status": "passed",
+      "covers": ["src/auth/rate_limit.py", "src/crypto/signer.py"]
+    },
+    {
+      "id": "TS-payments",
+      "name": "Payments Settlement Integration Suite",
+      "status": "passed",
+      "covers": ["src/payments/ledger.py"]
+    },
+    {
+      "id": "TS-reconcile",
+      "name": "Batch Reconciliation Smoke Suite",
+      "status": "skipped",
+      "covers": ["src/payments/reconcile.py"]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "ART-wheel-2.4.0-rc2",
+      "name": "payments-service-2.4.0rc2-py3-none-any.whl",
+      "built_at": "2026-11-30T18:15:00Z",
+      "derived_from": [
+        {
+          "file": "src/crypto/signer.py",
+          "input_sha256": "@live"
+        },
+        {
+          "file": "src/auth/rate_limit.py",
+          "input_sha256": "@live"
+        },
+        {
+          "file": "src/payments/ledger.py",
+          "input_sha256": "@live"
+        },
+        {
+          "file": "src/payments/reconcile.py",
+          "input_sha256": "@live"
+        }
+      ]
+    }
+  ]
+}
