@@ -10,12 +10,26 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from release_check.graph import ReleaseGraph
+
+
+_RUST_SYMBOL_RE = re.compile(
+    r"^\s*pub(?:\([^)]*\))?\s+(?:async\s+)?(?:unsafe\s+)?(?:const\s+)?"
+    r"(?:fn|struct|enum|trait|type)\s+([A-Za-z_][A-Za-z0-9_]*)\b",
+    re.MULTILINE,
+)
+
+_TS_JS_SYMBOL_RE = re.compile(
+    r"^\s*export\s+(?:default\s+)?(?:declare\s+)?(?:async\s+)?"
+    r"(?:function\*?|class|interface|type|enum|const)\s+([A-Za-z_$][A-Za-z0-9_$]*)\b",
+    re.MULTILINE,
+)
 
 
 def _file_sha256(path: Path) -> str:
@@ -37,20 +51,36 @@ def _to_utc_iso(ts: str) -> str:
         return raw
 
 
-def _extract_python_symbols(path: Path) -> list[str]:
-    """Extract top-level function and class names from a Python source file."""
-    if path.suffix != ".py":
-        return []
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    except (OSError, SyntaxError, UnicodeDecodeError):
-        return []
-    names: list[str] = []
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            if not node.name.startswith("_"):
-                names.append(node.name)
-    return names
+def _extract_source_symbols(path: Path) -> list[str]:
+    """Extract top-level public symbols from Python (.py), Rust (.rs), or TS/JS files."""
+    suffix = path.suffix.lower()
+    if suffix == ".py":
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        except (OSError, SyntaxError, UnicodeDecodeError):
+            return []
+        names: list[str] = []
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                if not node.name.startswith("_"):
+                    names.append(node.name)
+        return names
+
+    if suffix == ".rs":
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            return []
+        return list(dict.fromkeys(_RUST_SYMBOL_RE.findall(text)))
+
+    if suffix in (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"):
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            return []
+        return list(dict.fromkeys(_TS_JS_SYMBOL_RE.findall(text)))
+
+    return []
 
 
 _LOW_RISK_EXTENSIONS: tuple[str, ...] = (
@@ -87,10 +117,12 @@ def _infer_risk_tier(rel_path: str) -> str:
     norm = rel_path.lower()
     if norm.startswith("docs/") or norm.endswith(_LOW_RISK_EXTENSIONS):
         return "low"
-    if norm.startswith(("queries/", "tests/")):
+    if norm.startswith(("queries/", "tests/")) or "/tests/" in norm:
         return "medium"
-    if norm.startswith("src/") or any(
-        token in norm for token in ("auth", "crypto", "security", "payment", "receipt")
+    if (
+        norm.startswith("src/")
+        or "/src/" in norm
+        or any(token in norm for token in ("auth", "crypto", "security", "payment", "receipt"))
     ):
         return "high"
     return "low"
@@ -243,10 +275,10 @@ def scan_git_repository(
     """Scan a real Git repository into a ReleaseGraph.
 
     Reads commits and touched files directly from ``git log``, hashes every
-    existing touched file on disk with live SHA-256, extracts top-level Python
-    symbols via ``ast``, and optionally overlays findings, waivers/decisions,
-    doc claims, test suites, and artifacts from ``policy_path`` (or
-    ``<repo_dir>/release-policy.json`` if present).
+    existing touched file on disk with live SHA-256, extracts public symbols
+    from Python (AST), Rust, and TypeScript/JavaScript sources, and optionally
+    overlays findings, waivers/decisions, doc claims, test suites, and artifacts
+    from ``policy_path`` (or ``<repo_dir>/release-policy.json`` if present).
     """
     root = Path(repo_dir).resolve()
     if not root.is_dir():
@@ -352,7 +384,7 @@ def scan_git_repository(
         graph.add_node("File", norm_path, path=norm_path, risk_tier=risk, sha256=sha)
         symbols = override.get("symbols")
         if symbols is None and disk_path.is_file():
-            symbols = _extract_python_symbols(disk_path)
+            symbols = _extract_source_symbols(disk_path)
         for sym in symbols or []:
             sym_id = f"{norm_path}::{sym}"
             graph.add_node("Symbol", sym_id, name=str(sym), file_path=norm_path)

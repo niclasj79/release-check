@@ -834,3 +834,47 @@ def test_markdown_and_json_cli_formats_and_self_check_policy(capsys: pytest.Capt
     self_md = capsys.readouterr().out
     assert rc_self == 0, self_md
     assert "GO" in self_md
+
+
+def test_scan_git_repository_extracts_rust_and_typescript_symbols(tmp_path: Path) -> None:
+    """--from-git extracts public symbols from Rust (.rs) and TypeScript/JS (.ts) repos."""
+    repo = tmp_path / "polyglot_repo"
+    (repo / "crates" / "engine" / "src").mkdir(parents=True)
+    (repo / "bindings" / "js" / "src").mkdir(parents=True)
+    (repo / "crates" / "engine" / "src" / "lib.rs").write_text(
+        "pub struct GraphEngine;\n"
+        "pub enum Verdict { Go, Hold, NoGo }\n"
+        "pub trait Executor {}\n"
+        "pub async fn execute_cypher() {}\n"
+        "pub(crate) fn internal_helper() {}\n"
+        "fn private_only() {}\n",
+        encoding="utf-8",
+    )
+    (repo / "bindings" / "js" / "src" / "client.ts").write_text(
+        "export interface QueryOptions { readOnly?: boolean }\n"
+        "export class RelateClient {}\n"
+        "export async function openDatabase() {}\n"
+        "export const DEFAULT_TIMEOUT = 5000;\n"
+        "function hidden() {}\n",
+        encoding="utf-8",
+    )
+
+    env = dict(os.environ)
+    env.update(
+        {
+            "GIT_AUTHOR_NAME": "Tester",
+            "GIT_AUTHOR_EMAIL": "tester@example.com",
+            "GIT_COMMITTER_NAME": "Tester",
+            "GIT_COMMITTER_EMAIL": "tester@example.com",
+        }
+    )
+    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True, env=env)
+    subprocess.run(["git", "add", "."], cwd=repo, check=True, capture_output=True, env=env)
+    subprocess.run(["git", "commit", "-m", "Add Rust engine and TS bindings"], cwd=repo, check=True, capture_output=True, env=env)
+
+    graph = scan_git_repository(repo)
+    sym_names = {n.properties["name"] for n in graph.nodes("Symbol")}
+    assert {"GraphEngine", "Verdict", "Executor", "execute_cypher", "internal_helper"}.issubset(sym_names)
+    assert "private_only" not in sym_names
+    assert {"QueryOptions", "RelateClient", "openDatabase", "DEFAULT_TIMEOUT"}.issubset(sym_names)
+    assert "hidden" not in sym_names
