@@ -1162,3 +1162,15 @@ const { verifyReceiptEnvelope } = runner(PROTECTED_FIELDS, SMALL_ORDER_HEX);
         assert "NODE_VIEWER_WEBCRYPTO_OK" in proc.stdout
 
 
+def test_cli_prints_clean_single_line_error_without_traceback(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """CLI operational errors return exit code 1 with a single clean error line (no Python traceback)."""
+    missing_rl = tmp_path / "does_not_exist.rl"
+    rc = main(["check", str(missing_rl)])
+    captured = capsys.readouterr()
+    assert rc == 1
+    assert captured.err.startswith("error: ")
+    assert "Traceback" not in captured.err
+    assert "Traceback" not in captured.out
+
+
+

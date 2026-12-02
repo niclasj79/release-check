@@ -215,8 +215,9 @@ class ReleaseGraph:
             import relate  # type: ignore[import-not-found]
         except ImportError as exc:
             raise RuntimeError(
-                "Reading a Relate .rl database requires the `relate-db` package "
-                "(install with `pip install relate-db`)."
+                "Reading a Relate .rl database requires `relate-db`. "
+                "Install with `pip install -e \".[relate]\"` (or `pip install relate-db`), "
+                "or run against fixture_repo/ or a Git repo with `--replay`."
             ) from exc
 
         conn = relate.connect(str(path), read_only=True)
@@ -349,7 +350,11 @@ class RelateGraphStore:
         self.read_only_db = Path(read_only_db) if read_only_db is not None else None
         self.queries_dir = queries_dir or default_queries_dir()
         self.replay = replay
-        self.backend = self._resolve_backend(backend, replay)
+        self.backend = self._resolve_backend(
+            backend,
+            replay,
+            has_disk_db=(self.db_path is not None or self.read_only_db is not None),
+        )
         self._relate_conn: Any = None
         if self.backend == "relate-sdk":
             if self.read_only_db is not None:
@@ -363,7 +368,7 @@ class RelateGraphStore:
                 self._seed_relate_cli()
 
     @staticmethod
-    def _resolve_backend(requested: str, replay: bool) -> str:
+    def _resolve_backend(requested: str, replay: bool, *, has_disk_db: bool = True) -> str:
         if replay or requested == "memory":
             return "memory"
         if requested not in ("auto", "relate", "memory"):
@@ -373,7 +378,7 @@ class RelateGraphStore:
             return "relate-sdk"
         except ImportError:
             pass
-        if shutil.which("relate") is not None:
+        if shutil.which("relate") is not None and (requested == "relate" or has_disk_db):
             return "relate-cli"
         if requested == "relate":
             raise RuntimeError(

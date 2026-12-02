@@ -95,11 +95,9 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -272,6 +270,11 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   backdrop-filter: blur(12px);
+  min-width: 0;
+}
+
+.hero-grid > *, .workspace-grid > *, .controls-bar > * {
+  min-width: 0;
 }
 
 .verdict-card {
@@ -330,6 +333,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   font-weight: 700;
   color: var(--text-strong);
   font-family: var(--mono);
+  overflow-wrap: anywhere;
 }
 
 .verdict-counts {
@@ -371,6 +375,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   font-family: var(--mono);
   font-size: 11.5px;
   color: var(--text);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .copy-mini {
@@ -429,6 +435,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   font-weight: 800;
   letter-spacing: 0.04em;
   font-family: var(--mono);
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
 .seal-badge.valid    { background: var(--green-soft); border: 1px solid var(--green-border); color: #6ee7b7; }
@@ -493,6 +501,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   font-size: 11px;
   line-height: 1.5;
   color: #fecaca;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .tamper-diff.visible { display: block; }
 .tamper-diff .lbl { color: var(--muted); }
@@ -1059,6 +1069,19 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   color: var(--dim);
   font-family: var(--mono);
 }
+
+@media (max-width: 640px) {
+  .app-shell { padding: 12px 12px 36px; }
+  .topbar { gap: 10px; }
+  .dropzone { flex-wrap: wrap; justify-content: space-between; }
+  .verdict-card, .receipt-card { padding: 14px; }
+  .verdict-badge { font-size: 16px; padding: 5px 10px; }
+  .release-title { font-size: 15px; }
+  .search-input { width: 100%; min-width: 0; margin-left: 0; }
+  .path-pill { max-width: 100%; overflow-wrap: anywhere; }
+  .receipt-meta, .cypher-meta { overflow-wrap: anywhere; word-break: break-word; }
+  .cypher-code { font-size: 11px; padding: 10px 12px; }
+}
 </style>
 </head>
 <body>
@@ -1073,12 +1096,32 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="5" cy="12" r="2.6"/>
-          <circle cx="19" cy="6" r="2.6"/>
-          <circle cx="19" cy="18" r="2.6"/>
-          <path d="M7.5 11.1 16.5 7"/>
-          <path d="M7.5 12.9 16.5 17"/>
+        <svg viewBox="0 0 128 128" width="46" height="46">
+          <defs>
+            <linearGradient id="v-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0f1b2e"/>
+              <stop offset="100%" stop-color="#09101c"/>
+            </linearGradient>
+            <linearGradient id="v-ring" x1="18" y1="12" x2="110" y2="116" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="52%" stop-color="#22d3ee"/>
+              <stop offset="100%" stop-color="#10b981"/>
+            </linearGradient>
+            <linearGradient id="v-edge" x1="34" y1="42" x2="94" y2="86" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#10b981"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#v-bg)" stroke="url(#v-ring)" stroke-width="4"/>
+          <path d="M64 19 L101 38 L101 74 C101 94 84 106 64 111 C44 106 27 94 27 74 L27 38 Z" fill="rgba(56,189,248,0.06)" stroke="rgba(148,163,184,0.3)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M44 45 L64 60 M44 77 L64 60 M64 60 L85 48 M64 60 L85 77" fill="none" stroke="url(#v-edge)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M44 45 L44 77" fill="none" stroke="rgba(148,163,184,0.34)" stroke-width="2.2" stroke-dasharray="4 4"/>
+          <circle cx="44" cy="45" r="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="3.2"/>
+          <circle cx="44" cy="77" r="6.5" fill="#0f172a" stroke="#a78bfa" stroke-width="3.2"/>
+          <circle cx="64" cy="60" r="7.5" fill="#0f172a" stroke="#22d3ee" stroke-width="3.4"/>
+          <circle cx="85" cy="77" r="5.8" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+          <circle cx="85" cy="48" r="11.5" fill="#06281f" stroke="#10b981" stroke-width="3.2"/>
+          <path d="M79.8 48.2 L83.4 51.8 L90.6 44.3" fill="none" stroke="#6ee7b7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
       <div>
@@ -1138,7 +1181,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
     <div class="card receipt-card" id="receiptCard">
       <div class="receipt-head">
         <span class="seal-badge unsigned" id="sealBadge">CHECKING&hellip;</span>
-        <button type="button" class="tamper-btn" id="tamperBtn">Simulate 1-Byte Tamper</button>
+        <button type="button" class="tamper-btn" id="tamperBtn">Simulate Tamper</button>
       </div>
       <div class="crypto-steps" id="cryptoSteps"></div>
       <div class="tamper-diff" id="tamperDiff"></div>
@@ -1667,7 +1710,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
     const cap = SAMPLE_CAPTIONS[state.sourceKey] || "Loaded custom local file — all evaluation paths and Cypher 25 queries rendered offline.";
     document.getElementById("scenarioCaption").textContent = state.tampered
-      ? `TAMPER DEMO ACTIVE: payload.verdict was forged in memory from "${state.tamperDetail.from}" to "${state.tamperDetail.to}" — notice the cryptographic seal on the right immediately caught the mismatch!`
+      ? `TAMPER DEMO ACTIVE: payload.verdict was forged in memory from "${state.tamperDetail.from}" to "${state.tamperDetail.to}" — notice the cryptographic seal immediately caught the hash mismatch!`
       : cap;
   }
 
@@ -1686,7 +1729,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       badge.textContent = "UNSIGNED REPORT.JSON";
       btn.disabled = true;
       btn.className = "tamper-btn";
-      btn.textContent = "Simulate 1-Byte Tamper";
+      btn.textContent = "Simulate Tamper";
       steps.innerHTML = `<span class="crypto-pill">No Ed25519 envelope attached</span>`;
       diff.className = "tamper-diff";
       diff.innerHTML = "";
@@ -1700,7 +1743,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       btn.textContent = "Restore Valid Receipt";
     } else {
       btn.className = "tamper-btn";
-      btn.textContent = "Simulate 1-Byte Tamper";
+      btn.textContent = "Simulate Tamper";
     }
 
     if (v.valid) {
