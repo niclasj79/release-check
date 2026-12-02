@@ -1084,3 +1084,81 @@ def test_bundled_hold_release_fixture_and_demo_rl(tmp_path: Path) -> None:
     assert rep_rl["checks"] == rep["checks"]
     assert rep_rl["blast_radius"] == rep["blast_radius"]
 
+
+def test_offline_viewer_zero_external_deps_and_embedded_receipts_verify() -> None:
+    """viewer/index.html must be 100% offline with valid signed embedded receipts."""
+    viewer = PKG_ROOT / "viewer" / "index.html"
+    assert viewer.is_file()
+    html = viewer.read_text(encoding="utf-8")
+
+    # Zero external network URLs, CDNs, or fetch() calls
+    lower = html.lower()
+    assert "http://" not in lower and "https://" not in lower
+    assert "fetch(" not in lower
+    assert "<script src=" not in lower
+    assert "<link rel=\"stylesheet\"" not in lower
+
+    # Parse embedded signed samples JSON block and verify every sample via Python Ed25519 verifier
+    marker = '<script id="embeddedSamples" type="application/json">'
+    start = html.index(marker) + len(marker)
+    end = html.index("</script>", start)
+    samples = json.loads(html[start:end].strip())
+    assert set(samples.keys()) == {"failing", "hold", "clean", "relate"}
+
+    expected_verdicts = {"failing": "NO_GO", "hold": "HOLD", "clean": "GO", "relate": "HOLD"}
+    for key, exp_verdict in expected_verdicts.items():
+        env = samples[key]
+        assert env["payload"]["verdict"] == exp_verdict
+        res = verify_verdict_receipt(env)
+        assert res["valid"] is True, f"Embedded sample {key!r} failed Ed25519 verification: {res}"
+
+    # Verify canonical JSON + WebCrypto verification logic in viewer JS matches under Node (if available)
+    if shutil.which("node"):
+        node_script = r"""
+const fs = require('fs');
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const sMarker = '<script id="embeddedSamples" type="application/json">';
+const sStart = html.indexOf(sMarker) + sMarker.length;
+const sEnd = html.indexOf('</script>', sStart);
+const samples = JSON.parse(html.slice(sStart, sEnd).trim());
+// Extract pure canonicalJsonString + verifyReceiptEnvelope functions by executing a lightweight DOM stub
+const jsStart = html.indexOf('<script>', sEnd) + '<script>'.length;
+const jsEnd = html.lastIndexOf('</script>');
+const code = html.slice(jsStart, jsEnd);
+const fnStart = code.indexOf('function canonicalJsonString');
+const fnEnd = code.indexOf('/* ---- Data Normalization ---- */');
+const helpers = code.slice(fnStart, fnEnd);
+const PROTECTED_FIELDS = ["attestation_version","payload_type","payload_hash","signed_at","signed_by","key_id","public_key"];
+const SMALL_ORDER_HEX = new Set([
+  "0000000000000000000000000000000000000000000000000000000000000000",
+  "0100000000000000000000000000000000000000000000000000000000000000",
+  "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+  "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+  "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+  "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+  "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+]);
+const runner = new Function('PROTECTED_FIELDS', 'SMALL_ORDER_HEX', helpers + '\nreturn { verifyReceiptEnvelope };');
+const { verifyReceiptEnvelope } = runner(PROTECTED_FIELDS, SMALL_ORDER_HEX);
+(async () => {
+  for (const [k, env] of Object.entries(samples)) {
+    const ok = await verifyReceiptEnvelope(env);
+    if (!ok.valid) throw new Error('Node WebCrypto verify failed on ' + k + ': ' + JSON.stringify(ok));
+    const tampered = structuredClone(env);
+    tampered.payload.verdict = tampered.payload.verdict === 'GO' ? 'NO_GO' : 'GO';
+    const bad = await verifyReceiptEnvelope(tampered);
+    if (bad.valid || bad.payloadOk) throw new Error('Node WebCrypto missed tamper on ' + k);
+  }
+  console.log('NODE_VIEWER_WEBCRYPTO_OK');
+})().catch((e) => { console.error(e); process.exit(1); });
+"""
+        proc = subprocess.run(
+            ["node", "-e", node_script, str(viewer)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc.returncode == 0, f"Node WebCrypto viewer check failed:\n{proc.stderr}\n{proc.stdout}"
+        assert "NODE_VIEWER_WEBCRYPTO_OK" in proc.stdout
+
+
