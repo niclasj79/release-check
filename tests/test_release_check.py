@@ -1173,4 +1173,107 @@ def test_cli_prints_clean_single_line_error_without_traceback(tmp_path: Path, ca
     assert "Traceback" not in captured.out
 
 
+def test_expired_waiver_blocks_release_in_both_relate_and_memory(tmp_path: Path) -> None:
+    """Time-bounded waivers expire when expires_at < release.created_at (exact Relate parity)."""
+    expired_dir = tmp_path / "expired_waiver"
+    shutil.copytree(CLEAN_FIXTURE, expired_dir)
+    manifest_path = expired_dir / "release-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    # clean_release created_at is 2026-12-01T08:00:00Z; expire D-03 (which waives F-03) on 2026-11-15
+    for dec in manifest["decisions"]:
+        if dec["id"] == "D-03":
+            dec["expires_at"] = "2026-11-15T00:00:00Z"
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    graph = scan_release_directory(expired_dir)
+    rep_mem = evaluate_release(graph, backend="memory", replay=False)
+    assert rep_mem["verdict"] == "NO_GO"
+    assert rep_mem["summary"]["unwaived_blockers"] == 1
+    assert rep_mem["checks"]["unwaived_blockers"]["hits"][0]["finding_id"] == "F-03"
+
+    from release_check.analyze import explain_entity
+
+    exp_f = explain_entity(graph, "F-03", backend="memory")
+    assert any("expired at 2026-11-15T00:00:00Z" in n for n in exp_f["causal_notes"])
+    exp_d = explain_entity(graph, "D-03", backend="memory")
+    assert any("EXPIRED" in n for n in exp_d["causal_notes"])
+
+    # Future valid_until keeps waiver active -> GO
+    for dec in manifest["decisions"]:
+        if dec["id"] == "D-03":
+            dec.pop("expires_at", None)
+            dec["valid_until"] = "2027-01-01T00:00:00Z"
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    graph_future = scan_release_directory(expired_dir)
+    assert evaluate_release(graph_future, backend="memory")["verdict"] == "GO"
+
+    try:
+        import relate  # type: ignore[import-not-found]  # noqa: F401
+    except ImportError:
+        return
+
+    rep_rel = evaluate_release(graph, backend="relate")
+    assert rep_rel["backend"] == "relate-sdk"
+    assert rep_rel["verdict"] == "NO_GO"
+    assert rep_rel["summary"] == rep_mem["summary"]
+    assert rep_rel["checks"] == rep_mem["checks"]
+    assert evaluate_release(graph_future, backend="relate")["verdict"] == "GO"
+
+
+def test_export_minimal_proof_subgraph_preserves_verdict_and_reduces_graph(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """--export-proof emits a smaller causal proof subgraph with verified exact verdict parity."""
+    proof_json = tmp_path / "failing-proof.json"
+    out_full = tmp_path / "full-report.json"
+    rc = main([
+        "check",
+        str(FAILING_FIXTURE),
+        "--replay",
+        "--out",
+        str(out_full),
+        "--export-proof",
+        str(proof_json),
+    ])
+    assert rc == 3
+    err = capsys.readouterr().err
+    assert "Proof artifact exported:" in err
+    assert proof_json.is_file()
+
+    full_graph = scan_release_directory(FAILING_FIXTURE)
+    proof_graph = ReleaseGraph.load_snapshot(proof_json)
+    assert len(proof_graph.nodes()) < len(full_graph.nodes())
+    assert len(proof_graph.edges()) < len(full_graph.edges())
+
+    full_rep = json.loads(out_full.read_text(encoding="utf-8"))
+    proof_rep = evaluate_release(proof_graph, backend="memory", replay=True)
+    assert proof_rep["verdict"] == full_rep["verdict"] == "NO_GO"
+    assert proof_rep["summary"] == full_rep["summary"]
+    assert proof_rep["checks"] == full_rep["checks"]
+
+    try:
+        import relate  # type: ignore[import-not-found]  # noqa: F401
+    except ImportError:
+        return
+
+    proof_rl = tmp_path / "failing-proof.rl"
+    rc_rl = main([
+        "check",
+        str(PKG_ROOT / "demo" / "failing_release.rl"),
+        "--export-proof",
+        str(proof_rl),
+    ])
+    assert rc_rl == 3
+    assert proof_rl.is_file()
+
+    out_recheck = tmp_path / "proof-recheck.json"
+    rc_recheck = main(["check", str(proof_rl), "--out", str(out_recheck)])
+    assert rc_recheck == 3
+    recheck_rep = json.loads(out_recheck.read_text(encoding="utf-8"))
+    assert recheck_rep["verdict"] == "NO_GO"
+    assert recheck_rep["summary"] == full_rep["summary"]
+    assert recheck_rep["checks"] == full_rep["checks"]
+
+
+
 

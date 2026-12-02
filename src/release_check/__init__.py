@@ -4,7 +4,13 @@ from __future__ import annotations
 __version__ = "0.1.0"
 
 from release_check.analyze import DIFF_SCHEMA, EXPLAIN_SCHEMA, diff_releases, explain_entity
-from release_check.graph import Edge, Node, RelateGraphStore, ReleaseGraph
+from release_check.graph import (
+    Edge,
+    Node,
+    RelateGraphStore,
+    ReleaseGraph,
+    extract_minimal_proof_graph,
+)
 from release_check.importers import (
     discover_markdown_adrs_and_docs,
     load_junit_test_suites,
@@ -34,6 +40,7 @@ __all__ = [
     "evaluate_relate_database",
     "evaluate_release",
     "explain_entity",
+    "extract_minimal_proof_graph",
     "load_junit_test_suites",
     "load_sarif_findings",
     "scan_git_repository",

@@ -139,6 +139,18 @@ def _superseding_chain(graph: ReleaseGraph, dec_id: str, max_hops: int = 16) -> 
 
 def _build_causal_notes(graph: ReleaseGraph, node: Node) -> list[str]:
     notes: list[str] = []
+    rel_node = graph.get_node("Release", graph.release_id)
+    rel_created_at = str(rel_node.properties.get("created_at", "")) if rel_node else ""
+
+    def _expired_at(did: str) -> str | None:
+        dnode = graph.get_node("Decision", did)
+        if dnode is None:
+            return None
+        exp = str(dnode.properties.get("expires_at", ""))
+        if exp and rel_created_at and exp < rel_created_at:
+            return exp
+        return None
+
     if node.label == "Finding":
         waivers = [
             e.src_id
@@ -150,10 +162,17 @@ def _build_causal_notes(graph: ReleaseGraph, node: Node) -> list[str]:
         else:
             for did in sorted(waivers):
                 chain = _superseding_chain(graph, did)
+                exp = _expired_at(did)
                 if chain:
                     notes.append(
                         f"Finding {node.node_id} was waived by Decision {did}, "
                         f"but {did} was superseded ({' -> '.join(chain)}), so the waiver is revoked."
+                    )
+                elif exp:
+                    notes.append(
+                        f"Finding {node.node_id} was waived by Decision {did}, "
+                        f"but {did} expired at {exp} (before release created_at {rel_created_at}), "
+                        f"so the waiver is inactive."
                     )
                 else:
                     notes.append(
@@ -161,9 +180,14 @@ def _build_causal_notes(graph: ReleaseGraph, node: Node) -> list[str]:
                     )
     elif node.label == "Decision":
         chain = _superseding_chain(graph, node.node_id)
+        exp = _expired_at(node.node_id)
         if chain:
             notes.append(
                 f"Decision {node.node_id} is SUPERSEDED; active governing lineage: {' -> '.join(chain)}."
+            )
+        elif exp:
+            notes.append(
+                f"Decision {node.node_id} is EXPIRED (expired at {exp}, before release created_at {rel_created_at})."
             )
         else:
             notes.append(f"Decision {node.node_id} is ACTIVE (not superseded).")

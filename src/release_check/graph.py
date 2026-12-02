@@ -580,12 +580,22 @@ class RelateGraphStore:
         }
 
         if query_name == "unwaived_blockers":
+            rel_node = g.get_node("Release", rel_id)
+            rel_created_at = str(rel_node.properties.get("created_at", "")) if rel_node else ""
+            expired_decisions = {
+                n.node_id
+                for n in g.nodes("Decision")
+                if n.properties.get("expires_at")
+                and rel_created_at
+                and str(n.properties.get("expires_at")) < rel_created_at
+            }
             actively_waived = {
                 e.dst_id
                 for e in g.edges("WAIVES")
                 if e.src_label == "Decision"
                 and e.dst_label == "Finding"
                 and e.src_id not in superseded_decisions
+                and e.src_id not in expired_decisions
             }
             hits: list[dict[str, Any]] = []
             seen: set[tuple[str, str, str]] = set()
@@ -841,3 +851,110 @@ class RelateGraphStore:
                 "artifacts": len(artifacts),
             }
         ]
+
+
+def extract_minimal_proof_graph(
+    graph: ReleaseGraph,
+    report: dict[str, Any],
+) -> tuple[ReleaseGraph, dict[str, Any]]:
+    """Extract a minimal causal proof subgraph reproducing every hazard hit in ``report``.
+
+    Keeps the ``Release`` node, every node appearing on any hazard hit path,
+    causal waiver/supersession context for surfaced findings, and one passing
+    ``TestSuite`` per kept high-risk file that is *not* flagged as untested (so
+    re-evaluating the minimal proof store yields the exact same verdict and
+    5-check summary with far fewer nodes and edges).
+    """
+    kept_nodes: set[tuple[str, str]] = {("Release", graph.release_id)}
+    untested_files: set[str] = set()
+    surfaced_findings: set[str] = set()
+
+    for check_name, check_data in (report.get("checks") or {}).items():
+        for hit in check_data.get("hits") or []:
+            if check_name == "untested_risk_surface" and hit.get("file_path"):
+                untested_files.add(str(hit["file_path"]))
+            if check_name == "unwaived_blockers" and hit.get("finding_id"):
+                surfaced_findings.add(str(hit["finding_id"]))
+            for token in hit.get("path") or []:
+                if ":" in token:
+                    lbl, nid = token.split(":", 1)
+                    if graph.get_node(lbl, nid) is not None:
+                        kept_nodes.add((lbl, nid))
+
+    # Preserve revoked/expired waiver lineage for surfaced findings so explain() stays causal
+    superseding_of: dict[str, list[str]] = {}
+    for e in graph.edges("SUPERSEDES"):
+        if e.src_label == "Decision" and e.dst_label == "Decision":
+            superseding_of.setdefault(e.dst_id, []).append(e.src_id)
+
+    decision_queue: list[str] = []
+    for e in graph.edges("WAIVES"):
+        if e.src_label == "Decision" and e.dst_label == "Finding" and e.dst_id in surfaced_findings:
+            kept_nodes.add(("Decision", e.src_id))
+            decision_queue.append(e.src_id)
+
+    seen_dec: set[str] = set()
+    while decision_queue:
+        did = decision_queue.pop()
+        if did in seen_dec:
+            continue
+        seen_dec.add(did)
+        for sup_id in superseding_of.get(did, []):
+            kept_nodes.add(("Decision", sup_id))
+            decision_queue.append(sup_id)
+
+    # Preserve one passing TestSuite for each kept high-risk File that passed coverage
+    passing_suites = {
+        n.node_id
+        for n in graph.nodes("TestSuite")
+        if str(n.properties.get("status", "")).lower() == "passed"
+    }
+    passing_cover_by_file: dict[str, list[str]] = {}
+    for e in graph.edges("COVERS"):
+        if e.src_label == "TestSuite" and e.src_id in passing_suites and e.dst_label == "File":
+            passing_cover_by_file.setdefault(e.dst_id, []).append(e.src_id)
+
+    for lbl, nid in list(kept_nodes):
+        if lbl != "File" or nid in untested_files:
+            continue
+        fnode = graph.get_node("File", nid)
+        if fnode is None or str(fnode.properties.get("risk_tier", "low")).lower() != "high":
+            continue
+        suites = sorted(passing_cover_by_file.get(nid, []))
+        if suites:
+            kept_nodes.add(("TestSuite", suites[0]))
+
+    proof = ReleaseGraph(release_id=graph.release_id, version=graph.version)
+    for node in graph.nodes():
+        if (node.label, node.node_id) in kept_nodes:
+            props = {k: v for k, v in node.properties.items() if k != "id"}
+            proof.add_node(node.label, node.node_id, **props)
+
+    for edge in graph.edges():
+        if (edge.src_label, edge.src_id) in kept_nodes and (edge.dst_label, edge.dst_id) in kept_nodes:
+            proof.add_edge(
+                edge.rel_type,
+                edge.src_label,
+                edge.src_id,
+                edge.dst_label,
+                edge.dst_id,
+                **edge.properties,
+            )
+
+    full_nodes = len(graph.nodes())
+    full_edges = len(graph.edges())
+    proof_nodes = len(proof.nodes())
+    proof_edges = len(proof.edges())
+    reduction_pct = (
+        round((1.0 - (proof_nodes + proof_edges) / max(1, full_nodes + full_edges)) * 100.0, 1)
+    )
+    meta = {
+        "full_nodes": full_nodes,
+        "full_edges": full_edges,
+        "proof_nodes": proof_nodes,
+        "proof_edges": proof_edges,
+        "reduction_pct": reduction_pct,
+        "proof_graph_digest": proof.graph_digest(),
+    }
+    return proof, meta
+

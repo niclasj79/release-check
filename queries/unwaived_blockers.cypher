@@ -1,13 +1,14 @@
 // Query 1: Unwaived Critical/High Blockers (NO_GO)
 // Multi-hop traversal: Release -> Commit -> File <- Finding, excluding findings
-// covered by an active (unsuperseded) Decision -[:WAIVES]-> Finding.
+// covered by an active (unsuperseded, non-expired) Decision -[:WAIVES]-> Finding.
 MATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[:FLAGS]-(finding:Finding)
 WHERE finding.severity IN ['critical', 'high']
   AND NOT EXISTS {
     MATCH (d:Decision)-[:WAIVES]->(finding)
-    WHERE NOT EXISTS {
-      MATCH (:Decision)-[:SUPERSEDES]->(d)
-    }
+    WHERE (d.expires_at IS NULL OR d.expires_at = '' OR d.expires_at >= r.created_at)
+      AND NOT EXISTS {
+        MATCH (:Decision)-[:SUPERSEDES]->(d)
+      }
   }
 RETURN DISTINCT
   finding.id AS finding_id,

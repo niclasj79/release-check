@@ -144,12 +144,14 @@ def _apply_overlay_entities(
     # Decisions (nodes first, then SUPERSEDES/WAIVES edges)
     for d_entry in overlay.get("decisions", []):
         did = str(d_entry["id"])
-        graph.add_node(
-            "Decision",
-            did,
-            title=str(d_entry.get("title", "")),
-            decided_at=_to_utc_iso(str(d_entry.get("decided_at", ""))),
-        )
+        dec_props: dict[str, Any] = {
+            "title": str(d_entry.get("title", "")),
+            "decided_at": _to_utc_iso(str(d_entry.get("decided_at", ""))),
+        }
+        raw_exp = d_entry.get("expires_at") or d_entry.get("valid_until")
+        if raw_exp:
+            dec_props["expires_at"] = _to_utc_iso(str(raw_exp))
+        graph.add_node("Decision", did, **dec_props)
 
     # Findings
     for fn_entry in overlay.get("findings", []):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -13,7 +14,7 @@ from release_check.formatters import (
     format_diff_markdown,
     format_what_if_markdown,
 )
-from release_check.graph import ReleaseGraph
+from release_check.graph import ReleaseGraph, extract_minimal_proof_graph
 from release_check.receipt import sign_verdict_receipt, verify_verdict_receipt
 from release_check.scanner import scan_git_repository, scan_release_directory
 from release_check.simulate import simulate_what_if
@@ -94,6 +95,36 @@ def _cmd_check(args: argparse.Namespace) -> int:
         cpath = Path(args.cypher_out)
         cpath.parent.mkdir(parents=True, exist_ok=True)
         cpath.write_text(graph.export_cypher_seed(), encoding="utf-8")
+
+    if getattr(args, "export_proof", None):
+        proof_path = Path(args.export_proof)
+        proof_path.parent.mkdir(parents=True, exist_ok=True)
+        proof_graph, proof_meta = extract_minimal_proof_graph(graph, report)
+        if proof_path.suffix.lower() == ".json":
+            proof_graph.save_snapshot(proof_path)
+            proof_report = evaluate_release(proof_graph, backend="memory", replay=True)
+        else:
+            proof_report = evaluate_release(
+                proof_graph,
+                db_path=proof_path,
+                backend="relate",
+                replay=False,
+            )
+        if proof_report["verdict"] != report["verdict"] or proof_report["summary"] != report["summary"]:
+            raise RuntimeError(
+                "Minimal proof export parity check failed: "
+                f"full={report['verdict']}/{report['summary']} vs "
+                f"proof={proof_report['verdict']}/{proof_report['summary']}"
+            )
+        proof_sha = "sha256:" + hashlib.sha256(proof_path.read_bytes()).hexdigest()
+        print(
+            f"Proof artifact exported: {proof_path} "
+            f"({proof_meta['proof_nodes']}/{proof_meta['full_nodes']} nodes, "
+            f"{proof_meta['proof_edges']}/{proof_meta['full_edges']} edges, "
+            f"-{proof_meta['reduction_pct']}%, verified {proof_report['verdict']} parity, "
+            f"{proof_sha[:23]}...)",
+            file=sys.stderr,
+        )
 
     if args.out:
         opath = Path(args.out)
@@ -361,6 +392,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_check.add_argument("--key", help="Optional PEM path for the Ed25519 signing key.")
     p_check.add_argument("--signed-by", help="Optional signer label (defaults to ed25519 key fingerprint).")
     p_check.add_argument("--cypher-out", help="Optional path to write the Cypher 25 seed script.")
+    p_check.add_argument(
+        "--export-proof",
+        help="Optional path (.rl or .json) to export a minimal causal proof subgraph verified for verdict parity.",
+    )
     p_check.add_argument(
         "--format",
         choices=("text", "markdown", "json"),
