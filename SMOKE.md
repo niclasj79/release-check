@@ -46,5 +46,6 @@ Verified from a brand-new virtual environment with zero pre-installed dependenci
 | External network requests | **PASS** — `0` requests (zero CDNs, zero Google Fonts, zero `fetch()`) |
 | Browser console / page errors | **PASS** — `0` errors |
 | Built-in signed samples (`NO_GO`, `HOLD` 3-hop, `GO`, `relatedb/relate` 682-ADR) | **PASS** — all 4 render cleanly and pass live WebCrypto Ed25519 verification (`CRYPTOGRAPHICALLY VERIFIED (Ed25519)`) |
-| 1-click `Simulate 1-Byte Tamper` + `Restore Valid Receipt` | **PASS** — immediately flips to `TAMPERED — VERIFICATION FAILED` (`SHA-256 Payload ✗`, `Key Fingerprint ✓`, `Ed25519 Header Sig ✓`) with Expected vs Actual hash diff, and restores cleanly |
+| 1-click `Simulate Tamper` + `Restore Valid Receipt` | **PASS** — immediately flips to `TAMPERED — VERIFICATION FAILED` (`SHA-256 Payload ✗`, `Key Fingerprint ✓`, `Ed25519 Header Sig ✓`) with Expected vs Actual hash diff, and restores cleanly |
+| Responsive layout (1440px desktop 2× & 390px mobile) | **PASS** — `scrollWidth === innerWidth` (`390 === 390`) on mobile, zero horizontal overflow |
 | Bidirectional SVG graph & Cypher 25 inspector | **PASS** — card hover/pin illuminates dashed multi-hop path; clicking SVG node `Decision:D-04` filters cards to 1; `View Cypher` jumps to matching query tab |

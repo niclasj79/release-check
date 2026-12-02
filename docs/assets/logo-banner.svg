@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 132" width="720" height="132" role="img" aria-label="Release Check — Deterministic Multi-Hop Release Gates on Relate by Neo4j">
+  <defs>
+    <linearGradient id="banner-bg" x1="0" y1="0" x2="720" y2="132" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a111f"/>
+      <stop offset="55%" stop-color="#0d1729"/>
+      <stop offset="100%" stop-color="#09151d"/>
+    </linearGradient>
+    <linearGradient id="banner-stroke" x1="0" y1="0" x2="720" y2="132" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="mark-ring" x1="28" y1="22" x2="112" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="52%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="mark-edge" x1="46" y1="48" x2="96" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Banner surface (looks crisp on both GitHub Light and Dark themes) -->
+  <rect x="2" y="2" width="716" height="128" rx="18" fill="url(#banner-bg)" stroke="url(#banner-stroke)" stroke-width="2"/>
+
+  <!-- Subtle background graph grid lines -->
+  <path d="M560 0 L560 132 M620 0 L620 132 M680 0 L680 132 M520 44 L720 44 M520 88 L720 88"
+        stroke="rgba(148,163,184,0.06)" stroke-width="1"/>
+
+  <!-- Icon mark -->
+  <g transform="translate(26, 22) scale(0.69)">
+    <rect x="6" y="6" width="116" height="116" rx="28" fill="#0b1322" stroke="url(#mark-ring)" stroke-width="3.8"/>
+    <path d="M64 19 L101 38 L101 74 C101 94 84 106 64 111 C44 106 27 94 27 74 L27 38 Z"
+          fill="rgba(56,189,248,0.06)" stroke="rgba(148,163,184,0.28)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M44 45 L64 60 M44 77 L64 60 M64 60 L85 48 M64 60 L85 77"
+          fill="none" stroke="url(#mark-edge)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M44 45 L44 77" fill="none" stroke="rgba(148,163,184,0.34)" stroke-width="2.2" stroke-dasharray="4 4"/>
+    <circle cx="44" cy="45" r="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="3.2"/>
+    <circle cx="44" cy="77" r="6.5" fill="#0f172a" stroke="#a78bfa" stroke-width="3.2"/>
+    <circle cx="64" cy="60" r="7.5" fill="#0f172a" stroke="#22d3ee" stroke-width="3.4"/>
+    <circle cx="85" cy="77" r="5.8" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+    <circle cx="85" cy="48" r="11.5" fill="#06281f" stroke="#10b981" stroke-width="3.2"/>
+    <path d="M79.8 48.2 L83.4 51.8 L90.6 44.3"
+          fill="none" stroke="#6ee7b7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Wordmark + Subtitle -->
+  <text x="134" y="61" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="-0.8">Release Check</text>
+  <text x="135" y="92" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="500">Graph-native release gates on Relate by Neo4j · zero LLM · offline Ed25519 receipts</text>
+
+  <!-- Status pills cleanly aligned in top-right -->
+  <g transform="translate(504, 49)" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700">
+    <rect x="0" y="-14" width="48" height="22" rx="6" fill="rgba(16,185,129,0.16)" stroke="rgba(16,185,129,0.55)" stroke-width="1"/>
+    <text x="24" y="1" text-anchor="middle" fill="#6ee7b7">GO</text>
+    <rect x="56" y="-14" width="58" height="22" rx="6" fill="rgba(245,158,11,0.16)" stroke="rgba(245,158,11,0.55)" stroke-width="1"/>
+    <text x="85" y="1" text-anchor="middle" fill="#fcd34d">HOLD</text>
+    <rect x="122" y="-14" width="68" height="22" rx="6" fill="rgba(239,68,68,0.16)" stroke="rgba(239,68,68,0.55)" stroke-width="1"/>
+    <text x="156" y="1" text-anchor="middle" fill="#fca5a5">NO_GO</text>
+  </g>
+</svg>

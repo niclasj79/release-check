@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Release Check logo">
+  <defs>
+    <linearGradient id="rc-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f1b2e"/>
+      <stop offset="100%" stop-color="#09101c"/>
+    </linearGradient>
+    <linearGradient id="rc-ring" x1="18" y1="12" x2="110" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="52%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="rc-edge" x1="34" y1="42" x2="94" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark container -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#rc-bg)" stroke="url(#rc-ring)" stroke-width="3.5"/>
+
+  <!-- Inner cryptographic hex shield frame -->
+  <path d="M64 19 L101 38 L101 74 C101 94 84 106 64 111 C44 106 27 94 27 74 L27 38 Z"
+        fill="rgba(56,189,248,0.06)" stroke="rgba(148,163,184,0.28)" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Multi-hop graph edges converging on verified release gate -->
+  <path d="M44 45 L64 60 M44 77 L64 60 M64 60 L85 48 M64 60 L85 77"
+        fill="none" stroke="url(#rc-edge)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle dashed severed/blocked branch accent -->
+  <path d="M44 45 L44 77" fill="none" stroke="rgba(148,163,184,0.32)" stroke-width="2.2" stroke-dasharray="4 4"/>
+
+  <!-- Graph nodes (Commit/Doc -> Join -> Gate) -->
+  <circle cx="44" cy="45" r="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="3.2"/>
+  <circle cx="44" cy="77" r="6.5" fill="#0f172a" stroke="#a78bfa" stroke-width="3.2"/>
+  <circle cx="64" cy="60" r="7.5" fill="#0f172a" stroke="#22d3ee" stroke-width="3.4"/>
+  <circle cx="85" cy="77" r="5.8" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+
+  <!-- Verified Release Check node (top-right emerald gate badge) -->
+  <circle cx="85" cy="48" r="11.5" fill="#06281f" stroke="#10b981" stroke-width="3.2"/>
+  <path d="M79.8 48.2 L83.4 51.8 L90.6 44.3"
+        fill="none" stroke="#6ee7b7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
