@@ -1,0 +1,85 @@
+{
+  "release_id": "release-check-self-0.1.0",
+  "version": "0.1.0",
+  "files": [
+    { "path": "fixture_repo/clean_release/src/auth/rate_limit.py", "risk_tier": "low" },
+    { "path": "fixture_repo/clean_release/src/crypto/signer.py", "risk_tier": "low" },
+    { "path": "fixture_repo/clean_release/src/payments/ledger.py", "risk_tier": "low" },
+    { "path": "fixture_repo/failing_release/src/auth/rate_limit.py", "risk_tier": "low" },
+    { "path": "fixture_repo/failing_release/src/crypto/signer.py", "risk_tier": "low" },
+    { "path": "fixture_repo/failing_release/src/payments/ledger.py", "risk_tier": "low" }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-SELF-01",
+      "title": "Standalone Apache-2.0 package with zero external service dependencies",
+      "decided_at": "2026-12-01T10:00:00Z",
+      "waives_findings": [],
+      "supersedes": []
+    },
+    {
+      "id": "DEC-SELF-02",
+      "title": "Use relate-db 1.5.0 DB-API execute()/cursor.data() with indexed UNWIND transactions",
+      "decided_at": "2026-12-02T01:45:00Z",
+      "waives_findings": [],
+      "supersedes": []
+    }
+  ],
+  "doc_claims": [
+    {
+      "id": "DC-SELF-RELATE",
+      "doc_path": "README.md",
+      "claim_text": "All six Cypher 25 queries execute natively on relate-db 1.5.0 with verified memory-backend parity",
+      "verified_at": "2099-01-01T00:00:00Z",
+      "source_sha": "@live",
+      "targets": [
+        "src/release_check/graph.py",
+        "src/release_check/verdict.py",
+        "queries/unwaived_blockers.cypher",
+        "queries/superseded_references.cypher"
+      ],
+      "references_decisions": ["DEC-SELF-02"],
+      "superseded_by": null
+    },
+    {
+      "id": "DC-SELF-RECEIPT",
+      "doc_path": "README.md",
+      "claim_text": "Ed25519 receipts verify offline via release-check verify and standalone verify.html",
+      "verified_at": "2099-01-01T00:00:00Z",
+      "source_sha": "@live",
+      "targets": ["src/release_check/receipt.py"],
+      "references_decisions": ["DEC-SELF-01"],
+      "superseded_by": null
+    }
+  ],
+  "test_suites": [
+    {
+      "id": "TS-self-pytest",
+      "name": "Release Check End-to-End & Relate 1.5.0 Parity Suite (pytest)",
+      "status": "passed",
+      "covers": [
+        "src/release_check/__init__.py",
+        "src/release_check/analyze.py",
+        "src/release_check/cli.py",
+        "src/release_check/formatters.py",
+        "src/release_check/graph.py",
+        "src/release_check/receipt.py",
+        "src/release_check/scanner.py",
+        "src/release_check/simulate.py",
+        "src/release_check/verdict.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "ART-demo-failing-rl",
+      "name": "demo/failing_release.rl (persisted Relate 1.5.0 graph)",
+      "built_at": "2026-12-02T02:00:00Z",
+      "derived_from": [
+        { "file": "queries/unwaived_blockers.cypher", "input_sha256": "@live" },
+        { "file": "queries/stale_doc_claims.cypher", "input_sha256": "@live" },
+        { "file": "queries/superseded_references.cypher", "input_sha256": "@live" }
+      ]
+    }
+  ]
+}

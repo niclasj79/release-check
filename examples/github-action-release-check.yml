@@ -1,0 +1,52 @@
+# Drop-in GitHub Actions release readiness gate powered by Relate by Neo4j.
+# Copy to .github/workflows/release-check.yml in your repository.
+name: Release Check Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Release Check + Relate by Neo4j
+        run: pip install "git+https://github.com/niclasj79/release-check.git#egg=release-check[relate,sign]"
+
+      - name: Evaluate release readiness on Relate (.rl)
+        id: gate
+        run: |
+          set +e
+          release-check check . \
+            --from-git \
+            --since origin/main \
+            --backend relate \
+            --db release-check.rl \
+            --out report-release.json \
+            --sign release.receipt.json \
+            --format markdown >> "$GITHUB_STEP_SUMMARY"
+          rc=$?
+          set -e
+          echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+          # Fail CI on NO_GO (exit 3); allow HOLD (exit 2) as warning or tighten to test "$rc" -eq 0
+          if [ "$rc" -eq 3 ] || [ "$rc" -eq 1 ]; then
+            exit "$rc"
+          fi
+
+      - name: Upload inspectable .rl graph and signed receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-check-evidence
+          path: |
+            release-check.rl
+            report-release.json
+            release.receipt.json

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: native-relate-db
+            extras: "dev,relate"
+            check_demo_rl: true
+          - name: cold-replay-zero-db
+            extras: "dev"
+            check_demo_rl: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install release-check (${{ matrix.name }})
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[${{ matrix.extras }}]"
+      - name: Run test suite
+        run: pytest -v
+      - name: Verify committed inspectable .rl demo databases
+        if: matrix.check_demo_rl
+        run: |
+          set +e
+          release-check check demo/failing_release.rl --format markdown >> "$GITHUB_STEP_SUMMARY"
+          rc_fail=$?
+          set -e
+          test "$rc_fail" -eq 3
+          release-check check demo/clean_release.rl
+          set +e
+          release-check what-if demo/clean_release.rl --revoke-decision D-03 --format markdown >> "$GITHUB_STEP_SUMMARY"
+          rc_sim=$?
+          set -e
+          test "$rc_sim" -eq 3
+          release-check diff demo/failing_release.rl demo/clean_release.rl

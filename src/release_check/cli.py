@@ -8,6 +8,11 @@ from pathlib import Path
 from typing import Sequence
 
 from release_check.analyze import diff_releases, explain_entity
+from release_check.formatters import (
+    format_check_markdown,
+    format_diff_markdown,
+    format_what_if_markdown,
+)
 from release_check.graph import ReleaseGraph
 from release_check.receipt import sign_verdict_receipt, verify_verdict_receipt
 from release_check.scanner import scan_git_repository, scan_release_directory
@@ -94,6 +99,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
 
+    receipt_key_id: str | None = None
     if args.sign:
         envelope = sign_verdict_receipt(
             report,
@@ -101,6 +107,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
             signed_by=args.signed_by,
             signed_at="2026-12-01T00:00:00+00:00" if args.replay else None,
         )
+        receipt_key_id = str(envelope["key_id"])
         spath = Path(args.sign)
         spath.parent.mkdir(parents=True, exist_ok=True)
         spath.write_text(
@@ -108,13 +115,19 @@ def _cmd_check(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
 
-    print(
-        f"Release Check [{report['release_id']}]: {report['verdict']} "
-        f"(backend={report['backend']}, digest={report['graph_digest'][:23]}...)"
-    )
-    for name, count in report["summary"].items():
-        if count:
-            print(f"  - {name}: {count} ({report['checks'][name]['severity']})")
+    fmt = getattr(args, "format", "text")
+    if fmt == "json":
+        print(json.dumps(report, sort_keys=True, indent=2, ensure_ascii=False))
+    elif fmt == "markdown":
+        print(format_check_markdown(report, receipt_key_id=receipt_key_id), end="")
+    else:
+        print(
+            f"Release Check [{report['release_id']}]: {report['verdict']} "
+            f"(backend={report['backend']}, digest={report['graph_digest'][:23]}...)"
+        )
+        for name, count in report["summary"].items():
+            if count:
+                print(f"  - {name}: {count} ({report['checks'][name]['severity']})")
     return EXIT_CODES.get(report["verdict"], 1)
 
 
@@ -141,19 +154,25 @@ def _cmd_what_if(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
 
-    arrow = f"{result['verdict_before']} -> {result['verdict_after']}"
-    print(f"What-If [{result['release_id']}]: {arrow} (backend={result['backend']})")
-    for mut in result["mutations"]:
-        print(f"  * {mut['op']}: {mut['target']}")
-    for name, delta in result["summary_delta"].items():
-        if delta != 0:
-            sign = "+" if delta > 0 else ""
-            print(
-                f"  - {name}: {result['summary_before'][name]} -> "
-                f"{result['summary_after'][name]} ({sign}{delta})"
-            )
-    if not any(result["summary_delta"].values()):
-        print("  (no change in hazard counts)")
+    fmt = getattr(args, "format", "text")
+    if fmt == "json":
+        print(json.dumps(result, sort_keys=True, indent=2, ensure_ascii=False))
+    elif fmt == "markdown":
+        print(format_what_if_markdown(result), end="")
+    else:
+        arrow = f"{result['verdict_before']} -> {result['verdict_after']}"
+        print(f"What-If [{result['release_id']}]: {arrow} (backend={result['backend']})")
+        for mut in result["mutations"]:
+            print(f"  * {mut['op']}: {mut['target']}")
+        for name, delta in result["summary_delta"].items():
+            if delta != 0:
+                sign = "+" if delta > 0 else ""
+                print(
+                    f"  - {name}: {result['summary_before'][name]} -> "
+                    f"{result['summary_after'][name]} ({sign}{delta})"
+                )
+        if not any(result["summary_delta"].values()):
+            print("  (no change in hazard counts)")
     return EXIT_CODES.get(result["verdict_after"], 1)
 
 
@@ -176,23 +195,27 @@ def _cmd_explain(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
 
-    node = result["node"]
-    print(f"Explain [{result['release_id']}] {node['label']}:{node['id']} (verdict={result['verdict']}, backend={result['backend']})")
-    for note in result["causal_notes"]:
-        print(f"  * {note}")
-    if result["incoming"]:
-        print("  Incoming edges:")
-        for e in result["incoming"]:
-            print(f"    <- [:{e['rel_type']}] <- {e['from_label']}:{e['from_id']}")
-    if result["outgoing"]:
-        print("  Outgoing edges:")
-        for e in result["outgoing"]:
-            print(f"    -> [:{e['rel_type']}] -> {e['to_label']}:{e['to_id']}")
-    if result["related_hits"]:
-        print("  Hazard involvement:")
-        for cname, hits in result["related_hits"].items():
-            for h in hits:
-                print(f"    - {cname}: {' -> '.join(h.get('path', []))}")
+    fmt = getattr(args, "format", "text")
+    if fmt == "json":
+        print(json.dumps(result, sort_keys=True, indent=2, ensure_ascii=False))
+    else:
+        node = result["node"]
+        print(f"Explain [{result['release_id']}] {node['label']}:{node['id']} (verdict={result['verdict']}, backend={result['backend']})")
+        for note in result["causal_notes"]:
+            print(f"  * {note}")
+        if result["incoming"]:
+            print("  Incoming edges:")
+            for e in result["incoming"]:
+                print(f"    <- [:{e['rel_type']}] <- {e['from_label']}:{e['from_id']}")
+        if result["outgoing"]:
+            print("  Outgoing edges:")
+            for e in result["outgoing"]:
+                print(f"    -> [:{e['rel_type']}] -> {e['to_label']}:{e['to_id']}")
+        if result["related_hits"]:
+            print("  Hazard involvement:")
+            for cname, hits in result["related_hits"].items():
+                for h in hits:
+                    print(f"    - {cname}: {' -> '.join(h.get('path', []))}")
     return 0
 
 
@@ -218,17 +241,23 @@ def _cmd_diff(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
 
-    print(
-        f"Diff [{result['before_release_id']} -> {result['after_release_id']}]: "
-        f"{result['verdict_before']} -> {result['verdict_after']} (backend={result['backend']})"
-    )
-    for name, delta in result["summary_delta"].items():
-        if delta != 0 or result["summary_after"][name] > 0:
-            sign = "+" if delta > 0 else ""
-            print(
-                f"  - {name}: {result['summary_before'][name]} -> "
-                f"{result['summary_after'][name]} ({sign}{delta})"
-            )
+    fmt = getattr(args, "format", "text")
+    if fmt == "json":
+        print(json.dumps(result, sort_keys=True, indent=2, ensure_ascii=False))
+    elif fmt == "markdown":
+        print(format_diff_markdown(result), end="")
+    else:
+        print(
+            f"Diff [{result['before_release_id']} -> {result['after_release_id']}]: "
+            f"{result['verdict_before']} -> {result['verdict_after']} (backend={result['backend']})"
+        )
+        for name, delta in result["summary_delta"].items():
+            if delta != 0 or result["summary_after"][name] > 0:
+                sign = "+" if delta > 0 else ""
+                print(
+                    f"  - {name}: {result['summary_before'][name]} -> "
+                    f"{result['summary_after'][name]} ({sign}{delta})"
+                )
     return EXIT_CODES.get(result["verdict_after"], 1)
 
 
@@ -308,6 +337,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_check.add_argument("--key", help="Optional PEM path for the Ed25519 signing key.")
     p_check.add_argument("--signed-by", help="Optional signer label (defaults to ed25519 key fingerprint).")
     p_check.add_argument("--cypher-out", help="Optional path to write the Cypher 25 seed script.")
+    p_check.add_argument(
+        "--format",
+        choices=("text", "markdown", "json"),
+        default="text",
+        help="Console output format (default: text; markdown is GitHub PR/Step Summary ready).",
+    )
     _add_git_options(p_check)
     p_check.set_defaults(func=_cmd_check)
 
@@ -355,6 +390,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Run deterministic pure-Python simulation.",
     )
     p_whatif.add_argument("--out", help="Optional output path for the what-if JSON diff.")
+    p_whatif.add_argument(
+        "--format",
+        choices=("text", "markdown", "json"),
+        default="text",
+        help="Console output format (default: text).",
+    )
     _add_git_options(p_whatif)
     p_whatif.set_defaults(func=_cmd_what_if)
 
@@ -378,6 +419,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_explain.add_argument("--replay", action="store_true", help="Run deterministic pure-Python explanation.")
     p_explain.add_argument("--out", help="Optional output path for the explain JSON.")
+    p_explain.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="Console output format (default: text).",
+    )
     _add_git_options(p_explain)
     p_explain.set_defaults(func=_cmd_explain)
 
@@ -395,6 +442,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_diff.add_argument("--replay", action="store_true", help="Run deterministic pure-Python diff.")
     p_diff.add_argument("--out", help="Optional output path for the diff JSON.")
+    p_diff.add_argument(
+        "--format",
+        choices=("text", "markdown", "json"),
+        default="text",
+        help="Console output format (default: text).",
+    )
     p_diff.set_defaults(func=_cmd_diff)
     return parser
 

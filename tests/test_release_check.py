@@ -801,3 +801,36 @@ def test_diff_releases_tracks_resolved_hazards_between_failing_and_clean(tmp_pat
     assert {k: v for k, v in diff_rl.items() if k != "backend"} == {
         k: v for k, v in diff.items() if k != "backend"
     }
+
+
+def test_markdown_and_json_cli_formats_and_self_check_policy(capsys: pytest.CaptureFixture[str]) -> None:
+    """--format markdown emits GitHub PR tables + paths; self-check policy passes GO on this repo."""
+    rc = main(["check", str(FAILING_FIXTURE), "--replay", "--format", "markdown"])
+    assert rc == 3
+    md = capsys.readouterr().out
+    assert "## Release Check:" in md
+    assert "| `unwaived_blockers` | `NO_GO` |" in md
+    assert "Release:rel-2.4.0-rc1 -> Commit:c-101 -> File:src/auth/rate_limit.py -> Finding:F-01" in md
+
+    rc_json = main(["diff", str(FAILING_FIXTURE), str(CLEAN_FIXTURE), "--replay", "--format", "json"])
+    assert rc_json == 0
+    parsed = json.loads(capsys.readouterr().out)
+    assert parsed["schema"] == "release-check-diff/1"
+    assert parsed["verdict_before"] == "NO_GO" and parsed["verdict_after"] == "GO"
+
+    # Self-check this repository itself using examples/self-check-policy.json
+    self_policy = PKG_ROOT / "examples" / "self-check-policy.json"
+    assert self_policy.is_file()
+    rc_self = main([
+        "check",
+        str(PKG_ROOT),
+        "--from-git",
+        "--policy",
+        str(self_policy),
+        "--replay",
+        "--format",
+        "markdown",
+    ])
+    self_md = capsys.readouterr().out
+    assert rc_self == 0, self_md
+    assert "GO" in self_md
