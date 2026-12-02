@@ -13,7 +13,7 @@ import pytest
 from release_check.cli import main
 from release_check.graph import QUERY_ORDER, ReleaseGraph, RelateGraphStore, load_query_manifest
 from release_check.receipt import sign_verdict_receipt, verify_verdict_receipt
-from release_check.scanner import scan_release_directory
+from release_check.scanner import scan_git_repository, scan_release_directory
 from release_check.verdict import REPORT_SCHEMA, evaluate_release
 
 PKG_ROOT = Path(__file__).resolve().parents[1]
@@ -408,3 +408,139 @@ def test_signed_receipt_cross_verifies_in_browser_verify_html(tmp_path: Path) ->
     results = json.loads(proc.stdout)
     assert results["valid_receipt"]["valid"] is True, results["valid_receipt"]
     assert results["tampered_receipt"]["valid"] is False, results["tampered_receipt"]
+
+
+def test_scan_git_repository_with_real_commits_symbols_and_policy_overlay(tmp_path: Path) -> None:
+    """Real --from-git scan reads git log, live SHA-256, Python AST symbols, and policy overlays."""
+    repo = tmp_path / "sample_git_repo"
+    (repo / "src" / "auth").mkdir(parents=True)
+    (repo / "docs").mkdir(parents=True)
+    (repo / "src" / "auth" / "guard.py").write_text(
+        "def verify_token(tok: str) -> bool:\n    return bool(tok)\n\nclass Guard:\n    pass\n",
+        encoding="utf-8",
+    )
+    (repo / "docs" / "security.md").write_text("# Security\nTokens are verified.\n", encoding="utf-8")
+
+    env = dict(os.environ)
+    env.update(
+        {
+            "GIT_AUTHOR_NAME": "Tester",
+            "GIT_AUTHOR_EMAIL": "tester@example.com",
+            "GIT_COMMITTER_NAME": "Tester",
+            "GIT_COMMITTER_EMAIL": "tester@example.com",
+        }
+    )
+    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True, env=env)
+    subprocess.run(["git", "add", "."], cwd=repo, check=True, capture_output=True, env=env)
+    subprocess.run(["git", "commit", "-m", "Add token guard"], cwd=repo, check=True, capture_output=True, env=env)
+
+    # Bare --from-git scan without policy flags untested high-risk src/ file as HOLD
+    graph = scan_git_repository(repo)
+    assert graph.release_id.startswith("git-")
+    assert len(graph.nodes("Commit")) == 1
+    sym_names = {n.properties["name"] for n in graph.nodes("Symbol")}
+    assert {"verify_token", "Guard"}.issubset(sym_names)
+    file_node = graph.get_node("File", "src/auth/guard.py")
+    assert file_node is not None and file_node.properties["sha256"].startswith("sha256:")
+    assert file_node.properties["risk_tier"] == "high"
+
+    bare_out = tmp_path / "bare.json"
+    assert main(["check", str(repo), "--from-git", "--replay", "--out", str(bare_out)]) == 2
+    bare_rep = json.loads(bare_out.read_text(encoding="utf-8"))
+    assert bare_rep["verdict"] == "HOLD"
+    assert bare_rep["summary"]["untested_risk_surface"] == 1
+
+    # Policy overlay adding a passing test suite clears HOLD -> GO
+    policy_path = tmp_path / "policy-go.json"
+    policy_path.write_text(
+        json.dumps(
+            {
+                "release_id": "rel-git-1.0.0",
+                "version": "1.0.0",
+                "test_suites": [
+                    {
+                        "id": "TS-guard",
+                        "name": "Auth Guard Unit Suite",
+                        "status": "passed",
+                        "covers": ["src/auth/guard.py"],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    go_out = tmp_path / "go.json"
+    assert (
+        main(["check", str(repo), "--from-git", "--policy", str(policy_path), "--replay", "--out", str(go_out)])
+        == 0
+    )
+    assert json.loads(go_out.read_text(encoding="utf-8"))["verdict"] == "GO"
+
+    # Policy overlay with a critical finding whose waiver was superseded -> NO_GO (exit 3)
+    nogo_policy = tmp_path / "policy-nogo.json"
+    nogo_policy.write_text(
+        json.dumps(
+            {
+                "release_id": "rel-git-1.0.1",
+                "test_suites": [
+                    {"id": "TS-guard", "name": "Auth Guard Unit Suite", "status": "passed", "covers": ["src/auth/guard.py"]}
+                ],
+                "findings": [
+                    {
+                        "id": "F-10",
+                        "severity": "critical",
+                        "title": "Empty token bypass",
+                        "target_file": "src/auth/guard.py",
+                        "target_symbol": "verify_token",
+                    }
+                ],
+                "decisions": [
+                    {"id": "D-10", "title": "Temporary waiver", "decided_at": "2026-11-01T00:00:00Z", "waives_findings": ["F-10"], "supersedes": []},
+                    {"id": "D-11", "title": "Revoke waiver", "decided_at": "2026-12-01T00:00:00Z", "waives_findings": [], "supersedes": ["D-10"]},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    nogo_out = tmp_path / "nogo.json"
+    assert (
+        main(["check", str(repo), "--from-git", "--policy", str(nogo_policy), "--replay", "--out", str(nogo_out)])
+        == 3
+    )
+    nogo_rep = json.loads(nogo_out.read_text(encoding="utf-8"))
+    assert nogo_rep["verdict"] == "NO_GO"
+    assert nogo_rep["summary"]["unwaived_blockers"] == 1
+
+
+def test_scan_git_repository_fails_loud_on_invalid_inputs(tmp_path: Path) -> None:
+    """--from-git fails loudly on non-git directories and missing policy files."""
+    with pytest.raises(RuntimeError, match="not a valid git repository"):
+        scan_git_repository(tmp_path)
+
+    with pytest.raises(FileNotFoundError, match="policy overlay file not found"):
+        scan_git_repository(PKG_ROOT, policy_path=tmp_path / "missing-policy.json")
+
+
+def test_committed_demo_rl_databases_open_and_query_cleanly() -> None:
+    """Committed inspectable demo/*.rl databases exist and answer Cypher 25 directly."""
+    failing_rl = PKG_ROOT / "demo" / "failing_release.rl"
+    clean_rl = PKG_ROOT / "demo" / "clean_release.rl"
+    assert failing_rl.is_file() and failing_rl.stat().st_size > 0
+    assert clean_rl.is_file() and clean_rl.stat().st_size > 0
+
+    relate = pytest.importorskip("relate")
+    q_blockers = (PKG_ROOT / "queries" / "unwaived_blockers.cypher").read_text(encoding="utf-8")
+
+    conn_f = relate.connect(str(failing_rl), read_only=True)
+    try:
+        rows = conn_f.execute(q_blockers, {"release_id": "rel-2.4.0-rc1"}).data()
+        assert {r["finding_id"] for r in rows} == {"F-01", "F-02"}
+    finally:
+        conn_f.close()
+
+    conn_c = relate.connect(str(clean_rl), read_only=True)
+    try:
+        rows = conn_c.execute(q_blockers, {"release_id": "rel-2.4.0"}).data()
+        assert rows == []
+    finally:
+        conn_c.close()

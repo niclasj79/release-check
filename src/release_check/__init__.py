@@ -9,7 +9,7 @@ from release_check.receipt import (
     sign_verdict_receipt,
     verify_verdict_receipt,
 )
-from release_check.scanner import scan_release_directory
+from release_check.scanner import scan_git_repository, scan_release_directory
 from release_check.verdict import evaluate_release
 
 __all__ = [
@@ -20,6 +20,7 @@ __all__ = [
     "RelateGraphStore",
     "ReleaseGraph",
     "evaluate_release",
+    "scan_git_repository",
     "scan_release_directory",
     "sign_verdict_receipt",
     "verify_verdict_receipt",

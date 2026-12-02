@@ -1,13 +1,17 @@
-"""Scan a repository/release fixture directory into a typed ReleaseGraph.
+"""Scan a release fixture directory or real Git repository into a typed ReleaseGraph.
 
-Reads ``release-manifest.json`` and computes live SHA-256 digests directly over
-the files on disk (normalized to LF-safe raw bytes as stored on disk) so
-artifact drift and stale doc claims reflect real file content, never mock flags.
+Reads ``release-manifest.json`` (or real ``git log`` history plus an optional
+``release-policy.json`` overlay) and computes live SHA-256 digests directly over
+the files on disk so artifact drift and stale doc claims reflect real file
+content, never mock flags.
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
+import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +21,305 @@ from release_check.graph import ReleaseGraph
 def _file_sha256(path: Path) -> str:
     data = path.read_bytes()
     return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def _to_utc_iso(ts: str) -> str:
+    """Normalize an ISO-8601 timestamp string to UTC ``YYYY-MM-DDTHH:MM:SSZ``."""
+    raw = ts.strip()
+    if not raw:
+        return ""
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return raw
+
+
+def _extract_python_symbols(path: Path) -> list[str]:
+    """Extract top-level function and class names from a Python source file."""
+    if path.suffix != ".py":
+        return []
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except (OSError, SyntaxError, UnicodeDecodeError):
+        return []
+    names: list[str] = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if not node.name.startswith("_"):
+                names.append(node.name)
+    return names
+
+
+def _infer_risk_tier(rel_path: str) -> str:
+    norm = rel_path.lower()
+    if norm.startswith("docs/") or norm.endswith((".md", ".rst", ".txt", ".json", ".toml", ".yml", ".yaml")):
+        return "low"
+    if norm.startswith(("queries/", "tests/")):
+        return "medium"
+    if norm.startswith("src/") or any(
+        token in norm for token in ("auth", "crypto", "security", "payment", "receipt")
+    ):
+        return "high"
+    return "low"
+
+
+def _apply_overlay_entities(
+    graph: ReleaseGraph,
+    release_id: str,
+    overlay: dict[str, Any],
+) -> None:
+    """Populate decisions, findings, doc claims, test suites, and artifacts."""
+    # Decisions (nodes first, then SUPERSEDES/WAIVES edges)
+    for d_entry in overlay.get("decisions", []):
+        did = str(d_entry["id"])
+        graph.add_node(
+            "Decision",
+            did,
+            title=str(d_entry.get("title", "")),
+            decided_at=_to_utc_iso(str(d_entry.get("decided_at", ""))),
+        )
+
+    # Findings
+    for fn_entry in overlay.get("findings", []):
+        fid = str(fn_entry["id"])
+        target_file = str(fn_entry["target_file"]).replace("\\", "/")
+        graph.add_node(
+            "Finding",
+            fid,
+            severity=str(fn_entry.get("severity", "medium")).lower(),
+            title=str(fn_entry.get("title", "")),
+            target_file=target_file,
+        )
+        graph.add_edge("FLAGS", "Finding", fid, "File", target_file)
+        target_sym = fn_entry.get("target_symbol")
+        if target_sym:
+            sym_id = f"{target_file}::{target_sym}"
+            if graph.get_node("Symbol", sym_id) is not None:
+                graph.add_edge("FLAGS", "Finding", fid, "Symbol", sym_id)
+
+    for d_entry in overlay.get("decisions", []):
+        did = str(d_entry["id"])
+        for waived_id in d_entry.get("waives_findings", []):
+            graph.add_edge("WAIVES", "Decision", did, "Finding", str(waived_id))
+        for old_did in d_entry.get("supersedes", []):
+            graph.add_edge("SUPERSEDES", "Decision", did, "Decision", str(old_did))
+
+    # DocClaims
+    for dc_entry in overlay.get("doc_claims", []):
+        dc_id = str(dc_entry["id"])
+        source_sha = str(dc_entry.get("source_sha", ""))
+        if source_sha == "@live":
+            targets = dc_entry.get("targets", [])
+            if targets:
+                tnode = graph.get_node("File", str(targets[0]).replace("\\", "/"))
+                source_sha = str(tnode.properties.get("sha256", "")) if tnode else ""
+        graph.add_node(
+            "DocClaim",
+            dc_id,
+            doc_path=str(dc_entry.get("doc_path", "")),
+            claim_text=str(dc_entry.get("claim_text", "")),
+            verified_at=_to_utc_iso(str(dc_entry.get("verified_at", ""))),
+            source_sha=source_sha,
+        )
+        for target in dc_entry.get("targets", []):
+            norm = str(target).replace("\\", "/")
+            graph.add_edge("DOCUMENTS", "DocClaim", dc_id, "File", norm)
+        for dec_ref in dc_entry.get("references_decisions", []):
+            graph.add_edge("REFERENCES", "DocClaim", dc_id, "Decision", str(dec_ref))
+
+    for dc_entry in overlay.get("doc_claims", []):
+        sup_by = dc_entry.get("superseded_by")
+        if sup_by:
+            graph.add_edge("SUPERSEDES", "DocClaim", str(sup_by), "DocClaim", str(dc_entry["id"]))
+
+    # TestSuites
+    for ts_entry in overlay.get("test_suites", []):
+        ts_id = str(ts_entry["id"])
+        graph.add_node(
+            "TestSuite",
+            ts_id,
+            name=str(ts_entry.get("name", ts_id)),
+            status=str(ts_entry.get("status", "unknown")).lower(),
+        )
+        for covered in ts_entry.get("covers", []):
+            norm = str(covered).replace("\\", "/")
+            graph.add_edge("COVERS", "TestSuite", ts_id, "File", norm)
+
+    # Artifacts
+    for art_entry in overlay.get("artifacts", []):
+        art_id = str(art_entry["id"])
+        graph.add_node(
+            "Artifact",
+            art_id,
+            name=str(art_entry.get("name", art_id)),
+            built_at=_to_utc_iso(str(art_entry.get("built_at", ""))),
+        )
+        graph.add_edge("BUILDS", "Release", release_id, "Artifact", art_id)
+        for dep in art_entry.get("derived_from", []):
+            norm = str(dep["file"]).replace("\\", "/")
+            recorded_sha = str(dep.get("input_sha256", ""))
+            if recorded_sha == "@live":
+                fnode = graph.get_node("File", norm)
+                recorded_sha = str(fnode.properties.get("sha256", "")) if fnode else ""
+            graph.add_edge(
+                "DERIVES_FROM",
+                "Artifact",
+                art_id,
+                "File",
+                norm,
+                input_sha256=recorded_sha,
+            )
+
+
+def scan_git_repository(
+    repo_dir: str | Path,
+    *,
+    since: str | None = None,
+    max_commits: int = 15,
+    release_id: str | None = None,
+    version: str | None = None,
+    policy_path: str | Path | None = None,
+) -> ReleaseGraph:
+    """Scan a real Git repository into a ReleaseGraph.
+
+    Reads commits and touched files directly from ``git log``, hashes every
+    existing touched file on disk with live SHA-256, extracts top-level Python
+    symbols via ``ast``, and optionally overlays findings, waivers/decisions,
+    doc claims, test suites, and artifacts from ``policy_path`` (or
+    ``<repo_dir>/release-policy.json`` if present).
+    """
+    root = Path(repo_dir).resolve()
+    if not root.is_dir():
+        raise FileNotFoundError(f"git repository directory not found: {root}")
+    if max_commits < 1:
+        raise ValueError(f"max_commits must be >= 1, got {max_commits}")
+
+    head_proc = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--short", "HEAD"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if head_proc.returncode != 0:
+        raise RuntimeError(
+            f"{root} is not a valid git repository with a HEAD commit: "
+            f"{head_proc.stderr.strip()}"
+        )
+    head_short = head_proc.stdout.strip()
+
+    overlay: dict[str, Any] = {}
+    if policy_path is not None:
+        ppath = Path(policy_path).resolve()
+        if not ppath.is_file():
+            raise FileNotFoundError(f"policy overlay file not found: {ppath}")
+        overlay = json.loads(ppath.read_text(encoding="utf-8"))
+    else:
+        default_policy = root / "release-policy.json"
+        if default_policy.is_file():
+            overlay = json.loads(default_policy.read_text(encoding="utf-8"))
+
+    rev_range = f"{since}..HEAD" if since else "HEAD"
+    log_cmd = [
+        "git",
+        "-C",
+        str(root),
+        "log",
+        rev_range,
+        "--no-merges",
+        "--name-only",
+        "--pretty=format:COMMIT\x1f%h\x1f%cI\x1f%an\x1f%s",
+    ]
+    if not since:
+        log_cmd.insert(4, f"-n{max_commits}")
+
+    log_proc = subprocess.run(
+        log_cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if log_proc.returncode != 0:
+        raise RuntimeError(f"git log failed in {root}: {log_proc.stderr.strip()}")
+
+    commits: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+    for raw_line in log_proc.stdout.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("COMMIT\x1f"):
+            parts = line.split("\x1f", 4)
+            if len(parts) < 5:
+                continue
+            current = {
+                "id": parts[1],
+                "committed_at": _to_utc_iso(parts[2]),
+                "author": parts[3],
+                "message": parts[4],
+                "files": [],
+            }
+            commits.append(current)
+        elif current is not None:
+            norm = line.replace("\\", "/")
+            if norm not in current["files"]:
+                current["files"].append(norm)
+
+    if not commits:
+        raise ValueError(
+            f"git log produced 0 commits for {root} (range={rev_range!r}); "
+            "nothing to evaluate"
+        )
+
+    rel_id = str(release_id or overlay.get("release_id") or f"git-{head_short}")
+    ver = str(version or overlay.get("version") or head_short)
+    created_at = _to_utc_iso(str(overlay.get("created_at") or commits[0]["committed_at"]))
+
+    graph = ReleaseGraph(release_id=rel_id, version=ver)
+    graph.add_node("Release", rel_id, version=ver, created_at=created_at)
+
+    # Optional explicit file risk/symbol overrides from policy overlay
+    file_overrides: dict[str, dict[str, Any]] = {
+        str(f["path"]).replace("\\", "/"): f for f in overlay.get("files", [])
+    }
+
+    def _ensure_file_node(norm_path: str) -> None:
+        if graph.get_node("File", norm_path) is not None:
+            return
+        disk_path = root / norm_path
+        override = file_overrides.get(norm_path, {})
+        risk = str(override.get("risk_tier") or _infer_risk_tier(norm_path)).lower()
+        sha = _file_sha256(disk_path) if disk_path.is_file() else ""
+        graph.add_node("File", norm_path, path=norm_path, risk_tier=risk, sha256=sha)
+        symbols = override.get("symbols")
+        if symbols is None and disk_path.is_file():
+            symbols = _extract_python_symbols(disk_path)
+        for sym in symbols or []:
+            sym_id = f"{norm_path}::{sym}"
+            graph.add_node("Symbol", sym_id, name=str(sym), file_path=norm_path)
+            graph.add_edge("DEFINES", "File", norm_path, "Symbol", sym_id)
+
+    for norm_path in sorted(file_overrides):
+        _ensure_file_node(norm_path)
+
+    for c_entry in commits:
+        cid = c_entry["id"]
+        graph.add_node(
+            "Commit",
+            cid,
+            message=c_entry["message"],
+            author=c_entry["author"],
+            committed_at=c_entry["committed_at"],
+        )
+        graph.add_edge("INCLUDES", "Release", rel_id, "Commit", cid)
+        for norm_path in c_entry["files"]:
+            _ensure_file_node(norm_path)
+            graph.add_edge("TOUCHES", "Commit", cid, "File", norm_path)
+
+    _apply_overlay_entities(graph, rel_id, overlay)
+    return graph
 
 
 def scan_release_directory(repo_dir: str | Path) -> ReleaseGraph:
@@ -77,106 +380,5 @@ def scan_release_directory(repo_dir: str | Path) -> ReleaseGraph:
                 graph.add_node("File", norm, path=norm, risk_tier="low", sha256=sha)
             graph.add_edge("TOUCHES", "Commit", cid, "File", norm)
 
-    # Decisions (nodes first, then SUPERSEDES/WAIVES edges)
-    for d_entry in manifest.get("decisions", []):
-        did = str(d_entry["id"])
-        graph.add_node(
-            "Decision",
-            did,
-            title=str(d_entry.get("title", "")),
-            decided_at=str(d_entry.get("decided_at", "")),
-        )
-
-    # Findings
-    for fn_entry in manifest.get("findings", []):
-        fid = str(fn_entry["id"])
-        target_file = str(fn_entry["target_file"]).replace("\\", "/")
-        graph.add_node(
-            "Finding",
-            fid,
-            severity=str(fn_entry.get("severity", "medium")).lower(),
-            title=str(fn_entry.get("title", "")),
-            target_file=target_file,
-        )
-        graph.add_edge("FLAGS", "Finding", fid, "File", target_file)
-        target_sym = fn_entry.get("target_symbol")
-        if target_sym:
-            sym_id = f"{target_file}::{target_sym}"
-            if graph.get_node("Symbol", sym_id) is not None:
-                graph.add_edge("FLAGS", "Finding", fid, "Symbol", sym_id)
-
-    for d_entry in manifest.get("decisions", []):
-        did = str(d_entry["id"])
-        for waived_id in d_entry.get("waives_findings", []):
-            graph.add_edge("WAIVES", "Decision", did, "Finding", str(waived_id))
-        for old_did in d_entry.get("supersedes", []):
-            graph.add_edge("SUPERSEDES", "Decision", did, "Decision", str(old_did))
-
-    # DocClaims
-    for dc_entry in manifest.get("doc_claims", []):
-        dc_id = str(dc_entry["id"])
-        source_sha = str(dc_entry.get("source_sha", ""))
-        if source_sha == "@live":
-            # Convenience sentinel for clean fixtures: bind to first target's current SHA
-            targets = dc_entry.get("targets", [])
-            if targets:
-                tnode = graph.get_node("File", str(targets[0]).replace("\\", "/"))
-                source_sha = str(tnode.properties.get("sha256", "")) if tnode else ""
-        graph.add_node(
-            "DocClaim",
-            dc_id,
-            doc_path=str(dc_entry.get("doc_path", "")),
-            claim_text=str(dc_entry.get("claim_text", "")),
-            verified_at=str(dc_entry.get("verified_at", "")),
-            source_sha=source_sha,
-        )
-        for target in dc_entry.get("targets", []):
-            norm = str(target).replace("\\", "/")
-            graph.add_edge("DOCUMENTS", "DocClaim", dc_id, "File", norm)
-        for dec_ref in dc_entry.get("references_decisions", []):
-            graph.add_edge("REFERENCES", "DocClaim", dc_id, "Decision", str(dec_ref))
-
-    for dc_entry in manifest.get("doc_claims", []):
-        sup_by = dc_entry.get("superseded_by")
-        if sup_by:
-            graph.add_edge("SUPERSEDES", "DocClaim", str(sup_by), "DocClaim", str(dc_entry["id"]))
-
-    # TestSuites
-    for ts_entry in manifest.get("test_suites", []):
-        ts_id = str(ts_entry["id"])
-        graph.add_node(
-            "TestSuite",
-            ts_id,
-            name=str(ts_entry.get("name", ts_id)),
-            status=str(ts_entry.get("status", "unknown")).lower(),
-        )
-        for covered in ts_entry.get("covers", []):
-            norm = str(covered).replace("\\", "/")
-            graph.add_edge("COVERS", "TestSuite", ts_id, "File", norm)
-
-    # Artifacts
-    for art_entry in manifest.get("artifacts", []):
-        art_id = str(art_entry["id"])
-        graph.add_node(
-            "Artifact",
-            art_id,
-            name=str(art_entry.get("name", art_id)),
-            built_at=str(art_entry.get("built_at", "")),
-        )
-        graph.add_edge("BUILDS", "Release", release_id, "Artifact", art_id)
-        for dep in art_entry.get("derived_from", []):
-            norm = str(dep["file"]).replace("\\", "/")
-            recorded_sha = str(dep.get("input_sha256", ""))
-            if recorded_sha == "@live":
-                fnode = graph.get_node("File", norm)
-                recorded_sha = str(fnode.properties.get("sha256", "")) if fnode else ""
-            graph.add_edge(
-                "DERIVES_FROM",
-                "Artifact",
-                art_id,
-                "File",
-                norm,
-                input_sha256=recorded_sha,
-            )
-
+    _apply_overlay_entities(graph, release_id, manifest)
     return graph

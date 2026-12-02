@@ -9,7 +9,7 @@ from typing import Sequence
 
 from release_check.graph import ReleaseGraph
 from release_check.receipt import sign_verdict_receipt, verify_verdict_receipt
-from release_check.scanner import scan_release_directory
+from release_check.scanner import scan_git_repository, scan_release_directory
 from release_check.verdict import evaluate_release
 
 EXIT_CODES = {
@@ -19,8 +19,23 @@ EXIT_CODES = {
 }
 
 
+def _load_graph_from_args(target_str: str, args: argparse.Namespace) -> ReleaseGraph:
+    if getattr(args, "from_git", False):
+        return scan_git_repository(
+            target_str,
+            since=getattr(args, "since", None),
+            max_commits=getattr(args, "max_commits", 15),
+            release_id=getattr(args, "release_id", None),
+            policy_path=getattr(args, "policy", None),
+        )
+    target = Path(target_str)
+    if target.is_file() and target.suffix == ".json":
+        return ReleaseGraph.load_snapshot(target)
+    return scan_release_directory(target)
+
+
 def _cmd_scan(args: argparse.Namespace) -> int:
-    graph = scan_release_directory(args.repo_dir)
+    graph = _load_graph_from_args(args.repo_dir, args)
     out_path = Path(args.out)
     graph.save_snapshot(out_path)
     if args.cypher_out:
@@ -44,11 +59,7 @@ def _cmd_scan(args: argparse.Namespace) -> int:
 
 
 def _cmd_check(args: argparse.Namespace) -> int:
-    target = Path(args.target)
-    if target.is_file() and target.suffix == ".json":
-        graph = ReleaseGraph.load_snapshot(target)
-    else:
-        graph = scan_release_directory(target)
+    graph = _load_graph_from_args(args.target, args)
 
     report = evaluate_release(
         graph,
@@ -119,14 +130,40 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_scan = sub.add_parser("scan", help="Scan a release directory into a canonical graph snapshot.")
-    p_scan.add_argument("repo_dir", help="Directory containing release-manifest.json and source files.")
+    def _add_git_options(subparser: argparse.ArgumentParser) -> None:
+        subparser.add_argument(
+            "--from-git",
+            action="store_true",
+            help="Scan a real Git repository (git log + live SHA-256 + Python AST symbols) instead of release-manifest.json.",
+        )
+        subparser.add_argument(
+            "--since",
+            help="Git base ref for --from-git (scans <since>..HEAD instead of the last --max-commits).",
+        )
+        subparser.add_argument(
+            "--max-commits",
+            type=int,
+            default=15,
+            help="Maximum recent non-merge commits to scan under --from-git when --since is unset (default: 15).",
+        )
+        subparser.add_argument(
+            "--policy",
+            help="Optional release-policy.json overlay (findings, waivers, doc claims, test suites, artifacts) for --from-git.",
+        )
+        subparser.add_argument(
+            "--release-id",
+            help="Optional release identifier override for --from-git (defaults to policy release_id or git-<HEAD>).",
+        )
+
+    p_scan = sub.add_parser("scan", help="Scan a release directory or Git repository into a canonical graph snapshot.")
+    p_scan.add_argument("repo_dir", help="Directory containing release-manifest.json, or a Git repository with --from-git.")
     p_scan.add_argument("--out", required=True, help="Output path for the canonical graph snapshot JSON.")
     p_scan.add_argument("--cypher-out", help="Optional path to write the Cypher 25 seed script.")
+    _add_git_options(p_scan)
     p_scan.set_defaults(func=_cmd_scan)
 
     p_check = sub.add_parser("check", help="Evaluate release readiness and compute GO / HOLD / NO_GO.")
-    p_check.add_argument("target", help="Release directory or previously saved graph snapshot JSON.")
+    p_check.add_argument("target", help="Release directory, Git repository (with --from-git), or graph snapshot JSON.")
     p_check.add_argument("--db", help="Optional Relate .rl database file path.")
     p_check.add_argument(
         "--backend",
@@ -144,6 +181,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_check.add_argument("--key", help="Optional PEM path for the Ed25519 signing key.")
     p_check.add_argument("--signed-by", help="Optional signer label (defaults to ed25519 key fingerprint).")
     p_check.add_argument("--cypher-out", help="Optional path to write the Cypher 25 seed script.")
+    _add_git_options(p_check)
     p_check.set_defaults(func=_cmd_check)
 
     p_verify = sub.add_parser("verify", help="Verify a signed Release Check receipt offline.")
