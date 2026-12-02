@@ -544,3 +544,71 @@ def test_committed_demo_rl_databases_open_and_query_cleanly() -> None:
         assert rows == []
     finally:
         conn_c.close()
+
+
+def test_multi_target_doc_claim_live_sha_and_static_asset_risk_tier(tmp_path: Path) -> None:
+    """Multi-target DocClaim @live binds per target; static image assets stay low-risk."""
+    repo = tmp_path / "dogfood_regression_repo"
+    (repo / "src" / "auth").mkdir(parents=True)
+    (repo / "site").mkdir(parents=True)
+    (repo / "src" / "auth" / "a.py").write_text("def alpha() -> int:\n    return 1\n", encoding="utf-8")
+    (repo / "src" / "auth" / "b.py").write_text("def beta() -> int:\n    return 2\n", encoding="utf-8")
+    (repo / "site" / "receipt-valid.png").write_bytes(b"\x89PNG\r\n\x1a\nfake")
+
+    env = dict(os.environ)
+    env.update(
+        {
+            "GIT_AUTHOR_NAME": "Tester",
+            "GIT_AUTHOR_EMAIL": "tester@example.com",
+            "GIT_COMMITTER_NAME": "Tester",
+            "GIT_COMMITTER_EMAIL": "tester@example.com",
+        }
+    )
+    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True, env=env)
+    subprocess.run(["git", "add", "."], cwd=repo, check=True, capture_output=True, env=env)
+    subprocess.run(["git", "commit", "-m", "Add auth modules and receipt png"], cwd=repo, check=True, capture_output=True, env=env)
+
+    policy_path = tmp_path / "policy.json"
+    policy_path.write_text(
+        json.dumps(
+            {
+                "release_id": "rel-multi-1.0",
+                "test_suites": [
+                    {"id": "TS-1", "name": "Auth", "status": "passed", "covers": ["src/auth/a.py", "src/auth/b.py"]}
+                ],
+                "doc_claims": [
+                    {
+                        "id": "DC-MULTI",
+                        "doc_path": "docs/auth.md",
+                        "claim_text": "Both auth modules verified together",
+                        "verified_at": "2099-01-01T00:00:00Z",
+                        "source_sha": "@live",
+                        "targets": ["src/auth/a.py", "src/auth/b.py"],
+                        "references_decisions": [],
+                        "superseded_by": None,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    graph = scan_git_repository(repo, policy_path=policy_path)
+    png_node = graph.get_node("File", "site/receipt-valid.png")
+    assert png_node is not None and png_node.properties["risk_tier"] == "low"
+
+    mem_rep = evaluate_release(graph, backend="memory")
+    assert mem_rep["verdict"] == "GO"
+    assert mem_rep["summary"]["stale_doc_claims"] == 0
+    assert mem_rep["summary"]["untested_risk_surface"] == 0
+
+    try:
+        import relate  # type: ignore[import-not-found]  # noqa: F401
+    except ImportError:
+        return
+
+    rel_rep = evaluate_release(graph, backend="relate")
+    assert rel_rep["verdict"] == "GO"
+    assert {k: v for k, v in rel_rep.items() if k != "backend"} == {
+        k: v for k, v in mem_rep.items() if k != "backend"
+    }

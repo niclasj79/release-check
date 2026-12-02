@@ -304,14 +304,54 @@ class RelateGraphStore:
         else:
             target = ":memory:"
         self._relate_conn = relate.connect(target, read_only=False)
-        for stmt in self.graph.export_cypher_seed().splitlines():
-            clean = stmt.strip()
-            if clean and not clean.startswith("//"):
-                cur = self._relate_conn.execute(clean)
+        conn = self._relate_conn
+        prev_autocommit = getattr(conn, "autocommit", True)
+        try:
+            if hasattr(conn, "autocommit"):
+                conn.autocommit = False
+            cur = conn.execute("MATCH (n) DETACH DELETE n")
+            if hasattr(cur, "close"):
+                cur.close()
+
+            nodes_by_label: dict[str, list[dict[str, Any]]] = {}
+            for node in self.graph.nodes():
+                nodes_by_label.setdefault(node.label, []).append(node.properties)
+            for label, rows in nodes_by_label.items():
+                cur = conn.execute(
+                    f"UNWIND $rows AS row CREATE (n:{label}) SET n = row",
+                    {"rows": rows},
+                )
                 if hasattr(cur, "close"):
                     cur.close()
-        if hasattr(self._relate_conn, "flush"):
-            self._relate_conn.flush()
+
+            edges_by_sig: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+            for edge in self.graph.edges():
+                edges_by_sig.setdefault(
+                    (edge.rel_type, edge.src_label, edge.dst_label), []
+                ).append(
+                    {"src": edge.src_id, "dst": edge.dst_id, "props": edge.properties}
+                )
+            for (rel_type, src_label, dst_label), rows in edges_by_sig.items():
+                cur = conn.execute(
+                    f"UNWIND $rows AS row "
+                    f"MATCH (a:{src_label} {{id: row.src}}), (b:{dst_label} {{id: row.dst}}) "
+                    f"CREATE (a)-[r:{rel_type}]->(b) SET r = row.props",
+                    {"rows": rows},
+                )
+                if hasattr(cur, "close"):
+                    cur.close()
+
+            if hasattr(conn, "commit"):
+                conn.commit()
+        except Exception:
+            if hasattr(conn, "rollback"):
+                conn.rollback()
+            raise
+        finally:
+            if hasattr(conn, "autocommit"):
+                conn.autocommit = prev_autocommit
+        if hasattr(conn, "flush"):
+            conn.flush()
 
     def close(self) -> None:
         """Close any open native Relate connection cleanly."""
@@ -508,7 +548,10 @@ class RelateGraphStore:
                 if claim is None or file_node is None:
                     continue
                 verified_at = str(claim.properties.get("verified_at", ""))
-                source_sha = str(claim.properties.get("source_sha", ""))
+                edge_sha = e.properties.get("source_sha")
+                source_sha = str(
+                    edge_sha if edge_sha is not None else claim.properties.get("source_sha", "")
+                )
                 file_sha = str(file_node.properties.get("sha256", ""))
                 fpath = str(file_node.properties.get("path", file_node.node_id))
                 for cid, fid in commit_file_pairs:

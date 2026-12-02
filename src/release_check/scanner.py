@@ -53,9 +53,39 @@ def _extract_python_symbols(path: Path) -> list[str]:
     return names
 
 
+_LOW_RISK_EXTENSIONS: tuple[str, ...] = (
+    ".md",
+    ".rst",
+    ".txt",
+    ".json",
+    ".toml",
+    ".yml",
+    ".yaml",
+    ".csv",
+    ".lock",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".svg",
+    ".ico",
+    ".bmp",
+    ".pdf",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".otf",
+    ".mp4",
+    ".webm",
+    ".mp3",
+    ".wav",
+)
+
+
 def _infer_risk_tier(rel_path: str) -> str:
     norm = rel_path.lower()
-    if norm.startswith("docs/") or norm.endswith((".md", ".rst", ".txt", ".json", ".toml", ".yml", ".yaml")):
+    if norm.startswith("docs/") or norm.endswith(_LOW_RISK_EXTENSIONS):
         return "low"
     if norm.startswith(("queries/", "tests/")):
         return "medium"
@@ -107,26 +137,53 @@ def _apply_overlay_entities(
         for old_did in d_entry.get("supersedes", []):
             graph.add_edge("SUPERSEDES", "Decision", did, "Decision", str(old_did))
 
-    # DocClaims
+    # DocClaims (resolve per-target source_sha onto each DOCUMENTS edge)
     for dc_entry in overlay.get("doc_claims", []):
         dc_id = str(dc_entry["id"])
-        source_sha = str(dc_entry.get("source_sha", ""))
-        if source_sha == "@live":
-            targets = dc_entry.get("targets", [])
-            if targets:
-                tnode = graph.get_node("File", str(targets[0]).replace("\\", "/"))
-                source_sha = str(tnode.properties.get("sha256", "")) if tnode else ""
+        raw_source_sha = str(dc_entry.get("source_sha", ""))
+        raw_targets = dc_entry.get("targets", [])
+        target_shas_map: dict[str, str] = {
+            str(k).replace("\\", "/"): str(v)
+            for k, v in (dc_entry.get("target_shas") or {}).items()
+        }
+
+        normalized_targets: list[tuple[str, str]] = []
+        for entry in raw_targets:
+            if isinstance(entry, dict):
+                norm = str(entry["file"]).replace("\\", "/")
+                t_sha = str(entry.get("source_sha", raw_source_sha))
+            else:
+                norm = str(entry).replace("\\", "/")
+                t_sha = target_shas_map.get(norm, raw_source_sha)
+            if t_sha == "@live":
+                tnode = graph.get_node("File", norm)
+                t_sha = str(tnode.properties.get("sha256", "")) if tnode else ""
+            elif (
+                raw_source_sha
+                and raw_source_sha != "@live"
+                and norm not in target_shas_map
+                and not isinstance(entry, dict)
+                and len(raw_targets) > 1
+            ):
+                # A single claim-level SHA cannot match multiple distinct files.
+                t_sha = ""
+            normalized_targets.append((norm, t_sha))
+
+        node_source_sha = (
+            normalized_targets[0][1]
+            if len(normalized_targets) == 1
+            else ("" if raw_source_sha == "@live" else raw_source_sha)
+        )
         graph.add_node(
             "DocClaim",
             dc_id,
             doc_path=str(dc_entry.get("doc_path", "")),
             claim_text=str(dc_entry.get("claim_text", "")),
             verified_at=_to_utc_iso(str(dc_entry.get("verified_at", ""))),
-            source_sha=source_sha,
+            source_sha=node_source_sha,
         )
-        for target in dc_entry.get("targets", []):
-            norm = str(target).replace("\\", "/")
-            graph.add_edge("DOCUMENTS", "DocClaim", dc_id, "File", norm)
+        for norm, edge_sha in normalized_targets:
+            graph.add_edge("DOCUMENTS", "DocClaim", dc_id, "File", norm, source_sha=edge_sha)
         for dec_ref in dc_entry.get("references_decisions", []):
             graph.add_edge("REFERENCES", "DocClaim", dc_id, "Decision", str(dec_ref))
 
@@ -317,6 +374,25 @@ def scan_git_repository(
         for norm_path in c_entry["files"]:
             _ensure_file_node(norm_path)
             graph.add_edge("TOUCHES", "Commit", cid, "File", norm_path)
+
+    # Ensure File nodes exist for every file referenced by overlay entities
+    referenced_paths: set[str] = set()
+    for fn_entry in overlay.get("findings", []):
+        if fn_entry.get("target_file"):
+            referenced_paths.add(str(fn_entry["target_file"]).replace("\\", "/"))
+    for dc_entry in overlay.get("doc_claims", []):
+        for entry in dc_entry.get("targets", []):
+            p = entry["file"] if isinstance(entry, dict) else entry
+            referenced_paths.add(str(p).replace("\\", "/"))
+    for ts_entry in overlay.get("test_suites", []):
+        for covered in ts_entry.get("covers", []):
+            referenced_paths.add(str(covered).replace("\\", "/"))
+    for art_entry in overlay.get("artifacts", []):
+        for dep in art_entry.get("derived_from", []):
+            if dep.get("file"):
+                referenced_paths.add(str(dep["file"]).replace("\\", "/"))
+    for norm_path in sorted(referenced_paths):
+        _ensure_file_node(norm_path)
 
     _apply_overlay_entities(graph, rel_id, overlay)
     return graph

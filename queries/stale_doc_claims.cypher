@@ -1,13 +1,13 @@
 // Query 3: Stale Documentation Claims (HOLD)
 // Finds active (unsuperseded) DocClaims whose target File was touched by a
 // Commit in this Release after the claim was verified or with a changed SHA-256.
-MATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[:DOCUMENTS]-(claim:DocClaim)
+MATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[doc:DOCUMENTS]-(claim:DocClaim)
 WHERE NOT EXISTS {
     MATCH (:DocClaim)-[:SUPERSEDES]->(claim)
   }
   AND (
     c.committed_at > claim.verified_at
-    OR (claim.source_sha <> '' AND claim.source_sha <> f.sha256)
+    OR (coalesce(doc.source_sha, claim.source_sha, '') <> '' AND coalesce(doc.source_sha, claim.source_sha) <> f.sha256)
   )
 RETURN DISTINCT
   claim.id AS claim_id,
