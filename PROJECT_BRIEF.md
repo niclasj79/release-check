@@ -28,18 +28,16 @@ A hackathon judge should understand the problem, run one command, and inspect th
 ## 2. Current State (Honest Baseline — Dec 2, 2026)
 
 ### Already built and passing on `main`
-- **Graph model & scanner** (`src/release_check/scanner.py`) — reads `release-manifest.json`, hashes actual files on disk with live SHA-256, builds the typed `ReleaseGraph`.
-- **Six Cypher 25 decision queries** (`queries/*.cypher`) — five hazard checks + blast-radius summary.
-- **Verdict engine** (`src/release_check/verdict.py`) — produces schema-pinned `report.json` (`release-check-report/1`).
-- **Deterministic pure-Python evaluator & `--replay`** (`src/release_check/graph.py`) — zero-dependency, byte-identical replay mode.
-- **Ed25519 receipt signer & offline verifier** (`src/release_check/receipt.py`) — compatible with `attestation_version: 1` (`portable_artifact`) and standalone `verify.html`.
-- **CLI** (`src/release_check/cli.py`) — `release-check scan`, `check`, and `verify`.
-- **Starter fixtures & test suite** (`fixture_repo/failing_release/`, `fixture_repo/clean_release/`, `tests/test_release_check.py`).
+- **Graph model & scanner** (`src/release_check/scanner.py`) — reads `release-manifest.json` **or** real Git repositories (`--from-git`: `git log` commits, touched files, live on-disk SHA-256 hashes, Python AST symbols, plus optional `release-policy.json` overlay).
+- **Native `relate-db 1.5.0` backend + verified parity** (`src/release_check/graph.py`) — executes all six Cypher 25 decision queries (`queries/*.cypher`) natively against real `.rl` files via `execute()` / `cursor.data()` / `flush()`, verified row-for-row and path-for-path against the deterministic `--replay` memory evaluator across `NO_GO`, `HOLD`, and `GO` cases.
+- **Persistent inspectable `.rl` demo stores** (`demo/failing_release.rl`, `demo/clean_release.rl`) — committed in the repo and verified read-only in the test suite, ready for `relate` CLI and `relate serve` (MCP) agent inspection.
+- **Verdict engine** (`src/release_check/verdict.py`) — produces schema-pinned `report.json` (`release-check-report/1`) including inline Cypher 25 query text (`cypher`) in `report["cypher_queries"]` for offline `file://` rendering.
+- **Ed25519 receipt signer & offline verifier** (`src/release_check/receipt.py`) — verified offline via `release-check verify` and cross-verified under Node against standalone `verify.html`.
+- **CLI & test suite** (`src/release_check/cli.py`, `tests/test_release_check.py`) — `release-check scan`, `check`, and `verify`, with starter fixtures (`fixture_repo/failing_release/`, `fixture_repo/clean_release/`) and 13 tests.
 
-### Known gap (must land before Dec 9 smoke)
-- **Relate 1.5.0 backend port (`src/release_check/graph.py`):** Verified against a real `relate-db 1.5.0` install on Dec 1. The package installs cleanly, but `graph.py` calls `Connection.query(...)`, which does not exist in `relate-db 1.5.0` (its `Connection` exposes DB-API-style `execute()` / `cursor`). Because of this, `--backend relate` currently crashes and **Relate-vs-memory parity has not been verified yet**.
-- **Assigned to:** **Niclas** (Core 75% lane, target **Dec 4–6**).
-- **Impact on Niki:** **Zero blocker.** Niki develops and tests everything using `--replay` (or `--backend memory`), which emits the exact pinned `report.json` schema. Live `relate-db` testing joins at the Dec 8 integration sync and Dec 9–10 cold smoke.
+### Remaining work before Dec 11 submission
+- **Niki (25%):** polish `fixture_repo/` + add `fixture_repo/hold_release/`, build standalone offline `viewer/index.html`, and run the Dec 9–10 cold-machine judge smoke (`SMOKE.md`).
+- **Niclas (75%):** Devpost registration, collaborator setup + two short syncs, 1–2 min demo video, flipping the repo public with GitHub topic tag `relate`, and Devpost submission.
 
 ---
 
