@@ -1,25 +1,59 @@
 # Release Check — Graph-Native Release Readiness on Relate by Neo4j
 
-**Release Check** models a software release as a typed evidence-dependency graph inside an embedded **Relate by Neo4j** (`.rl`) graph database, answers six multi-hop release-readiness questions in **Cypher 25**, produces a deterministic **`GO` / `HOLD` / `NO_GO`** verdict with exact multi-hop evidence paths, and optionally signs an offline-verifiable Ed25519 receipt compatible with the open `portable-artifact-v1` envelope (`verify.html`).
+**Release Check** models a software release as a typed evidence-dependency graph inside an embedded **Relate by Neo4j** (`.rl`) graph database, evaluates six multi-hop **Cypher 25** decision queries, simulates **counterfactual what-if scenarios** via Relate transactions, traces causal entity lineage, compares releases, and signs offline-verifiable Ed25519 receipts (`portable-artifact-v1` / `verify.html`).
 
 Standalone Apache-2.0 package. Zero external service dependencies, zero cloud calls, zero API keys.
 
+---
+
+## 60-Second Judge Walkthrough
+
+```bash
+pip install -e ".[dev,relate]"
+
+# 1. Evaluate a committed, persisted Relate .rl database directly (read-only, zero disk mutation; exits 3 = NO_GO)
+release-check check demo/failing_release.rl --format markdown
+
+# 2. Trace WHY Finding F-01 blocks the release (waived by D-01, revoked by D-02)
+release-check explain demo/failing_release.rl F-01
+
+# 3. Counterfactual what-if inside a Relate transaction with rollback:
+#    "What breaks in clean_release.rl if we revoke active waiver D-03?" (flips GO -> NO_GO, exits 3)
+release-check what-if demo/clean_release.rl --revoke-decision D-03
+
+# 4. Compare RC1 vs GA directly across two .rl databases (NO_GO -> GO, 5 checks resolved)
+release-check diff demo/failing_release.rl demo/clean_release.rl
+
+# 5. Audit a REAL Git repository (this repo itself!) from git log + live SHA-256 + Python AST symbols
+release-check check . --from-git --policy examples/self-check-policy.json --backend relate --format markdown
+
+# 6. Sign & verify an offline Ed25519 receipt (exits 0 = VALID)
+release-check check demo/failing_release.rl --sign failing.receipt.json
+release-check verify failing.receipt.json
+```
+
+---
+
 ## Status
 
-- **Native `relate-db 1.5.0` backend verified at exact parity:** All six `queries/*.cypher` files execute natively against real `.rl` files via `relate-db 1.5.0` (`execute()` / `cursor.data()`), verified row-for-row and path-for-path against the deterministic `--replay` memory evaluator across `NO_GO`, `HOLD`, and `GO` cases (`tests/test_release_check.py`). The `relate` CLI subprocess fallback flags remain unverified unless `relate` is installed on `PATH`.
-- **Inspectable persistent Relate databases included:** [`demo/failing_release.rl`](demo/failing_release.rl) (`NO_GO`, 24 nodes) and [`demo/clean_release.rl`](demo/clean_release.rl) (`GO`, 21 nodes) are committed in the repository so judges can inspect them directly with `relate-db` or the `relate` CLI / MCP server.
-- **Works on real Git repositories and curated fixtures:** Use `--from-git` to scan any real Git repository (`git log` commits, touched files, live on-disk SHA-256 hashes, Python AST symbols, plus an optional `release-policy.json` overlay), or run against `fixture_repo/` manifests.
-- **Receipts cross-verify in `verify.html`:** `tests/test_release_check.py` checks both a signed receipt (valid) and a tampered one (rejected) through a standalone browser `verify.html` under Node when `RELEASE_CHECK_VERIFY_HTML` is set.
+- **Native `relate-db 1.5.0` backend verified at exact parity:** All six `queries/*.cypher` files — including nested `NOT EXISTS { ... }`, `COUNT { ... }`, and transitive `[:SUPERSEDES*1..16]` path queries — execute natively against `.rl` files via `relate-db 1.5.0` (`execute()` / `cursor.data()`, indexed `UNWIND` single-transaction seeding), verified row-for-row and path-for-path against the deterministic `--replay` memory evaluator across `check`, `what-if`, `explain`, and `diff` (`tests/test_release_check.py`).
+- **Inspectable persistent Relate databases included:** [`demo/failing_release.rl`](demo/failing_release.rl) (`NO_GO`, 24 nodes, indexed) and [`demo/clean_release.rl`](demo/clean_release.rl) (`GO`, 21 nodes, indexed) are committed in the repository and queried read-only in CI and tests.
+- **Works on real Git repositories and curated fixtures:** `--from-git` scans real `git log` history, computes live on-disk SHA-256 digests, extracts top-level Python AST symbols, and overlays optional `release-policy.json` findings, waivers, doc claims, test suites, and artifacts (tested up to 405 commits / 3,050+ nodes in ~3.6 s end-to-end).
+- **Receipts cross-verify in `verify.html`:** `tests/test_release_check.py` verifies both a signed receipt (valid) and a tampered one (rejected) through a standalone browser `verify.html` under Node when `RELEASE_CHECK_VERIFY_HTML` is set.
+
+---
 
 ## Why a Graph (and Why Relate)?
 
-Release readiness fails at the **joins**, not inside any single file:
+Release readiness breaks at the **joins**, not inside any single file:
 - A critical review finding was waived by Decision `D-01`, **but Decision `D-02` superseded `D-01`** — is the finding still waived?
-- A release note claims *"Rate limiting rejects >100 req/min"*, **but `src/auth/rate_limit.py` was modified in commit `c-101` after the doc was last verified** — is the doc stale?
+- A security doc cites `D-01`, **which was transitively superseded by `D-02` → `D-03`** — what is the active governing decision?
+- A release note claims *"Rate limiting rejects >100 req/min"*, **but `src/auth/rate_limit.py` changed in commit `c-101` after verification** — is the doc stale?
 - A high-risk payment module changed in this release — **is it covered by a passing test suite**?
-- A packaged build artifact derives from `src/crypto/signer.py`, **whose live SHA-256 on disk changed after the artifact was built** — is the artifact drifted?
+- A packaged build artifact derives from `src/crypto/signer.py`, **whose live SHA-256 on disk changed after build** — is the artifact drifted?
+- **What happens if we revoke waiver `D-03`, or rebuild the drifted wheel and waive `F-01`?** A transactional Relate counterfactual answers immediately without mutating the stored graph.
 
-A single embedded Relate `.rl` file stores the whole release topology (`Release`, `Commit`, `File`, `Symbol`, `DocClaim`, `TestSuite`, `Finding`, `Decision`, `Artifact`) and answers all six questions through readable, auditable Cypher 25 queries under `queries/`.
+A single embedded Relate `.rl` file stores the complete release topology (`Release`, `Commit`, `File`, `Symbol`, `DocClaim`, `TestSuite`, `Finding`, `Decision`, `Artifact`) with per-label `id` indexes and answers every question through readable, auditable Cypher 25 queries under `queries/`.
 
 ## Six Cypher 25 Decision Queries
 
@@ -27,37 +61,29 @@ A single embedded Relate `.rl` file stores the whole release topology (`Release`
 |---|---|---|---|
 | Unwaived Blockers | `queries/unwaived_blockers.cypher` | `NO_GO` | `Release -> Commit -> File <- Finding` with no active (unsuperseded) `Decision -[:WAIVES]-> Finding` |
 | Artifact Provenance Drift | `queries/artifact_provenance_drift.cypher` | `NO_GO` | `Release -[:BUILDS]-> Artifact -[:DERIVES_FROM]-> File` where `input_sha256 <> file.sha256` |
-| Stale Doc Claims | `queries/stale_doc_claims.cypher` | `HOLD` | Active `DocClaim -[:DOCUMENTS]-> File <-[:TOUCHES]- Commit <-[:INCLUDES]- Release` modified after verification |
-| Superseded References | `queries/superseded_references.cypher` | `HOLD` | Active `DocClaim -[:REFERENCES]-> old:Decision <-[:SUPERSEDES]- newer:Decision` |
+| Stale Doc Claims | `queries/stale_doc_claims.cypher` | `HOLD` | Active `DocClaim -[doc:DOCUMENTS]-> File <-[:TOUCHES]- Commit <-[:INCLUDES]- Release` modified after verification or per-target `doc.source_sha <> f.sha256` |
+| Superseded References | `queries/superseded_references.cypher` | `HOLD` | Active `DocClaim -[:REFERENCES]-> old:Decision <-[:SUPERSEDES*1..16]- active:Decision` resolving full multi-hop lineage to the governing decision |
 | Untested Risk Surface | `queries/untested_risk_surface.cypher` | `HOLD` | High-risk `File` touched by `Release` with no passing `TestSuite -[:COVERS]-> File` |
-| Blast Radius Summary | `queries/blast_radius_summary.cypher` | Context | Counts of commits, files, symbols, doc claims, findings, tests, and artifacts reachable from `Release` |
+| Blast Radius Summary | `queries/blast_radius_summary.cypher` | Context | Counts of commits, files, symbols, doc claims, findings, tests, decisions, and artifacts reachable from `Release` |
 
-## Quickstart
+---
 
-```bash
-pip install -e ".[dev,relate]"
+## CLI Command Reference
 
-# Run natively on Relate by Neo4j (.rl) against the failing fixture (exits 3 = NO_GO)
-release-check check fixture_repo/failing_release --backend relate --db out.rl --out report-failing.json --sign failing.receipt.json
+| Command | What it does |
+|---|---|
+| `release-check check <target>` | Evaluate a `.rl` file (read-only), fixture dir, Git repo (`--from-git`), or snapshot JSON → `GO` (`0`), `HOLD` (`2`), `NO_GO` (`3`). Supports `--backend`, `--db`, `--replay`, `--out`, `--sign`, `--cypher-out`, `--format {text,markdown,json}`. |
+| `release-check what-if <target>` | Run counterfactual mutations (`--revoke-decision`, `--waive`, `--pass-suite`, `--rebuild-artifact`) inside an isolated Relate transaction with rollback, showing verdict & hazard deltas without touching disk `.rl` files. |
+| `release-check explain <target> <entity>` | Trace any entity's (`F-01`, `D-01`, `src/crypto/signer.py`, or `Label:id`) Cypher neighborhood, causal lineage (e.g. revoked waivers, SHA drift), and hazard involvement. |
+| `release-check diff <before> <after>` | Compare two releases (`.rl` databases, fixture dirs, or snapshots) and classify resolved, newly introduced, and persisting hazards. |
+| `release-check scan <dir> --out snap.json` | Scan a fixture dir or Git repo (`--from-git`) into a canonical graph snapshot JSON and optional Cypher 25 seed script (`--cypher-out`). |
+| `release-check verify <receipt.json>` | Verify a signed Ed25519 receipt offline (`0` = `VALID`, `1` = `INVALID`). |
 
-# Run against the clean fixture (exits 0 = GO)
-release-check check fixture_repo/clean_release --backend relate --out report-clean.json
+### GitHub Actions / CI Drop-In
 
-# Deterministic offline replay (byte-identical report without live clock or external deps)
-release-check check fixture_repo/failing_release --replay --out report-replay.json
+See [`examples/github-action-release-check.yml`](examples/github-action-release-check.yml) for a ready-to-copy workflow that runs `release-check check . --from-git --backend relate --format markdown >> "$GITHUB_STEP_SUMMARY"` and uploads the `.rl` database and signed receipt as CI artifacts. This repository's own [`.github/workflows/ci.yml`](.github/workflows/ci.yml) tests both the native `relate-db` and cold zero-dependency `--replay` environments.
 
-# Verify a signed receipt offline (exits 0 = VALID, 1 = INVALID)
-release-check verify failing.receipt.json
-
-# Scan any real Git repository (e.g., this repo itself) directly from git log + live SHA-256 + Python AST symbols
-release-check check . --from-git --backend relate --db self-check.rl --out report-self.json
-
-# Optional: overlay findings, waivers, doc claims, test suites, and artifacts on a real Git repo
-release-check check /path/to/repo --from-git --since v1.0.0 --policy release-policy.json --backend relate
-
-# Export an idempotent Cypher 25 seed script
-release-check check fixture_repo/failing_release --cypher-out demo.cypher
-```
+---
 
 ## Inspecting the Persistent `.rl` Graph (Python, Relate CLI, or AI Agents via MCP)
 
@@ -92,21 +118,20 @@ Once connected (e.g., from Claude Code, Cursor, or any MCP client), ask the agen
 - *"Which findings are currently waived by an active decision, and what breaks if we revoke `D-03`?"*
 - *"Which security doc claims cite a superseded decision or point to files modified after verification?"*
 
-## Relate Backends
+---
 
-`Release Check` supports three execution modes via `--backend`:
-- `auto` (default): uses native `relate-db` Python SDK (`.rl` file) if installed, falls back to the `relate` CLI binary on `PATH` if present, and otherwise uses the built-in pure-Python deterministic graph engine (ensuring zero-install cold-machine execution and `--replay` reproducibility).
-- `relate`: requires native `relate-db` or the `relate` CLI binary against a real `.rl` file (fails loudly if neither is installed).
-- `memory`: forces the deterministic pure-Python in-process graph engine (used automatically by `--replay`).
+## Relate Backends & Exit Codes
 
-## Exit Codes
+- `--backend auto` (default): uses native `relate-db` Python SDK (`.rl` file) if installed, falls back to the `relate` CLI binary on `PATH` if present, and otherwise uses the built-in pure-Python deterministic graph engine (ensuring zero-install cold-machine execution and `--replay` reproducibility).
+- `--backend relate`: requires native `relate-db` or the `relate` CLI binary (fails loudly if neither is installed).
+- `--backend memory` / `--replay`: forces the deterministic pure-Python evaluator (byte-identical reports and fixed replay receipt timestamps).
 
-| Code | Meaning |
+| Exit Code | Meaning |
 |---|---|
-| `0` | `GO` (all release checks clear) or `verify` returned `VALID` |
+| `0` | `GO` (all release checks clear), `explain` succeeded, or `verify` returned `VALID` |
 | `2` | `HOLD` (no blockers/drift, but stale docs, superseded references, or untested high-risk files) |
 | `3` | `NO_GO` (unwaived critical/high finding or artifact provenance drift) |
-| `1` | Usage error or `verify` returned `INVALID` |
+| `1` | Usage/runtime error or `verify` returned `INVALID` |
 
 ## Offline Receipt Verification
 
@@ -114,9 +139,9 @@ Signed receipts follow the open `attestation_version: 1` (`portable_artifact`) E
 
 ## Tool Stack Disclosure
 
-- **Relate by Neo4j capabilities used:** Embedded `relate-db` (`1.5.0`) Python SDK (`relate.connect`, `Connection.execute`, `Cursor.data`, `flush`), single-file persistent `.rl` graph storage (`demo/failing_release.rl`, `demo/clean_release.rl`), Cypher 25 multi-hop queries including nested `NOT EXISTS { ... }` and `COUNT { ... }` subqueries (`queries/*.cypher`), plus `relate` CLI / `relate serve` (MCP) read-only inspection workflows.
+- **Relate by Neo4j capabilities used:** Embedded `relate-db` (`1.5.0`) Python SDK (`relate.connect` read-only and read-write, `Connection.execute`, `Cursor.data`, `autocommit=False` / `commit` / `rollback`, `flush`), per-label `CREATE INDEX ... IF NOT EXISTS`, single-file persistent `.rl` graph storage (`demo/failing_release.rl`, `demo/clean_release.rl`), Cypher 25 multi-hop queries including nested `NOT EXISTS { ... }`, `COUNT { ... }`, and variable-length `[:SUPERSEDES*1..16]` path comprehensions (`queries/*.cypher`), transactional counterfactual Cypher mutations (`what-if`), and `relate` CLI / `relate serve` (MCP) read-only agent inspection workflows.
 - **Third-party libraries:** Python standard library (`ast`, `hashlib`, `json`, `subprocess`, `argparse`), optional `cryptography` (Ed25519 receipt signing & verification), and `pytest` (test suite).
-- **AI / agentic coding tools used during development:** AI coding assistants (Gemini and Claude) were used for code drafting, test authoring, and documentation review; all code, Cypher queries, `relate-db 1.5.0` execution, and parity assertions were executed and verified locally via `pytest`.
+- **AI / agentic coding tools used during development:** AI coding assistants (Gemini and Claude) were used for code drafting, test authoring, and documentation review; all code, Cypher queries, `relate-db 1.5.0` execution, transactional counterfactuals, and parity assertions were executed and verified locally via `pytest`.
 
 ## Project Brief & Team Coordination
 
