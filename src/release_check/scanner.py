@@ -14,9 +14,14 @@ import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 from release_check.graph import ReleaseGraph
+from release_check.importers import (
+    discover_markdown_adrs_and_docs,
+    load_junit_test_suites,
+    load_sarif_findings,
+)
 
 
 _RUST_SYMBOL_RE = re.compile(
@@ -271,14 +276,19 @@ def scan_git_repository(
     release_id: str | None = None,
     version: str | None = None,
     policy_path: str | Path | None = None,
+    auto_adrs: bool = True,
+    adr_dirs: Sequence[str | Path] = (),
+    sarif_paths: Sequence[str | Path] = (),
+    junit_specs: Sequence[str | Path] = (),
 ) -> ReleaseGraph:
     """Scan a real Git repository into a ReleaseGraph.
 
     Reads commits and touched files directly from ``git log``, hashes every
     existing touched file on disk with live SHA-256, extracts public symbols
-    from Python (AST), Rust, and TypeScript/JavaScript sources, and optionally
-    overlays findings, waivers/decisions, doc claims, test suites, and artifacts
-    from ``policy_path`` (or ``<repo_dir>/release-policy.json`` if present).
+    from Python (AST), Rust, and TypeScript/JavaScript sources, auto-discovers
+    Markdown ADRs (when ``auto_adrs=True`` or ``adr_dirs`` is given), imports
+    optional SARIF 2.1.0 security scans and JUnit XML test suites, and merges
+    any optional ``policy_path`` (or ``<repo_dir>/release-policy.json``).
     """
     root = Path(repo_dir).resolve()
     if not root.is_dir():
@@ -407,26 +417,64 @@ def scan_git_repository(
             _ensure_file_node(norm_path)
             graph.add_edge("TOUCHES", "Commit", cid, "File", norm_path)
 
-    # Ensure File nodes exist for every file referenced by overlay entities
+    # Merge auto-discovered Markdown ADRs, SARIF findings, and JUnit XML test suites
+    merged_overlay: dict[str, Any] = {
+        "decisions": list(overlay.get("decisions", [])),
+        "findings": list(overlay.get("findings", [])),
+        "doc_claims": list(overlay.get("doc_claims", [])),
+        "test_suites": list(overlay.get("test_suites", [])),
+        "artifacts": list(overlay.get("artifacts", [])),
+    }
+
+    if auto_adrs or adr_dirs:
+        discovered = discover_markdown_adrs_and_docs(root, adr_dirs=adr_dirs or None)
+        existing_dec_ids = {str(d["id"]) for d in merged_overlay["decisions"]}
+        for d in discovered["decisions"]:
+            if str(d["id"]) not in existing_dec_ids:
+                merged_overlay["decisions"].append(d)
+                existing_dec_ids.add(str(d["id"]))
+        existing_dc_ids = {str(c["id"]) for c in merged_overlay["doc_claims"]}
+        for c in discovered["doc_claims"]:
+            if str(c["id"]) not in existing_dc_ids:
+                merged_overlay["doc_claims"].append(c)
+                existing_dc_ids.add(str(c["id"]))
+
+    existing_f_ids = {str(f["id"]) for f in merged_overlay["findings"]}
+    for sp in sarif_paths:
+        for f in load_sarif_findings(sp, repo_root=root):
+            if str(f["id"]) not in existing_f_ids:
+                merged_overlay["findings"].append(f)
+                existing_f_ids.add(str(f["id"]))
+
+    # Ensure File nodes exist for every file referenced by overlay/imported entities
     referenced_paths: set[str] = set()
-    for fn_entry in overlay.get("findings", []):
+    for fn_entry in merged_overlay["findings"]:
         if fn_entry.get("target_file"):
             referenced_paths.add(str(fn_entry["target_file"]).replace("\\", "/"))
-    for dc_entry in overlay.get("doc_claims", []):
+    for dc_entry in merged_overlay["doc_claims"]:
         for entry in dc_entry.get("targets", []):
             p = entry["file"] if isinstance(entry, dict) else entry
             referenced_paths.add(str(p).replace("\\", "/"))
-    for ts_entry in overlay.get("test_suites", []):
+    for ts_entry in merged_overlay["test_suites"]:
         for covered in ts_entry.get("covers", []):
             referenced_paths.add(str(covered).replace("\\", "/"))
-    for art_entry in overlay.get("artifacts", []):
+    for art_entry in merged_overlay["artifacts"]:
         for dep in art_entry.get("derived_from", []):
             if dep.get("file"):
                 referenced_paths.add(str(dep["file"]).replace("\\", "/"))
     for norm_path in sorted(referenced_paths):
         _ensure_file_node(norm_path)
 
-    _apply_overlay_entities(graph, rel_id, overlay)
+    if junit_specs:
+        known_files = [n.node_id for n in graph.nodes("File")]
+        existing_ts_ids = {str(t["id"]) for t in merged_overlay["test_suites"]}
+        for jp in junit_specs:
+            for ts in load_junit_test_suites(jp, repo_files=known_files):
+                if str(ts["id"]) not in existing_ts_ids:
+                    merged_overlay["test_suites"].append(ts)
+                    existing_ts_ids.add(str(ts["id"]))
+
+    _apply_overlay_entities(graph, rel_id, merged_overlay)
     return graph
 
 

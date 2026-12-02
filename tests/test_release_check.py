@@ -878,3 +878,166 @@ def test_scan_git_repository_extracts_rust_and_typescript_symbols(tmp_path: Path
     assert "private_only" not in sym_names
     assert {"QueryOptions", "RelateClient", "openDatabase", "DEFAULT_TIMEOUT"}.issubset(sym_names)
     assert "hidden" not in sym_names
+
+
+def test_zero_config_git_with_markdown_adrs_sarif_and_junit_parity(tmp_path: Path) -> None:
+    """Zero manual policy JSON: auto-discovers Markdown ADRs + ingests SARIF 2.1.0 + JUnit XML."""
+    repo = tmp_path / "real_toolchain_repo"
+    (repo / "src" / "auth").mkdir(parents=True)
+    (repo / "docs" / "adr").mkdir(parents=True)
+    (repo / "src" / "auth" / "login.py").write_text(
+        "def authenticate(user: str) -> bool:\n    return bool(user)\n",
+        encoding="utf-8",
+    )
+    # 3-hop YAML-frontmatter ADR chain (Relate vault style): ADR-0001 <- ADR-0002 <- ADR-0003
+    (repo / "docs" / "adr" / "0001-legacy-auth.md").write_text(
+        "---\ntype: adr\nstatus: superseded\ntitle: Legacy cookie auth\n---\n# Legacy\n",
+        encoding="utf-8",
+    )
+    (repo / "docs" / "adr" / "0002-mid-auth.md").write_text(
+        '---\ntype: adr\nstatus: superseded\ntitle: Interim token auth\nSUPERSEDES:\n  - "[[adr/0001-legacy-auth]]"\n---\n# Mid\n',
+        encoding="utf-8",
+    )
+    (repo / "docs" / "adr" / "0003-final-auth.md").write_text(
+        '---\ntype: adr\nstatus: accepted\ntitle: Ed25519 signed tokens\nSUPERSEDES:\n  - "[[adr/0002-mid-auth]]"\n---\n# Final\n',
+        encoding="utf-8",
+    )
+    # MADR / Nygard style reverse reference: ADR-0004 superseded by ADR-0005
+    (repo / "docs" / "adr" / "0004-old-cache.md").write_text(
+        "# 0004. In-memory dict cache\n\nStatus: Superseded by ADR-0005\n",
+        encoding="utf-8",
+    )
+    (repo / "docs" / "adr" / "0005-new-cache.md").write_text(
+        "# 0005. Embedded Relate cache\n\nStatus: Accepted\n",
+        encoding="utf-8",
+    )
+    (repo / "docs" / "architecture.md").write_text(
+        "# Architecture\nLogin follows ADR-0001 and caches per ADR-0004.\n",
+        encoding="utf-8",
+    )
+
+    env = dict(os.environ)
+    env.update(
+        {
+            "GIT_AUTHOR_NAME": "Tester",
+            "GIT_AUTHOR_EMAIL": "tester@example.com",
+            "GIT_COMMITTER_NAME": "Tester",
+            "GIT_COMMITTER_EMAIL": "tester@example.com",
+        }
+    )
+    subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True, env=env)
+    subprocess.run(["git", "add", "."], cwd=repo, check=True, capture_output=True, env=env)
+    subprocess.run(["git", "commit", "-m", "Initial auth + ADR vault"], cwd=repo, check=True, capture_output=True, env=env)
+
+    # Standard SARIF 2.1.0 report with one critical finding on src/auth/login.py
+    sarif_path = tmp_path / "semgrep.sarif"
+    sarif_path.write_text(
+        json.dumps(
+            {
+                "version": "2.1.0",
+                "runs": [
+                    {
+                        "tool": {
+                            "driver": {
+                                "name": "semgrep",
+                                "rules": [
+                                    {
+                                        "id": "auth.empty-check",
+                                        "properties": {"security-severity": "9.1"},
+                                    }
+                                ],
+                            }
+                        },
+                        "results": [
+                            {
+                                "ruleId": "auth.empty-check",
+                                "level": "error",
+                                "message": {"text": "Weak authentication predicate"},
+                                "locations": [
+                                    {
+                                        "physicalLocation": {
+                                            "artifactLocation": {"uri": "src/auth/login.py"},
+                                            "region": {"startLine": 1},
+                                        },
+                                        "logicalLocations": [{"name": "authenticate"}],
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    # Standard JUnit XML report with passing test_login suite
+    junit_path = tmp_path / "pytest.xml"
+    junit_path.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<testsuites><testsuite name="pytest" tests="2" failures="0" errors="0" skipped="0">'
+        '<testcase classname="tests.test_login" name="test_auth_ok"/>'
+        "</testsuite></testsuites>",
+        encoding="utf-8",
+    )
+
+    out_mem = tmp_path / "rep-mem.json"
+    rc = main([
+        "check",
+        str(repo),
+        "--from-git",
+        "--sarif",
+        str(sarif_path),
+        "--junit",
+        str(junit_path),
+        "--backend",
+        "memory",
+        "--out",
+        str(out_mem),
+    ])
+    assert rc == 3
+    rep_mem = json.loads(out_mem.read_text(encoding="utf-8"))
+    assert rep_mem["verdict"] == "NO_GO"
+    assert rep_mem["summary"]["unwaived_blockers"] == 1
+    assert rep_mem["summary"]["untested_risk_surface"] == 0
+    assert rep_mem["summary"]["superseded_references"] == 2
+    sup_pairs = {
+        (h["superseded_decision_id"], h["superseding_decision_id"], tuple(h["path"]))
+        for h in rep_mem["checks"]["superseded_references"]["hits"]
+    }
+    assert (
+        "ADR-0001",
+        "ADR-0003",
+        ("DocClaim:DC-DOC-docs-architecture-md", "Decision:ADR-0001", "Decision:ADR-0002", "Decision:ADR-0003"),
+    ) in sup_pairs
+    assert (
+        "ADR-0004",
+        "ADR-0005",
+        ("DocClaim:DC-DOC-docs-architecture-md", "Decision:ADR-0004", "Decision:ADR-0005"),
+    ) in sup_pairs
+
+    try:
+        import relate  # type: ignore[import-not-found]  # noqa: F401
+    except ImportError:
+        return
+
+    out_rel = tmp_path / "rep-rel.json"
+    rc_rel = main([
+        "check",
+        str(repo),
+        "--from-git",
+        "--sarif",
+        str(sarif_path),
+        "--junit",
+        str(junit_path),
+        "--backend",
+        "relate",
+        "--out",
+        str(out_rel),
+    ])
+    assert rc_rel == 3
+    rep_rel = json.loads(out_rel.read_text(encoding="utf-8"))
+    assert rep_rel["backend"] == "relate-sdk"
+    assert {k: v for k, v in rep_rel.items() if k != "backend"} == {
+        k: v for k, v in rep_mem.items() if k != "backend"
+    }

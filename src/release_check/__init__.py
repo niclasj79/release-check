@@ -5,6 +5,11 @@ __version__ = "0.1.0"
 
 from release_check.analyze import DIFF_SCHEMA, EXPLAIN_SCHEMA, diff_releases, explain_entity
 from release_check.graph import Edge, Node, RelateGraphStore, ReleaseGraph
+from release_check.importers import (
+    discover_markdown_adrs_and_docs,
+    load_junit_test_suites,
+    load_sarif_findings,
+)
 from release_check.receipt import (
     ATTESTATION_VERSION,
     sign_verdict_receipt,
@@ -25,9 +30,12 @@ __all__ = [
     "RelateGraphStore",
     "ReleaseGraph",
     "diff_releases",
+    "discover_markdown_adrs_and_docs",
     "evaluate_relate_database",
     "evaluate_release",
     "explain_entity",
+    "load_junit_test_suites",
+    "load_sarif_findings",
     "scan_git_repository",
     "scan_release_directory",
     "sign_verdict_receipt",

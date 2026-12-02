@@ -36,6 +36,10 @@ def _load_target(target_str: str, args: argparse.Namespace) -> tuple[ReleaseGrap
                 max_commits=getattr(args, "max_commits", 15),
                 release_id=getattr(args, "release_id", None),
                 policy_path=getattr(args, "policy", None),
+                auto_adrs=not getattr(args, "no_auto_adrs", False),
+                adr_dirs=getattr(args, "adr_dir", None) or (),
+                sarif_paths=getattr(args, "sarif", None) or (),
+                junit_specs=getattr(args, "junit", None) or (),
             ),
             None,
         )
@@ -309,6 +313,26 @@ def build_parser() -> argparse.ArgumentParser:
         subparser.add_argument(
             "--release-id",
             help="Optional release identifier override for --from-git (defaults to policy release_id or git-<HEAD>).",
+        )
+        subparser.add_argument(
+            "--sarif",
+            action="append",
+            help="Import findings from a SARIF 2.1.0 JSON scan (CodeQL, Semgrep, Trivy, Bandit, Ruff; repeatable).",
+        )
+        subparser.add_argument(
+            "--junit",
+            action="append",
+            help="Import test suites from JUnit XML (pytest, cargo nextest, Jest; optional path.xml::src/prefix scope; repeatable).",
+        )
+        subparser.add_argument(
+            "--adr-dir",
+            action="append",
+            help="Explicit Markdown ADR directory to scan under --from-git (defaults to auto-detecting docs/adr/ etc.).",
+        )
+        subparser.add_argument(
+            "--no-auto-adrs",
+            action="store_true",
+            help="Disable automatic Markdown ADR and doc-reference discovery under --from-git.",
         )
 
     p_scan = sub.add_parser("scan", help="Scan a release directory or Git repository into a canonical graph snapshot.")
