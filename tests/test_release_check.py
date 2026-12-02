@@ -663,3 +663,73 @@ def test_transitive_three_hop_supersession_chain_parity() -> None:
     assert {k: v for k, v in rel_rep.items() if k != "backend"} == {
         k: v for k, v in mem_rep.items() if k != "backend"
     }
+
+
+def test_what_if_revoke_decision_flips_clean_release_go_to_no_go_and_matches_parity(tmp_path: Path) -> None:
+    """Revoking active waiver D-03 flips clean_release GO -> NO_GO without touching disk .rl."""
+    from release_check.simulate import simulate_what_if
+
+    g = scan_release_directory(CLEAN_FIXTURE)
+    mem_sim = simulate_what_if(g, backend="memory", revoke_decisions=["D-03"])
+    assert mem_sim["verdict_before"] == "GO"
+    assert mem_sim["verdict_after"] == "NO_GO"
+    assert mem_sim["verdict_changed"] is True
+    assert mem_sim["summary_delta"]["unwaived_blockers"] == 1
+    assert mem_sim["summary_delta"]["superseded_references"] == 1
+    introduced_fids = {h["finding_id"] for h in mem_sim["introduced_hits"]["unwaived_blockers"]}
+    assert introduced_fids == {"F-03"}
+
+    # Fail-loud on empty or invalid mutation targets
+    with pytest.raises(ValueError, match="requires at least one mutation"):
+        simulate_what_if(g, backend="memory")
+    with pytest.raises(ValueError, match="Decision 'D-999' not found"):
+        simulate_what_if(g, backend="memory", revoke_decisions=["D-999"])
+
+    try:
+        import relate  # type: ignore[import-not-found]  # noqa: F401
+    except ImportError:
+        return
+
+    import hashlib
+
+    rl_copy = tmp_path / "clean.rl"
+    shutil.copy2(PKG_ROOT / "demo" / "clean_release.rl", rl_copy)
+    before_sha = hashlib.sha256(rl_copy.read_bytes()).hexdigest()
+
+    out_json = tmp_path / "whatif-clean.json"
+    rc = main(["what-if", str(rl_copy), "--revoke-decision", "D-03", "--out", str(out_json)])
+    assert rc == 3
+    assert hashlib.sha256(rl_copy.read_bytes()).hexdigest() == before_sha
+
+    rel_sim = json.loads(out_json.read_text(encoding="utf-8"))
+    assert rel_sim["backend"] == "relate-sdk"
+    for field in ("verdict_before", "verdict_after", "summary_before", "summary_after", "summary_delta", "resolved_hits", "introduced_hits"):
+        assert rel_sim[field] == mem_sim[field], f"what-if parity mismatch on {field}"
+
+
+def test_what_if_remediation_moves_failing_release_no_go_to_hold(tmp_path: Path) -> None:
+    """Waiving F-01/F-02, rebuilding drifted wheel, and passing TS-payments resolves NO_GO -> HOLD."""
+    out_json = tmp_path / "whatif-failing.json"
+    rc = main([
+        "what-if",
+        str(FAILING_FIXTURE),
+        "--waive",
+        "F-01",
+        "--waive",
+        "F-02",
+        "--rebuild-artifact",
+        "ART-wheel-2.4.0-rc1",
+        "--pass-suite",
+        "TS-payments",
+        "--out",
+        str(out_json),
+    ])
+    assert rc == 2
+    res = json.loads(out_json.read_text(encoding="utf-8"))
+    assert res["verdict_before"] == "NO_GO"
+    assert res["verdict_after"] == "HOLD"
+    assert res["summary_after"]["unwaived_blockers"] == 0
+    assert res["summary_after"]["artifact_provenance_drift"] == 0
+    assert res["summary_after"]["untested_risk_surface"] == 0
+    assert res["summary_after"]["stale_doc_claims"] == 1
+    assert res["summary_after"]["superseded_references"] == 1

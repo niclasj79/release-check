@@ -10,6 +10,7 @@ from typing import Sequence
 from release_check.graph import ReleaseGraph
 from release_check.receipt import sign_verdict_receipt, verify_verdict_receipt
 from release_check.scanner import scan_git_repository, scan_release_directory
+from release_check.simulate import simulate_what_if
 from release_check.verdict import evaluate_release
 
 EXIT_CODES = {
@@ -116,6 +117,45 @@ def _cmd_check(args: argparse.Namespace) -> int:
     return EXIT_CODES.get(report["verdict"], 1)
 
 
+def _cmd_what_if(args: argparse.Namespace) -> int:
+    graph, readonly_rl = _load_target(args.target, args)
+    use_readonly = readonly_rl if (readonly_rl is not None and not args.replay and args.backend != "memory") else None
+
+    result = simulate_what_if(
+        graph,
+        read_only_db=use_readonly,
+        backend=args.backend,
+        replay=args.replay,
+        revoke_decisions=args.revoke_decision or (),
+        waive_findings=args.waive or (),
+        pass_suites=args.pass_suite or (),
+        rebuild_artifacts=args.rebuild_artifact or (),
+    )
+
+    if args.out:
+        opath = Path(args.out)
+        opath.parent.mkdir(parents=True, exist_ok=True)
+        opath.write_text(
+            json.dumps(result, sort_keys=True, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    arrow = f"{result['verdict_before']} -> {result['verdict_after']}"
+    print(f"What-If [{result['release_id']}]: {arrow} (backend={result['backend']})")
+    for mut in result["mutations"]:
+        print(f"  * {mut['op']}: {mut['target']}")
+    for name, delta in result["summary_delta"].items():
+        if delta != 0:
+            sign = "+" if delta > 0 else ""
+            print(
+                f"  - {name}: {result['summary_before'][name]} -> "
+                f"{result['summary_after'][name]} ({sign}{delta})"
+            )
+    if not any(result["summary_delta"].values()):
+        print("  (no change in hazard counts)")
+    return EXIT_CODES.get(result["verdict_after"], 1)
+
+
 def _cmd_verify(args: argparse.Namespace) -> int:
     path = Path(args.receipt)
     try:
@@ -198,6 +238,49 @@ def build_parser() -> argparse.ArgumentParser:
     p_verify = sub.add_parser("verify", help="Verify a signed Release Check receipt offline.")
     p_verify.add_argument("receipt", help="Path to signed receipt JSON file.")
     p_verify.set_defaults(func=_cmd_verify)
+
+    p_whatif = sub.add_parser(
+        "what-if",
+        help="Run a read-only counterfactual simulation (transactional Cypher + rollback in Relate).",
+    )
+    p_whatif.add_argument(
+        "target",
+        help="Persisted Relate .rl file, release directory, Git repository (with --from-git), or graph snapshot JSON.",
+    )
+    p_whatif.add_argument(
+        "--revoke-decision",
+        action="append",
+        help="Hypothetically supersede/revoke an existing Decision ID (repeatable).",
+    )
+    p_whatif.add_argument(
+        "--waive",
+        action="append",
+        help="Hypothetically waive an existing Finding ID with a new active Decision (repeatable).",
+    )
+    p_whatif.add_argument(
+        "--pass-suite",
+        action="append",
+        help="Hypothetically mark an existing TestSuite ID as passed (repeatable).",
+    )
+    p_whatif.add_argument(
+        "--rebuild-artifact",
+        action="append",
+        help="Hypothetically refresh a drifted Artifact's input_sha256 to current file hashes (repeatable).",
+    )
+    p_whatif.add_argument(
+        "--backend",
+        choices=("auto", "relate", "memory"),
+        default="auto",
+        help="Execution backend (default: auto).",
+    )
+    p_whatif.add_argument(
+        "--replay",
+        action="store_true",
+        help="Run deterministic pure-Python simulation.",
+    )
+    p_whatif.add_argument("--out", help="Optional output path for the what-if JSON diff.")
+    _add_git_options(p_whatif)
+    p_whatif.set_defaults(func=_cmd_what_if)
     return parser
 
 
