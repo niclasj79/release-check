@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
+from release_check.analyze import diff_releases, explain_entity
 from release_check.graph import ReleaseGraph
 from release_check.receipt import sign_verdict_receipt, verify_verdict_receipt
 from release_check.scanner import scan_git_repository, scan_release_directory
@@ -156,6 +157,81 @@ def _cmd_what_if(args: argparse.Namespace) -> int:
     return EXIT_CODES.get(result["verdict_after"], 1)
 
 
+def _cmd_explain(args: argparse.Namespace) -> int:
+    graph, readonly_rl = _load_target(args.target, args)
+    use_readonly = readonly_rl if (readonly_rl is not None and not args.replay and args.backend != "memory") else None
+
+    result = explain_entity(
+        graph,
+        args.entity,
+        read_only_db=use_readonly,
+        backend=args.backend,
+        replay=args.replay,
+    )
+    if args.out:
+        opath = Path(args.out)
+        opath.parent.mkdir(parents=True, exist_ok=True)
+        opath.write_text(
+            json.dumps(result, sort_keys=True, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    node = result["node"]
+    print(f"Explain [{result['release_id']}] {node['label']}:{node['id']} (verdict={result['verdict']}, backend={result['backend']})")
+    for note in result["causal_notes"]:
+        print(f"  * {note}")
+    if result["incoming"]:
+        print("  Incoming edges:")
+        for e in result["incoming"]:
+            print(f"    <- [:{e['rel_type']}] <- {e['from_label']}:{e['from_id']}")
+    if result["outgoing"]:
+        print("  Outgoing edges:")
+        for e in result["outgoing"]:
+            print(f"    -> [:{e['rel_type']}] -> {e['to_label']}:{e['to_id']}")
+    if result["related_hits"]:
+        print("  Hazard involvement:")
+        for cname, hits in result["related_hits"].items():
+            for h in hits:
+                print(f"    - {cname}: {' -> '.join(h.get('path', []))}")
+    return 0
+
+
+def _cmd_diff(args: argparse.Namespace) -> int:
+    before_graph, before_rl = _load_target(args.before, args)
+    after_graph, after_rl = _load_target(args.after, args)
+    use_b = before_rl if (before_rl is not None and not args.replay and args.backend != "memory") else None
+    use_a = after_rl if (after_rl is not None and not args.replay and args.backend != "memory") else None
+
+    result = diff_releases(
+        before_graph,
+        after_graph,
+        before_rl=use_b,
+        after_rl=use_a,
+        backend=args.backend,
+        replay=args.replay,
+    )
+    if args.out:
+        opath = Path(args.out)
+        opath.parent.mkdir(parents=True, exist_ok=True)
+        opath.write_text(
+            json.dumps(result, sort_keys=True, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    print(
+        f"Diff [{result['before_release_id']} -> {result['after_release_id']}]: "
+        f"{result['verdict_before']} -> {result['verdict_after']} (backend={result['backend']})"
+    )
+    for name, delta in result["summary_delta"].items():
+        if delta != 0 or result["summary_after"][name] > 0:
+            sign = "+" if delta > 0 else ""
+            print(
+                f"  - {name}: {result['summary_before'][name]} -> "
+                f"{result['summary_after'][name]} ({sign}{delta})"
+            )
+    return EXIT_CODES.get(result["verdict_after"], 1)
+
+
 def _cmd_verify(args: argparse.Namespace) -> int:
     path = Path(args.receipt)
     try:
@@ -281,6 +357,45 @@ def build_parser() -> argparse.ArgumentParser:
     p_whatif.add_argument("--out", help="Optional output path for the what-if JSON diff.")
     _add_git_options(p_whatif)
     p_whatif.set_defaults(func=_cmd_what_if)
+
+    p_explain = sub.add_parser(
+        "explain",
+        help="Inspect an entity's multi-hop neighborhood, causal lineage, and hazard involvement.",
+    )
+    p_explain.add_argument(
+        "target",
+        help="Persisted Relate .rl file, release directory, Git repository (with --from-git), or graph snapshot JSON.",
+    )
+    p_explain.add_argument(
+        "entity",
+        help="Entity ID (e.g. F-01, D-01, src/crypto/signer.py) or Label:id.",
+    )
+    p_explain.add_argument(
+        "--backend",
+        choices=("auto", "relate", "memory"),
+        default="auto",
+        help="Execution backend (default: auto).",
+    )
+    p_explain.add_argument("--replay", action="store_true", help="Run deterministic pure-Python explanation.")
+    p_explain.add_argument("--out", help="Optional output path for the explain JSON.")
+    _add_git_options(p_explain)
+    p_explain.set_defaults(func=_cmd_explain)
+
+    p_diff = sub.add_parser(
+        "diff",
+        help="Compare two releases (.rl databases, release directories, or snapshots) and show resolved/new hazards.",
+    )
+    p_diff.add_argument("before", help="Baseline release (.rl file, release directory, or snapshot JSON).")
+    p_diff.add_argument("after", help="Candidate release (.rl file, release directory, or snapshot JSON).")
+    p_diff.add_argument(
+        "--backend",
+        choices=("auto", "relate", "memory"),
+        default="auto",
+        help="Execution backend (default: auto).",
+    )
+    p_diff.add_argument("--replay", action="store_true", help="Run deterministic pure-Python diff.")
+    p_diff.add_argument("--out", help="Optional output path for the diff JSON.")
+    p_diff.set_defaults(func=_cmd_diff)
     return parser
 
 

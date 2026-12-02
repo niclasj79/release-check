@@ -3,6 +3,7 @@ from __future__ import annotations
 
 __version__ = "0.1.0"
 
+from release_check.analyze import DIFF_SCHEMA, EXPLAIN_SCHEMA, diff_releases, explain_entity
 from release_check.graph import Edge, Node, RelateGraphStore, ReleaseGraph
 from release_check.receipt import (
     ATTESTATION_VERSION,
@@ -16,13 +17,17 @@ from release_check.verdict import evaluate_relate_database, evaluate_release
 __all__ = [
     "__version__",
     "ATTESTATION_VERSION",
+    "DIFF_SCHEMA",
+    "EXPLAIN_SCHEMA",
     "WHAT_IF_SCHEMA",
     "Edge",
     "Node",
     "RelateGraphStore",
     "ReleaseGraph",
+    "diff_releases",
     "evaluate_relate_database",
     "evaluate_release",
+    "explain_entity",
     "scan_git_repository",
     "scan_release_directory",
     "sign_verdict_receipt",

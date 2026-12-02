@@ -733,3 +733,71 @@ def test_what_if_remediation_moves_failing_release_no_go_to_hold(tmp_path: Path)
     assert res["summary_after"]["untested_risk_surface"] == 0
     assert res["summary_after"]["stale_doc_claims"] == 1
     assert res["summary_after"]["superseded_references"] == 1
+
+
+def test_explain_entity_traces_revoked_waiver_and_matches_relate_parity(tmp_path: Path) -> None:
+    """release-check explain traces F-01's revoked waiver (D-01 -> D-02) with exact backend parity."""
+    from release_check.analyze import explain_entity
+
+    g = scan_release_directory(FAILING_FIXTURE)
+    mem_exp = explain_entity(g, "F-01", backend="memory")
+    assert mem_exp["node"]["label"] == "Finding"
+    assert mem_exp["node"]["id"] == "F-01"
+    assert any("D-01" in n and "D-02" in n and "revoked" in n for n in mem_exp["causal_notes"])
+    assert "unwaived_blockers" in mem_exp["related_hits"]
+
+    with pytest.raises(ValueError, match="not found"):
+        explain_entity(g, "NO-SUCH-ID", backend="memory")
+
+    try:
+        import relate  # type: ignore[import-not-found]  # noqa: F401
+    except ImportError:
+        return
+
+    out_json = tmp_path / "explain-f01.json"
+    rc = main(["explain", str(PKG_ROOT / "demo" / "failing_release.rl"), "F-01", "--out", str(out_json)])
+    assert rc == 0
+    rel_exp = json.loads(out_json.read_text(encoding="utf-8"))
+    assert rel_exp["backend"] == "relate-sdk"
+    for key in ("node", "incoming", "outgoing", "causal_notes", "related_hits"):
+        assert rel_exp[key] == mem_exp[key], f"explain parity mismatch on {key}"
+
+
+def test_diff_releases_tracks_resolved_hazards_between_failing_and_clean(tmp_path: Path) -> None:
+    """release-check diff compares failing vs clean releases and classifies all 5 resolved checks."""
+    out_json = tmp_path / "diff.json"
+    rc = main(["diff", str(FAILING_FIXTURE), str(CLEAN_FIXTURE), "--replay", "--out", str(out_json)])
+    assert rc == 0
+    diff = json.loads(out_json.read_text(encoding="utf-8"))
+    assert diff["verdict_before"] == "NO_GO"
+    assert diff["verdict_after"] == "GO"
+    assert diff["verdict_changed"] is True
+    assert diff["introduced"] == {}
+    assert diff["persisting"] == {}
+    assert set(diff["resolved"]) == {
+        "unwaived_blockers",
+        "artifact_provenance_drift",
+        "stale_doc_claims",
+        "superseded_references",
+        "untested_risk_surface",
+    }
+
+    try:
+        import relate  # type: ignore[import-not-found]  # noqa: F401
+    except ImportError:
+        return
+
+    out_rl = tmp_path / "diff-rl.json"
+    rc_rl = main([
+        "diff",
+        str(PKG_ROOT / "demo" / "failing_release.rl"),
+        str(PKG_ROOT / "demo" / "clean_release.rl"),
+        "--out",
+        str(out_rl),
+    ])
+    assert rc_rl == 0
+    diff_rl = json.loads(out_rl.read_text(encoding="utf-8"))
+    assert diff_rl["backend"] == "relate-sdk"
+    assert {k: v for k, v in diff_rl.items() if k != "backend"} == {
+        k: v for k, v in diff.items() if k != "backend"
+    }
