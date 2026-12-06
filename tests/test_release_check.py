@@ -1285,5 +1285,46 @@ def test_export_minimal_proof_subgraph_preserves_verdict_and_reduces_graph(
     assert recheck_rep["checks"] == full_rep["checks"]
 
 
+def test_discover_markdown_adrs_parses_yaml_superseded_by_frontmatter(tmp_path: Path) -> None:
+    """YAML frontmatter superseded_by links newer ADR -> older ADR while ignoring null."""
+    from release_check.importers import discover_markdown_adrs_and_docs
+
+    adr_dir = tmp_path / "docs" / "adr"
+    adr_dir.mkdir(parents=True)
+    (adr_dir / "ADR-0001-old-policy.md").write_text(
+        "---\n"
+        "id: ADR-0001\n"
+        "title: Legacy policy\n"
+        "status: superseded\n"
+        "supersedes: []\n"
+        "superseded_by: ADR-0002\n"
+        "---\n\n"
+        "# ADR-0001: Legacy policy\n",
+        encoding="utf-8",
+    )
+    (adr_dir / "ADR-0002-current-policy.md").write_text(
+        "---\n"
+        "id: ADR-0002\n"
+        "title: Current policy\n"
+        "status: active\n"
+        "supersedes: []\n"
+        "superseded_by: null\n"
+        "---\n\n"
+        "# ADR-0002: Current policy\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "docs" / "guide.md").write_text(
+        "See ADR-0001 for the legacy behavior.\n",
+        encoding="utf-8",
+    )
+
+    overlay = discover_markdown_adrs_and_docs(tmp_path)
+    by_id = {d["id"]: d for d in overlay["decisions"]}
+    assert by_id["ADR-0002"]["supersedes"] == ["ADR-0001"]
+    assert by_id["ADR-0001"]["supersedes"] == []
+    assert any("ADR-0001" in dc["references_decisions"] for dc in overlay["doc_claims"])
+
+
+
 
 

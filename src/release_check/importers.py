@@ -162,10 +162,24 @@ def discover_markdown_adrs_and_docs(
         if isinstance(fm_sup, str):
             fm_sup = [fm_sup]
         for entry in fm_sup:
+            if not entry or str(entry).strip().lower() in ("null", "none", "~"):
+                continue
             for num in _WIKI_ADR_RE.findall(entry) + _ADR_REF_RE.findall(entry):
                 target_id = _norm_adr_id(num, pad_width)
                 if target_id != adr_id:
                     supersedes_pairs.append((adr_id, target_id))
+
+        # Frontmatter SUPERSEDED_BY (reverse direction: newer ADR supersedes this ADR)
+        fm_sup_by = fm.get("SUPERSEDED_BY") or fm.get("superseded_by") or []
+        if isinstance(fm_sup_by, str):
+            fm_sup_by = [fm_sup_by]
+        for entry in fm_sup_by:
+            if not entry or str(entry).strip().lower() in ("null", "none", "~"):
+                continue
+            for num in _WIKI_ADR_RE.findall(entry) + _ADR_REF_RE.findall(entry):
+                newer_id = _norm_adr_id(num, pad_width)
+                if newer_id != adr_id:
+                    supersedes_pairs.append((newer_id, adr_id))
 
         # Body MADR/Nygard "Supersedes: ADR-XXXX"
         for m_sup in _BODY_SUPERSEDES_RE.finditer(body):
