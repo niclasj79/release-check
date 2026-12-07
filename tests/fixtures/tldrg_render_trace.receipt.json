@@ -1,0 +1,31 @@
+{
+  "attestation_version": 1,
+  "payload_type": "render_trace",
+  "payload_hash": "sha256:7f9cc32c28a545021d9c8ccccd91509e0ee6b0e8bfa828337f4816cccadbb149",
+  "signed_at": "2026-12-07T00:00:00+00:00",
+  "signed_by": "conformance-vector",
+  "key_id": "ed25519:280cce7c6980e9f1",
+  "public_key": "sOAR9QapItJZbfODDImS+cxDS87ClDwQgSlH4g0B7bI=",
+  "payload": {
+    "trace_version": 1,
+    "answer_id": "conformance-vector-1",
+    "query_text": "Is the F-01 waiver still in force?",
+    "answered_at": "2026-12-07T00:00:00+00:00",
+    "model_label": "conformance-vector",
+    "provenance_coverage": "full",
+    "citations": [
+      {
+        "cite_order": 1,
+        "segment_id": "seg-1",
+        "source_label": "docs/adr/D-02.md",
+        "source_uri": "file:///docs/adr/D-02.md",
+        "text": "The waiver for finding F-01 is revoked by decision D-02.",
+        "evidence_snippet": "The waiver for finding F-01 is revoked by decision D-02.",
+        "verbatim": true,
+        "content_hash": "sha256:3b53fb7e9856913ef5dd4e3955c801ae3352e27b667151fe4f039eec5db5d229"
+      }
+    ],
+    "pointers": []
+  },
+  "signature": "zzhQmHMxuG///OYlnyrcr7r2ixR8XR/frOqnK7L4R7EijnmiI3mPKDVcr4I4VHgnmqI7VSYQcHDn6TcEAgtHAA=="
+}

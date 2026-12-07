@@ -1119,6 +1119,7 @@ def test_offline_viewer_zero_external_deps_and_embedded_receipts_verify() -> Non
     for key, exp_verdict in expected_verdicts.items():
         env = samples[key]
         assert env["payload"]["verdict"] == exp_verdict
+        assert env["payload_type"] == "release_verdict"
         res = verify_verdict_receipt(env)
         assert res["valid"] is True, f"Embedded sample {key!r} failed Ed25519 verification: {res}"
 
@@ -1323,6 +1324,36 @@ def test_discover_markdown_adrs_parses_yaml_superseded_by_frontmatter(tmp_path: 
     assert by_id["ADR-0002"]["supersedes"] == ["ADR-0001"]
     assert by_id["ADR-0001"]["supersedes"] == []
     assert any("ADR-0001" in dc["references_decisions"] for dc in overlay["doc_claims"])
+
+
+FIXTURES = PKG_ROOT / "tests" / "fixtures"
+
+
+def test_new_receipts_are_typed_release_verdict() -> None:
+    env = sign_verdict_receipt({"verdict": "GO"})
+    assert env["payload_type"] == "release_verdict"
+    res = verify_verdict_receipt(env)
+    assert res["valid"] is True
+    assert res["payload_type"] == "release_verdict"
+
+
+def test_legacy_portable_artifact_receipts_still_verify() -> None:
+    """Receipts signed before 2026-12-07 carry the old type and must stay valid."""
+    env = json.loads((FIXTURES / "legacy_portable_artifact.receipt.json").read_text(encoding="utf-8"))
+    assert env["payload_type"] == "portable_artifact"
+    assert verify_verdict_receipt(env)["valid"] is True
+
+
+def test_tldrg_render_trace_vector_verifies_and_tamper_fails() -> None:
+    """Conformance vector signed by TLDR-G's own signer: the shared envelope checks here too."""
+    env = json.loads((FIXTURES / "tldrg_render_trace.receipt.json").read_text(encoding="utf-8"))
+    res = verify_verdict_receipt(env)
+    assert res["valid"] is True, res
+    assert res["payload_type"] == "render_trace"
+    env["payload"]["citations"][0]["text"] = env["payload"]["citations"][0]["text"].replace("revoked", "kept")
+    tampered = verify_verdict_receipt(env)
+    assert tampered["valid"] is False
+    assert "payload hash mismatch" in tampered["reason"]
 
 
 

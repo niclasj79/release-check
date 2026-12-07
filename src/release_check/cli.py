@@ -306,9 +306,11 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     result = verify_verdict_receipt(envelope)
     if result["valid"]:
         print(f"Attestation: VALID")
+        print(f"  Type:      {result.get('payload_type')}")
         print(f"  Signed by: {result['signed_by']}")
         print(f"  Key ID:    {result['key_id']}")
-        print(f"  Verdict:   {result.get('verdict')}")
+        if result.get("verdict") is not None:
+            print(f"  Verdict:   {result.get('verdict')}")
         return 0
     print(f"Attestation: INVALID ({result['reason']})")
     return 1

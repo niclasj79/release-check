@@ -1,8 +1,15 @@
 """Standalone Apache-2.0 Ed25519 receipt signer and verifier.
 
-Implements the open ``attestation_version: 1`` (``portable_artifact``) envelope
-format with zero private dependencies so Release Check receipts verify offline
-both via ``release-check verify`` and via any standalone browser ``verify.html``.
+Implements the open ``attestation_version: 1`` envelope format with zero private
+dependencies so Release Check receipts verify offline both via
+``release-check verify`` and via any standalone browser ``verify.html``.
+
+Release Check signs its verdicts as ``payload_type: "release_verdict"``. The
+envelope is shared with TLDR-G: TLDR-G's verifier checks these receipts
+unchanged, and this verifier checks the integrity of TLDR-G's envelopes
+(``render_trace`` and the rest). The signature and payload-hash checks never
+depend on the payload type. Receipts signed before 2026-12-07 carry
+``"portable_artifact"`` and still verify.
 """
 from __future__ import annotations
 
@@ -14,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 ATTESTATION_VERSION = 1
-PAYLOAD_TYPE = "portable_artifact"
+PAYLOAD_TYPE = "release_verdict"
 
 _PROTECTED_FIELDS: tuple[str, ...] = (
     "attestation_version",
@@ -214,6 +221,7 @@ def verify_verdict_receipt(envelope: Any) -> dict[str, Any]:
     return {
         "valid": True,
         "reason": "signature valid; payload hash matches",
+        "payload_type": envelope.get("payload_type"),
         "key_id": fp,
         "signed_by": signed_by,
         "signed_at": envelope.get("signed_at"),

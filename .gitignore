@@ -6,3 +6,4 @@ __pycache__/
 !demo/*.rl
 report*.json
 *.receipt.json
+!tests/fixtures/*.receipt.json
