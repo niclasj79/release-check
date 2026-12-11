@@ -9,9 +9,9 @@ Rule: `docs/SUPERSESSION_RULE.md` (pre-registered before the run). Test suite: 5
 
 Exit code 2 (HOLD). Wall time: 10462 ms (`date +%s%N` around the command, includes ingest, .rl write, proof export and signing).
 
-## Counts (report.json, checks.superseded_references; per citing line)
+## Counts (report.json, checks.superseded_references; per citation = one citing line and one cited ADR)
 
-| Class | Lines | Raises HOLD |
+| Class | Citations | Raises HOLD |
 |---|---|---|
 | superseded_single | 216 | yes |
 | clause_match | 70 | yes |
@@ -19,6 +19,12 @@ Exit code 2 (HOLD). Wall time: 10462 ms (`date +%s%N` around the command, includ
 | clause_untouched | 38 | no (review candidate) |
 | historical | 5 | no (review candidate) |
 | total | 584 | 286 HOLD, 298 review |
+
+584 citations of superseded decisions (286 likely conflicts, 298 review candidates). Citations are not lines: one line can cite several superseded ADRs. Distinct citing lines (doc_path + line_number) measured from the saved report (sha256 `aa64d6bf00f3606de3911a7286b72f55707cd7ac2a842fd698301d4ae6bef75e`), command from the report's directory:
+
+    python -c "import json;s=json.load(open('relate-report.json'))['checks']['superseded_references'];f=lambda h:{(x['doc_path'],x['line_number']) for x in h};print(len(f(s['hits']+s['review_candidates'])),len(f(s['hits'])),len(f(s['review_candidates'])))"
+
+Output `527 263 280`: 527 distinct citing lines in total, 263 among the likely conflicts, 280 among the review candidates.
 
 Verdict HOLD. Summary: superseded_references 286, untested_risk_surface 215, stale_doc_claims 0, unwaived_blockers 0, artifact_provenance_drift 0.
 Previous sample in the viewer (old rule) showed 453 superseded hits.
