@@ -60,6 +60,21 @@ flowchart LR
 - **Post-build drift (`NO_GO`):** `payments-service.whl` was built against an older digest of `src/crypto/signer.py` than the file currently on disk.
 - **Stale docs, superseded ADRs & untested risk (`HOLD`):** `docs/security.md` was verified before `c-101` touched `rate_limit.py` and still cites revoked `D-01`; `src/payments/ledger.py` changed and no passing test suite covers it (the payments suite passes, but only covers the settlement client).
 
+### What each tool sees on its own
+
+The same failing release (`demo/failing_release.rl`), finding by finding. CI is green: both test suites pass. Each row lists the sources Release Check joins and the path its rule returns; run `release-check explain demo/failing_release.rl <id>` to see any of them.
+
+| Finding | Sources joined | Path the rule returns | What a single source shows alone |
+|---|---|---|---|
+| `F-01` critical, waiver revoked (`NO_GO`) | git, SARIF, ADRs | Release → Commit `c-101` → File `rate_limit.py` ← Finding `F-01`, plus `D-01` WAIVES `F-01` and `D-02` SUPERSEDES `D-01` | On its own, the waiver `D-01` still covers `F-01`. The ADR log records that `D-02` replaced `D-01`, but not which findings `D-01` waived. |
+| `F-02` high, never waived (`NO_GO`) | git, SARIF | Release → Commit `c-102` → File `ledger.py` ← Finding `F-02` | **A scanner gate catches this one on its own.** The graph adds which release ships the flagged file. |
+| Artifact drift (`NO_GO`) | build record, file digests | Release → Artifact `ART-wheel-2.4.0-rc1` → File `signer.py` (recorded input digest ≠ live digest) | CI and the scanner pass. The wheel is unchanged; the source it was built from is not. |
+| Stale doc claim `DC-01` (`HOLD`) | docs, git | DocClaim → File `rate_limit.py` ← Commit `c-101` → Release (claim verified 2026-11-20, commit 2026-11-28) | No doc changed, so a docs check sees nothing. Git sees a code change, but not the claim about it. |
+| Superseded reference `DC-02` (`HOLD`) | docs, ADRs | DocClaim `DC-02` → Decision `D-01` ← SUPERSEDES ← `D-02` | A link checker passes: the `D-01` file still exists. |
+| Untested risk `ledger.py` (`HOLD`) | git, JUnit coverage | Release → Commit `c-102` → File `ledger.py`, high risk, with no passing suite covering it | CI reports 2 of 2 suites passed. The payments suite covers the settlement client, not the ledger. |
+
+Of six findings, one is visible to a single tool; five need two or more sources joined. These joins could also be written in SQL; the graph keeps each one as a single path that the report and the signed receipt can quote.
+
 ---
 
 ## Use It in CI in 3 Lines
