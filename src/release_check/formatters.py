@@ -15,6 +15,55 @@ def _plural(count: int, singular: str, plural: str | None = None) -> str:
     return f"{count} {label}"
 
 
+def _evidence_state(report: dict[str, Any], name: str) -> str:
+    # Older reports do not establish that a zero-hit rule was actually checked.
+    return report.get("evidence_states", {}).get(
+        name, "FAIL" if report["checks"][name]["count"] else "UNKNOWN"
+    )
+
+
+def _evidence_lines(report: dict[str, Any], *, markdown: bool = False) -> list[str]:
+    lines = ["### Evidence checked / not checked" if markdown else "Evidence checked / not checked", ""]
+    checked = [name for name in report["checks"] if _evidence_state(report, name) != "UNKNOWN"]
+    missing = [name for name in report["checks"] if _evidence_state(report, name) == "UNKNOWN"]
+    lines.append("Evidence checked:" + ("" if checked else " none"))
+    for name in checked:
+        lines.append(f"- {name}: {_evidence_state(report, name)}")
+    lines.append("")
+    lines.append("Evidence not checked:" + ("" if missing else " none"))
+    for name in missing:
+        data = report["checks"][name]
+        reason = data.get("not_checked_reason", "evidence sufficiency was not recorded")
+        count = f"; {data['count']} {data['count_label']}" if data.get("count_label") else ""
+        lines.append(f"- {name}: UNKNOWN ({reason}{count})")
+    lines.append("")
+    if report.get("strict_evidence"):
+        lines.append("Strict evidence: missing required evidence imposes at least HOLD.")
+    elif missing:
+        lines.append("Advisory: missing evidence does not change the verdict.")
+    return lines
+
+
+def format_check_text(report: dict[str, Any]) -> str:
+    """Render a report with missing evidence ahead of confirmed hazards."""
+    lines = [
+        f"Release Check [{report['release_id']}]: {report['verdict']} "
+        f"(backend={report['backend']}, digest={report['graph_digest'][:23]}...)",
+        "",
+        *_evidence_lines(report),
+        "",
+        "Hazards:",
+    ]
+    triggered = False
+    for name, count in report["summary"].items():
+        if _evidence_state(report, name) == "FAIL":
+            triggered = True
+            lines.append(f"  - {name}: {count} ({report['checks'][name]['severity']})")
+    if not triggered:
+        lines.append("  None found in the evidence checked.")
+    return "\n".join(lines) + "\n"
+
+
 def format_check_markdown(
     report: dict[str, Any],
     *,
@@ -35,6 +84,9 @@ def format_check_markdown(
     br = report.get("blast_radius") or {}
     lines.extend(
         [
+            "",
+            *_evidence_lines(report, markdown=True),
+            "",
             f"- **Blast radius:** {_plural(int(br.get('commits', 0)), 'commit')} · "
             f"{_plural(int(br.get('files', 0)), 'file')} · "
             f"{_plural(int(br.get('symbols', 0)), 'symbol')} · "
@@ -50,10 +102,17 @@ def format_check_markdown(
     )
     for name, count in report["summary"].items():
         sev = report["checks"][name]["severity"]
-        marker = "⚠️" if count else "✅"
-        lines.append(f"| `{name}` | `{sev}` | {marker} {count} |")
+        state = _evidence_state(report, name)
+        if state == "UNKNOWN":
+            data = report["checks"][name]
+            label = f"; {count} {data['count_label']}" if data.get("count_label") else ""
+            hits = f"NOT CHECKED (UNKNOWN){label}"
+        else:
+            marker = "⚠️" if state == "FAIL" else "✅"
+            hits = f"{marker} {count}"
+        lines.append(f"| `{name}` | `{sev}` | {hits} |")
 
-    triggered = [(n, d) for n, d in report["checks"].items() if d["count"] > 0]
+    triggered = [(n, d) for n, d in report["checks"].items() if _evidence_state(report, n) == "FAIL"]
     if triggered:
         lines.append("")
         lines.append("### Multi-Hop Evidence Paths")

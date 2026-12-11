@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from release_check.graph import RelateGraphStore, ReleaseGraph, load_query_manifest
 
@@ -16,6 +16,15 @@ HAZARD_SEVERITY: dict[str, str] = {
     "untested_risk_surface": "HOLD",
 }
 
+# A rule cannot pass solely because its input evidence was never attached.
+EVIDENCE_REQUIREMENTS: dict[str, tuple[str, str]] = {
+    "unwaived_blockers": ("Finding", "no Finding nodes or SARIF supplied"),
+    "artifact_provenance_drift": ("Artifact", "no Artifact nodes"),
+    "stale_doc_claims": ("DocClaim", "no DocClaim nodes"),
+    "superseded_references": ("Decision", "no Decision nodes"),
+    "untested_risk_surface": ("TestSuite", "no TestSuite nodes (no JUnit attached)"),
+}
+
 
 def evaluate_release(
     graph: ReleaseGraph,
@@ -25,10 +34,26 @@ def evaluate_release(
     backend: str = "auto",
     replay: bool = False,
     queries_dir: Path | None = None,
+    policy: Mapping[str, Any] | None = None,
+    sarif_supplied: bool = False,
 ) -> dict[str, Any]:
-    """Run all six decision queries and return the schema-pinned report dict."""
+    """Run the queries, distinguishing missing evidence from satisfied rules.
+
+    Callers can pass the already-loaded policy overlay and whether SARIF was
+    supplied (including a valid report containing no findings). These values
+    may also be persisted as ``strict_evidence`` and ``sarif_supplied`` on the
+    release node so snapshot/database evaluation preserves their meaning.
+    """
     checks: dict[str, dict[str, Any]] = {}
     summary: dict[str, int] = {}
+    evidence_states: dict[str, str] = {}
+    not_checked: list[str] = []
+    release = graph.get_node("Release", graph.release_id)
+    release_properties = release.properties if release else {}
+    strict_evidence = (policy or {}).get(
+        "strict_evidence", release_properties.get("strict_evidence", False)
+    ) is True
+    sarif_supplied = sarif_supplied or release_properties.get("sarif_supplied") is True
     has_no_go = False
     has_hold = False
 
@@ -44,12 +69,24 @@ def evaluate_release(
         for name, severity in HAZARD_SEVERITY.items():
             hits = store.run_query(name)
             count = len(hits)
+            required_label, missing_reason = EVIDENCE_REQUIREMENTS[name]
+            present = bool(graph.nodes(required_label)) or (
+                name == "unwaived_blockers" and sarif_supplied
+            )
+            # UNKNOWN = could not verify. A query hit still raises its original severity.
+            state = ("FAIL" if count else "PASS") if present else "UNKNOWN"
+            evidence_states[name] = state
             summary[name] = count
             checks[name] = {
                 "severity": severity,
                 "count": count,
                 "hits": hits,
             }
+            if state == "UNKNOWN":
+                not_checked.append(name)
+                checks[name]["not_checked_reason"] = missing_reason
+                if name == "untested_risk_surface":
+                    checks[name]["count_label"] = "high-risk files with no JUnit attached"
             if count > 0:
                 if severity == "NO_GO":
                     has_no_go = True
@@ -75,6 +112,7 @@ def evaluate_release(
     )
     blast.pop("release_id", None)
 
+    has_hold = has_hold or (strict_evidence and bool(not_checked))
     verdict = "NO_GO" if has_no_go else ("HOLD" if has_hold else "GO")
 
     return {
@@ -85,6 +123,9 @@ def evaluate_release(
         "replay": bool(replay),
         "verdict": verdict,
         "graph_digest": graph.graph_digest(),
+        "strict_evidence": strict_evidence,
+        "evidence_states": evidence_states,
+        "not_checked": not_checked,
         "summary": summary,
         "blast_radius": blast,
         "checks": checks,
@@ -98,6 +139,8 @@ def evaluate_relate_database(
     release_id: str | None = None,
     replay: bool = False,
     queries_dir: Path | None = None,
+    policy: Mapping[str, Any] | None = None,
+    sarif_supplied: bool = False,
 ) -> dict[str, Any]:
     """Evaluate an existing persisted Relate ``.rl`` file read-only without re-seeding."""
     graph = ReleaseGraph.from_relate_db(db_path, release_id=release_id)
@@ -107,4 +150,6 @@ def evaluate_relate_database(
         backend="memory" if replay else "relate",
         replay=replay,
         queries_dir=queries_dir,
+        policy=policy,
+        sarif_supplied=sarif_supplied,
     )
