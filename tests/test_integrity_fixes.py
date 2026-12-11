@@ -74,7 +74,7 @@ def test_sarif_on_target_that_cannot_ingest_it_fails_loud(tmp_path: Path, capsys
 def test_relate_what_if_matches_memory_verdict_logic(scenario: str, strict: bool) -> None:
     """Review candidates must not hold, and strict evidence must escalate, on both backends."""
     from release_check.simulate import simulate_what_if
-    from tests.test_supersession_rule import fixture_graph
+    from test_supersession_rule import fixture_graph
 
     graph = fixture_graph(scenario)
     if strict:
