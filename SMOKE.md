@@ -52,7 +52,23 @@ Pointing `--replay` at a `.rl` file without `relate-db` stops with a clear messa
 
 `https://niclasj79.github.io/release-check/` returned HTTP 200 (487 KB, single file) and contains the **Simulate Tamper** control. It was also opened in Chrome after the last Pages deploy: the NO_GO sample shows "CI passed. Shipping blocked."
 
-## Not covered by this run
+## E. Second cold run on Linux (2026-12-11)
 
-- `relate-db 1.6.0` (released after the pin) was not tested. The `relate` extra pins `relate-db==1.5.0`, so `pip install -e ".[relate]"` installs 1.5.0 regardless.
-- macOS and Linux were not run by hand here; CI runs the suite on Linux for every push.
+A separate agent (Muse, cloud VM) ran the same path by hand from a fresh clone of `ec5d286`: Ubuntu, kernel 7.0.0, x86_64, Python 3.12.3. Later commits up to this record change docs only.
+
+- `pip install -e ".[relate,sign]"` installed `relate-db` 1.5.0; `judge_demo.py` printed `Judge demo: PASS` with all five checks passing (rollback SHA-256 `d9f4e5dd…` before and after).
+- `release-check check` on the three demo stores exited `3` / `2` / `0`.
+- Full suite (`.[relate,sign,dev]`): **221 passed, 3 skipped** in 19.21 s.
+- In a second environment with no `relate-db`, `check fixture_repo/failing_release --replay` exited `3` with the same digest prefix (`sha256:84ca5857e6267124…`) as the Relate run; the output matched the README sample.
+- `release-check-mcp` answered `initialize` and listed exactly three tools: `release_check`, `explain`, `what_if`.
+- `git status` showed no tracked file changed.
+
+Its three doc notes (`python3` on Linux in JUDGE.md, the MCP tool names in the README, ignoring every venv) were fixed in `037c58b`.
+
+## F. Relate 1.6.0 (2026-12-11)
+
+`relate-db` 1.6.0 was installed over the pin in a fresh Windows venv at `53495e0`: `judge_demo.py` passed all five checks (same rollback SHA-256) and the full suite gave **221 passed, 3 skipped**. The `relate` extra still pins 1.5.0.
+
+## Not covered by these runs
+
+- macOS was not run by hand.
