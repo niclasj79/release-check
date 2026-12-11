@@ -6,7 +6,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 from typing import Sequence
 
@@ -121,7 +123,10 @@ def _cmd_check(args: argparse.Namespace) -> int:
         proof_graph, proof_meta = extract_minimal_proof_graph(graph, report)
         # Build and validate beside the target; only a proof that reproduces the
         # verdict is moved into place, a rejected one is deleted.
-        tmp_path = proof_path.with_name(f".{proof_path.stem}.partial{proof_path.suffix}")
+        # A private, uniquely named directory next to the target: this invocation
+        # owns it and everything in it (sidecars included), and removes only it.
+        tmp_dir = Path(tempfile.mkdtemp(prefix=".proof-", dir=proof_path.parent))
+        tmp_path = tmp_dir / proof_path.name
         try:
             if proof_path.suffix.lower() == ".json":
                 proof_graph.save_snapshot(tmp_path)
@@ -146,10 +151,8 @@ def _cmd_check(args: argparse.Namespace) -> int:
                     f"proof={proof_report['verdict']}/{proof_report['summary']}"
                 )
             os.replace(tmp_path, proof_path)
-        except BaseException:
-            for leftover in tmp_path.parent.glob(tmp_path.name + "*"):
-                leftover.unlink(missing_ok=True)
-            raise
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
         proof_sha = "sha256:" + hashlib.sha256(proof_path.read_bytes()).hexdigest()
         print(
             f"Proof artifact exported: {proof_path} "

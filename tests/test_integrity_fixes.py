@@ -140,3 +140,28 @@ def test_default_demo_is_green_ci_but_blocked() -> None:
     status = report["test_suite_status"]
     assert status["total"] > 0 and status["passed"] == status["total"]
     assert report["summary"]["untested_risk_surface"] == 1
+
+
+def test_failed_export_removes_only_its_own_temp_and_keeps_lookalikes(tmp_path: Path, monkeypatch, capsys) -> None:
+    import release_check.cli as cli_mod
+    from release_check.graph import ReleaseGraph
+
+    root = Path(__file__).resolve().parents[1]
+
+    def broken_proof(graph, report):
+        stub = ReleaseGraph(graph.release_id, graph.version)
+        stub.add_node("Release", graph.release_id)
+        return stub, {"proof_nodes": 1, "full_nodes": 1, "proof_edges": 0,
+                      "full_edges": 0, "reduction_pct": 0}
+
+    monkeypatch.setattr(cli_mod, "extract_minimal_proof_graph", broken_proof)
+    lookalikes = [tmp_path / ".proof.partial.json", tmp_path / ".proof.partial.json.backup",
+                  tmp_path / ".proof.json.tmp", tmp_path / "proof.json.bak"]
+    for f in lookalikes:
+        f.write_text("keep me", encoding="utf-8")
+    rc = main(["check", str(root / "fixture_repo" / "failing_release"),
+               "--export-proof", str(tmp_path / "proof.json"), "--format", "json"])
+    assert rc == 1
+    capsys.readouterr()
+    assert all(f.read_text(encoding="utf-8") == "keep me" for f in lookalikes)
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(f.name for f in lookalikes)
