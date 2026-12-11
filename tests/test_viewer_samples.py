@@ -9,6 +9,10 @@ from pathlib import Path
 
 import pytest
 
+# The samples are rebuilt from the demo .rl databases, which needs relate-db;
+# the zero-db CI leg skips this module and the native leg runs it.
+pytest.importorskip("relate")
+
 from release_check.receipt import verify_verdict_receipt
 
 ROOT = Path(__file__).resolve().parents[1]
