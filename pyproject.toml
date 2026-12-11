@@ -18,6 +18,7 @@ dev = ["pytest>=8.0", "cryptography>=42.0"]
 
 [project.scripts]
 release-check = "release_check.cli:main"
+release-check-mcp = "release_check.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
