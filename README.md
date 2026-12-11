@@ -5,12 +5,15 @@
 <p align="center">
   <a href="https://niclasj79.github.io/release-check/"><img src="https://img.shields.io/badge/Live_Viewer-Interactive_Graph_%26_Tamper_Demo-0ea5e9?style=flat-square" alt="Live Interactive Viewer" /></a>
   <a href="https://github.com/niclasj79/release-check/actions/workflows/ci.yml"><img src="https://github.com/niclasj79/release-check/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://youtu.be/vbgx7zvwRtQ"><img src="https://img.shields.io/badge/Demo_Video-2_min-ef4444?style=flat-square" alt="2-minute demo video" /></a>
   <img src="https://img.shields.io/badge/Built_on-Relate_by_Neo4j-38bdf8?style=flat-square" alt="Built on Relate by Neo4j" />
   <img src="https://img.shields.io/badge/Python-3.11%2B-3b82f6?style=flat-square" alt="Python 3.11+" />
   <img src="https://img.shields.io/badge/License-Apache_2.0-64748b?style=flat-square" alt="Apache 2.0 License" />
 </p>
 
 > **Your CI is green and your release says `GO` — except the waiver on a critical bug was revoked two decisions ago, and `signer.py` changed after the release wheel was built.**
+
+**Judges:** three commands in [`JUDGE.md`](JUDGE.md), the [live viewer](https://niclasj79.github.io/release-check/) with nothing to install, or the [2-minute demo video](https://youtu.be/vbgx7zvwRtQ).
 
 **Release Check** connects commits, changed files, security scans (SARIF), test suites (JUnit), architecture decisions (ADRs), docs, and build artifacts inside a single embedded **Relate by Neo4j (`.rl`)** graph file. It runs deterministic **Cypher 25** rules across the joins — with **zero LLM in the verdict path** — returning a clear **`GO` / `HOLD` / `NO_GO`** decision plus a signed, offline-verifiable cryptographic receipt.
 
@@ -252,7 +255,7 @@ To be upfront about what works out of the box vs. what needs structured CI input
 - **Agents (read-only MCP):** `release-check-mcp` gives coding agents three tools: check, explain, and a what-if that runs in a rolled-back transaction and proves the file hash is unchanged. No tool can clear a waiver or edit evidence. See [`docs/AGENTS_MCP.md`](docs/AGENTS_MCP.md).
 
 - **Exact parity across all 3 backends:** Native `relate-db 1.5.0` Python SDK (`relate-sdk`), standalone `relate v1.5.0` CLI (`relate-cli`), and pure-Python `--replay` (`memory`) are tested row-for-row and path-for-path across `check`, `what-if`, `explain`, and `diff` in [`tests/test_release_check.py`](tests/test_release_check.py).
-- **Offline viewer & WebCrypto verification:** Automated tests confirm zero external URLs / zero `fetch()` calls in `viewer/index.html`, verify all 4 embedded signed receipts with both Python Ed25519 and Node WebCrypto, and validate headless Chrome rendering on desktop (1440px, 2×) and mobile (390px, zero horizontal overflow).
+- **Offline viewer & WebCrypto verification:** Automated tests confirm zero external URLs / zero `fetch()` calls in `viewer/index.html`, verify all 4 embedded signed receipts with both Python Ed25519 and Node WebCrypto.
 - **Cold-machine smoke record:** Full fresh-venv walkthrough results (cold `--replay` without `relate-db`, live `relate-db 1.5.0`, and offline viewer checks) are documented in [`SMOKE.md`](SMOKE.md).
 
 ## Tool Stack Disclosure
