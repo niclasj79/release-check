@@ -54,7 +54,7 @@ Pointing `--replay` at a `.rl` file without `relate-db` stops with a clear messa
 
 ## E. Second cold run on Linux (2026-12-11)
 
-A separate agent (Muse, cloud VM) ran the same path by hand from a fresh clone of `ec5d286`: Ubuntu, kernel 7.0.0, x86_64, Python 3.12.3. Later commits up to this record change docs only.
+A separate agent (Muse, cloud VM) ran the same path by hand from a fresh clone of `ec5d286`: Linux kernel 7.0.0, x86_64, Python 3.12.3. Later commits up to this record change docs only.
 
 - `pip install -e ".[relate,sign]"` installed `relate-db` 1.5.0; `judge_demo.py` printed `Judge demo: PASS` with all five checks passing (rollback SHA-256 `d9f4e5dd…` before and after).
 - `release-check check` on the three demo stores exited `3` / `2` / `0`.
