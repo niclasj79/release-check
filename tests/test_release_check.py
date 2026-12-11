@@ -636,7 +636,7 @@ def test_direct_rl_evaluation_is_readonly_and_matches_source_scan(tmp_path: Path
 
 
 def test_transitive_three_hop_supersession_chain_parity() -> None:
-    """Transitive SUPERSEDES chain (D-1 <- D-2 <- D-3) resolves to active governing D-3 on both backends."""
+    """Report direct replacement D-2 and retain D-3 as chain context on both backends."""
     g = ReleaseGraph("rel-chain-1", "1.0.0")
     g.add_node("Release", "rel-chain-1", version="1.0.0", created_at="2026-12-01T00:00:00Z")
     g.add_node("Decision", "D-1", title="Original policy", decided_at="2026-01-01T00:00:00Z")
@@ -652,8 +652,9 @@ def test_transitive_three_hop_supersession_chain_parity() -> None:
     hits = mem_rep["checks"]["superseded_references"]["hits"]
     assert len(hits) == 1
     assert hits[0]["superseded_decision_id"] == "D-1"
-    assert hits[0]["superseding_decision_id"] == "D-3"
-    assert hits[0]["path"] == ["DocClaim:DC-1", "Decision:D-1", "Decision:D-2", "Decision:D-3"]
+    assert hits[0]["superseding_decision_id"] == "D-2"
+    assert hits[0]["path"] == ["DocClaim:DC-1", "Decision:D-1", "Decision:D-2"]
+    assert hits[0]["context_chains"] == [["D-1", "D-2", "D-3"]]
 
     try:
         import relate  # type: ignore[import-not-found]  # noqa: F401
@@ -1008,13 +1009,13 @@ def test_zero_config_git_with_markdown_adrs_sarif_and_junit_parity(tmp_path: Pat
     }
     assert (
         "ADR-0001",
-        "ADR-0003",
-        ("DocClaim:DC-DOC-docs-architecture-md", "Decision:ADR-0001", "Decision:ADR-0002", "Decision:ADR-0003"),
+        "ADR-0002",
+        ("DocClaim:DC-DOC-docs-architecture-md-L2", "Decision:ADR-0001", "Decision:ADR-0002"),
     ) in sup_pairs
     assert (
         "ADR-0004",
         "ADR-0005",
-        ("DocClaim:DC-DOC-docs-architecture-md", "Decision:ADR-0004", "Decision:ADR-0005"),
+        ("DocClaim:DC-DOC-docs-architecture-md-L2", "Decision:ADR-0004", "Decision:ADR-0005"),
     ) in sup_pairs
 
     try:
@@ -1060,9 +1061,10 @@ def test_bundled_hold_release_fixture_and_demo_rl(tmp_path: Path) -> None:
         "untested_risk_surface": 1,
     }
     sup = rep["checks"]["superseded_references"]["hits"][0]
-    assert sup["path"] == ["DocClaim:DC-02", "Decision:D-01", "Decision:D-02", "Decision:D-04"]
+    assert sup["path"] == ["DocClaim:DC-02", "Decision:D-01", "Decision:D-02"]
+    assert sup["context_chains"] == [["D-01", "D-02", "D-04"]]
     assert sup["superseded_decision_id"] == "D-01"
-    assert sup["superseding_decision_id"] == "D-04"
+    assert sup["superseding_decision_id"] == "D-02"
     assert rep["checks"]["untested_risk_surface"]["hits"][0]["file_path"] == "src/payments/reconcile.py"
 
     demo_rl = PKG_ROOT / "demo" / "hold_release.rl"

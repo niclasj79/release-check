@@ -43,6 +43,14 @@ def evaluate_release(
         backend_used = store.backend
         for name, severity in HAZARD_SEVERITY.items():
             hits = store.run_query(name)
+            review_candidates = []
+            class_counts: dict[str, int] = {}
+            if name == "superseded_references":
+                for hit in hits:
+                    cls = hit["classification"]
+                    class_counts[cls] = class_counts.get(cls, 0) + 1
+                review_candidates = [h for h in hits if not h["hold"]]
+                hits = [h for h in hits if h["hold"]]
             count = len(hits)
             summary[name] = count
             checks[name] = {
@@ -50,6 +58,10 @@ def evaluate_release(
                 "count": count,
                 "hits": hits,
             }
+            if name == "superseded_references":
+                checks[name]["review_candidates"] = review_candidates
+                checks[name]["review_count"] = len(review_candidates)
+                checks[name]["class_counts"] = dict(sorted(class_counts.items()))
             if count > 0:
                 if severity == "NO_GO":
                     has_no_go = True

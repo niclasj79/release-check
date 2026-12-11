@@ -148,6 +148,7 @@ def _apply_overlay_entities(
             "title": str(d_entry.get("title", "")),
             "decided_at": _to_utc_iso(str(d_entry.get("decided_at", ""))),
         }
+        dec_props["section_references"] = list(d_entry.get("section_references") or [])
         raw_exp = d_entry.get("expires_at") or d_entry.get("valid_until")
         if raw_exp:
             dec_props["expires_at"] = _to_utc_iso(str(raw_exp))
@@ -222,6 +223,9 @@ def _apply_overlay_entities(
             claim_text=str(dc_entry.get("claim_text", "")),
             verified_at=_to_utc_iso(str(dc_entry.get("verified_at", ""))),
             source_sha=node_source_sha,
+            **{key: dc_entry[key] for key in (
+                "line_number", "line_text", "historical", "section_references"
+            ) if key in dc_entry},
         )
         for norm, edge_sha in normalized_targets:
             graph.add_edge("DOCUMENTS", "DocClaim", dc_id, "File", norm, source_sha=edge_sha)

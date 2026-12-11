@@ -34,6 +34,45 @@ _BODY_SUPERSEDES_RE = re.compile(
     r"^\s*(?:supersedes|replaces)\s*:\s*(.+)$",
     re.IGNORECASE | re.MULTILINE,
 )
+_SECTION_TOKEN_RE = re.compile(
+    r"\bADR[-_ ]?0*(?P<adr>\d{1,5})\b|(?:\u00a7|\u00c2\u00a7)\s*(?P<section>\d+(?:\.\d+)*)",
+    re.IGNORECASE,
+)
+_HISTORICAL_LINE_RE = re.compile(r"\b(?:superseded|replaced|historical|formerly)\b", re.IGNORECASE)
+
+
+def adr_section_references(text: str, *, fallback_adr: str = "", width: int = 4) -> list[str]:
+    """Extract explicit section marks with an ADR context, never infer topics.
+
+    ADR context lasts for a paragraph; an otherwise unqualified section can
+    refer to the sole declared superseded ADR. Multiple old ADRs are ambiguous.
+    Markdown links between the ADR label and section mark are allowed.
+    """
+    refs: set[str] = set()
+    for paragraph in re.split(r"\n\s*\n", text):
+        current = fallback_adr
+        for token in _SECTION_TOKEN_RE.finditer(paragraph):
+            if token.group("adr") is not None:
+                current = _norm_adr_id(token.group("adr"), width)
+            elif current:
+                section = ".".join(str(int(n)) for n in token.group("section").split("."))
+                refs.add(f"{current}\u00a7{section}")
+    return sorted(refs)
+
+
+def is_historical_reference(doc_path: str, line_text: str) -> bool:
+    path = Path(doc_path.replace("\\", "/"))
+    name = path.name.lower()
+    historical_path = (
+        name.startswith(("changelog", "history"))
+        or bool(re.search(r"release[-_ ]?notes", name))
+        or any(
+            p.lower() in {"archive", "archives", "changelog", "changelogs"}
+            or re.fullmatch(r"release[-_ ]?notes", p, re.IGNORECASE)
+            for p in path.parts[:-1]
+        )
+    )
+    return historical_path or bool(_HISTORICAL_LINE_RE.search(line_text))
 
 
 def _norm_adr_id(num_str: str, width: int = 4) -> str:
@@ -122,6 +161,7 @@ def discover_markdown_adrs_and_docs(
     pad_width = max(widths) if widths else 4
 
     decisions_by_id: dict[str, dict[str, Any]] = {}
+    decision_bodies: dict[str, str] = {}
     supersedes_pairs: list[tuple[str, str]] = []
 
     for md_path in adr_files:
@@ -156,6 +196,7 @@ def discover_markdown_adrs_and_docs(
             "waives_findings": [],
             "supersedes": [],
         }
+        decision_bodies[adr_id] = body
 
         # Frontmatter SUPERSEDES (this ADR supersedes target ADRs)
         fm_sup = fm.get("SUPERSEDES") or fm.get("supersedes") or []
@@ -202,6 +243,14 @@ def discover_markdown_adrs_and_docs(
             if older_id not in sup_list:
                 sup_list.append(older_id)
 
+    for adr_id, decision in decisions_by_id.items():
+        older_ids = decision["supersedes"]
+        decision["section_references"] = adr_section_references(
+            decision_bodies[adr_id],
+            fallback_adr=older_ids[0] if len(older_ids) == 1 else "",
+            width=pad_width,
+        )
+
     doc_claims: list[dict[str, Any]] = []
     if scan_docs and known_ids:
         adr_dir_set = {d.resolve() for d in search_dirs}
@@ -218,30 +267,29 @@ def discover_markdown_adrs_and_docs(
         for doc_path in candidate_docs:
             rel_doc = str(doc_path.relative_to(root)).replace("\\", "/")
             text = doc_path.read_text(encoding="utf-8", errors="ignore")
-            referenced = sorted(
-                {
-                    _norm_adr_id(num, pad_width)
-                    for num in _ADR_REF_RE.findall(text)
-                    if _norm_adr_id(num, pad_width) in known_ids
-                }
-            )
-            if not referenced:
-                continue
             slug = re.sub(r"[^A-Za-z0-9]+", "-", rel_doc).strip("-").lower()
-            claim_id = f"DC-DOC-{slug}"
-            doc_claims.append(
-                {
-                    "id": claim_id,
+            for line_number, line_text in enumerate(text.splitlines(), start=1):
+                referenced = sorted({
+                    _norm_adr_id(num, pad_width)
+                    for num in _ADR_REF_RE.findall(line_text)
+                    if _norm_adr_id(num, pad_width) in known_ids
+                })
+                if not referenced:
+                    continue
+                doc_claims.append({
+                    "id": f"DC-DOC-{slug}-L{line_number}",
                     "doc_path": rel_doc,
-                    "claim_text": f"References {len(referenced)} ADR(s): {', '.join(referenced[:6])}"
-                    + ("..." if len(referenced) > 6 else ""),
+                    "claim_text": line_text,
+                    "line_number": line_number,
+                    "line_text": line_text,
+                    "historical": is_historical_reference(rel_doc, line_text),
+                    "section_references": adr_section_references(line_text, width=pad_width),
                     "verified_at": "",
                     "source_sha": "",
                     "targets": [],
                     "references_decisions": referenced,
                     "superseded_by": None,
-                }
-            )
+                })
 
     decisions = [decisions_by_id[k] for k in sorted(decisions_by_id)]
     return {"decisions": decisions, "doc_claims": doc_claims}
