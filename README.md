@@ -237,6 +237,14 @@ conn.close()
 
 ---
 
+## Where This Is Going (A Hypothesis, Not Yet Measured)
+
+In long agentic chains, agents re-verify earlier steps because they cannot trust the history. We think signed receipts can serve as beacons: an agent that grounds a decision in an earlier verdict checks one signature instead of re-deriving the result. If that holds, agents repeat less verification, drift less and spend fewer tokens.
+
+What points that way so far: on Relate's own repo, re-deriving the verdict takes about 10 seconds over a 5.54 MB graph, while checking its signed receipt is an offline check of one small file (14 KB for the demo receipt). We are measuring the effect on agent runs now.
+
+---
+
 ## Limitations
 
 To be upfront about what works out of the box vs. what needs structured CI inputs:
