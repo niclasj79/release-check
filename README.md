@@ -84,7 +84,20 @@ pip install -e ".[dev]"
 release-check check fixture_repo/failing_release --replay
 ```
 ```text
-Release Check [rel-2.4.0-rc1]: NO_GO (backend=memory, digest=sha256:c025f6533e8ccfa0...)
+Release Check [rel-2.4.0-rc1]: NO_GO (backend=memory, digest=sha256:84ca5857e6267124...)
+
+Evidence checked / not checked
+
+Evidence checked:
+- unwaived_blockers: FAIL
+- artifact_provenance_drift: FAIL
+- stale_doc_claims: FAIL
+- superseded_references: FAIL
+- untested_risk_surface: FAIL
+
+Evidence not checked: none
+
+Hazards:
   - unwaived_blockers: 2 (NO_GO)
   - artifact_provenance_drift: 1 (NO_GO)
   - stale_doc_claims: 1 (HOLD)

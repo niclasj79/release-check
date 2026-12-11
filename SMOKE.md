@@ -1,54 +1,58 @@
 # Judge smoke record
 
-Date: `2026-12-11` (`Get-Date -Format yyyy-MM-dd`).
-Base commit: `48317b8` (`git rev-parse --short HEAD`), with uncommitted lane changes.
-Worktree: `C:\tmp\rc-l7-hygiene` (`Get-Location`).
+A cold run of the judge path on a clean checkout, recorded as it happened.
 
-**BLOCKED:** the prescribed Python launcher's base interpreter is inaccessible.
-These are real attempts from this worktree; no test pass or cold-install success is claimed.
+- **Date:** 2026-12-11, 20:36 to 20:45 CET
+- **Source:** fresh `git clone https://github.com/niclasj79/release-check.git`, commit `53495e0`
+- **Machine:** Windows 10, Python 3.12.10, new virtual environments created for this run, no cached project state
+- **Result:** every step below passed. The checkout had 0 changed files afterwards.
 
-## Prescribed environment
-
-```powershell
-$env:PYTHONPATH='C:\tmp\rc-l7-hygiene\src'
-& 'C:\tmp\rc-venv\Scripts\python.exe' -m pytest -q -p no:cacheprovider --basetemp=C:\tmp\rc-l7-hygiene\.pt
-```
-Result: process exit `1`; pytest did not start:
-```text
-Unable to create process using '"C:\Users\nicla\AppData\Local\Programs\Python\Python312\python.exe" -m pytest -q -p no:cacheprovider --basetemp=C:\tmp\rc-l7-hygiene\.pt'
-```
-
-## Dependency compatibility and fresh smoke environment
+## A. JUDGE.md path (`.[relate,sign]`)
 
 ```powershell
-& 'C:\tmp\rc-venv\Scripts\python.exe' -m venv .venv16
-& 'C:\tmp\rc-venv\Scripts\python.exe' -m venv .venv-smoke
-& 'C:\tmp\rc-venv\Scripts\python.exe' judge_demo.py
+py -3.12 -m venv venv
+venv\Scripts\python.exe -m pip install -e ".[relate,sign]"
+venv\Scripts\python.exe judge_demo.py
 ```
-Observed output:
-```text
-Unable to create process using '"C:\Users\nicla\AppData\Local\Programs\Python\Python312\python.exe" -m venv .venv16'
-Unable to create process using '"C:\Users\nicla\AppData\Local\Programs\Python\Python312\python.exe" -m venv .venv-smoke'
-Unable to create process using '"C:\Users\nicla\AppData\Local\Programs\Python\Python312\python.exe" judge_demo.py'
-```
-Direct interpreter diagnosis (`& 'C:\Users\nicla\AppData\Local\Programs\Python\Python312\python.exe' --version`): `Program 'python.exe' failed to run: Access is denied`.
-Neither fresh environment was created. Dependency installation was therefore not reached;
-network access and compatibility were not established. The exact `relate-db==1.5.0` pin is retained;
-the requested `relate-db==1.6.0` experiment and fresh-environment demo/suite remain pending.
 
-## Rerun after interpreter access is restored
+`pip` installed `relate-db 1.5.0` (the pinned version). `judge_demo.py` exited `0`:
+
+| Check | Result | Observed |
+| --- | --- | --- |
+| check failing_release.rl | PASS | exit=3 (expected 3); verdict='NO_GO', backend='relate-sdk' |
+| check hold_release.rl | PASS | exit=2 (expected 2); verdict='HOLD', backend='relate-sdk' |
+| check clean_release.rl | PASS | exit=0 (expected 0); verdict='GO', backend='relate-sdk' |
+| what-if revoke D-03 | PASS | exit=3 (expected 3); verdict_before='GO', verdict_after='NO_GO', backend='relate-sdk' |
+| rollback SHA-256 | PASS | before = after = `d9f4e5dd0037d7b4a757c78604900205ac9933d21432de5f396ce98233c54c7e` |
+
+The console script gives the same exits: `release-check check demo/failing_release.rl` → 3, `demo/hold_release.rl` → 2, `demo/clean_release.rl` → 0.
+
+## B. Full test suite (`.[relate,sign,dev]`)
 
 ```powershell
-& 'C:\tmp\rc-venv\Scripts\python.exe' -m venv .venv16
-& '.\.venv16\Scripts\python.exe' -m pip install relate-db==1.6.0 cryptography pytest
-$env:PYTHONPATH='C:\tmp\rc-l7-hygiene\src'
-& '.\.venv16\Scripts\python.exe' -m pytest -q -p no:cacheprovider --basetemp=C:\tmp\rc-l7-hygiene\.pt
-# Widen the relate extra only if that suite passes; then remove .venv16.
-& 'C:\tmp\rc-venv\Scripts\python.exe' -m venv .venv-smoke
-& '.\.venv-smoke\Scripts\python.exe' -m pip install -e ".[relate,sign,dev]"
-& '.\.venv-smoke\Scripts\python.exe' judge_demo.py
-& '.\.venv-smoke\Scripts\python.exe' -m pytest -q -p no:cacheprovider --basetemp=C:\tmp\rc-l7-hygiene\.pt
+venv\Scripts\python.exe -m pip install -e ".[relate,sign,dev]"
+venv\Scripts\python.exe -m pytest -q
 ```
 
-Static validation: `git diff --check` completed successfully without diagnostics.
-This record supersedes the older smoke claims; viewer/browser checks were not rerun here.
+`221 passed, 3 skipped in 54.93s`, exit `0`.
+
+## C. Zero-dependency `--replay` (no `relate-db`)
+
+```powershell
+py -3.12 -m venv venv0
+venv0\Scripts\python.exe -m pip install -e ".[dev]"
+venv0\Scripts\release-check.exe check fixture_repo/failing_release --replay
+```
+
+`relate-db` was not installed in this environment (`import relate` fails, as intended). Exits: `fixture_repo/failing_release` → 3 (`NO_GO`, `backend=memory`), `fixture_repo/hold_release` → 2, `fixture_repo/clean_release` → 0.
+
+Pointing `--replay` at a `.rl` file without `relate-db` stops with a clear message telling you to install `relate-db` or use `fixture_repo/`; that is the intended behaviour, since reading a `.rl` file needs Relate.
+
+## D. Live viewer
+
+`https://niclasj79.github.io/release-check/` returned HTTP 200 (487 KB, single file) and contains the **Simulate Tamper** control. It was also opened in Chrome after the last Pages deploy: the NO_GO sample shows "CI passed. Shipping blocked."
+
+## Not covered by this run
+
+- `relate-db 1.6.0` (released after the pin) was not tested. The `relate` extra pins `relate-db==1.5.0`, so `pip install -e ".[relate]"` installs 1.5.0 regardless.
+- macOS and Linux were not run by hand here; CI runs the suite on Linux for every push.
