@@ -120,3 +120,45 @@ def test_viewer_has_no_external_requests():
     assert not re.search(r'(?:src|href)=["\']https?://', stripped)
     assert "http://" not in text.lower() and "https://" not in stripped.lower()
     assert VIEWER.stat().st_size < 600_000
+
+
+def _banner_head(report: dict, verdict_status: str = "valid_trusted") -> str:
+    """Run the viewer's own renderClaimBanner in node with stubs; return its headline."""
+    import shutil as _sh
+    import subprocess
+
+    node = _sh.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    text = VIEWER.read_text(encoding="utf-8")
+    start = text.index("  function renderClaimBanner() {")
+    end = text.index("  function renderEvidence() {")
+    script = (
+        "const EXIT_CODES={GO:0,HOLD:2,NO_GO:3};const DEMO_FINGERPRINT='x';"
+        "const CHECK_META={a:1,b:2,c:3,d:4,e:5};const escapeHtml=(s)=>s;"
+        "let html='';const el={set innerHTML(v){html=v;}};"
+        "const document={getElementById:()=>el};"
+        f"const state={{report:{json.dumps(report)},verification:{{signed:true,status:'{verdict_status}',keyId:'k'}}}};"
+        + text[start:end]
+        + "renderClaimBanner();console.log(html+'|'+el.className);"
+    )
+    return subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
+
+
+def test_banner_ci_phrase_comes_from_the_report() -> None:
+    base = {"verdict": "NO_GO"}
+    assert "CI passed. Shipping blocked." in _banner_head({**base, "test_suite_status": {"total": 2, "passed": 2}})
+    assert "CI passed" not in _banner_head({**base, "test_suite_status": {"total": 2, "passed": 1}})
+    assert "CI passed" not in _banner_head(base)
+    assert "Shipping blocked." in _banner_head(base)
+
+
+def test_go_banner_never_says_clear_with_unknown_evidence() -> None:
+    all_pass = {k: "PASS" for k in "abcde"}
+    clear = _banner_head({"verdict": "GO", "evidence_states": all_pass, "not_checked": []})
+    assert "Clear to ship. No blocking evidence found." in clear
+    partial = _banner_head({"verdict": "GO", "evidence_states": {**all_pass, "c": "UNKNOWN"}, "not_checked": ["c"]})
+    assert "Clear to ship" not in partial
+    assert "No blocking evidence in what was checked. 1 rule not checked." in partial
+    assert partial.strip().endswith("|claim-banner held")
+    assert "Clear to ship" not in _banner_head({"verdict": "GO"})

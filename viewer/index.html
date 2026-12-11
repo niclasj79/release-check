@@ -2079,10 +2079,19 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       head = "Shipping held. A human must review before release.";
       sub = `Exit code ${exitTxt} (HOLD) \u00b7 receipt verified, signer ${v.keyId} is trusted`;
     } else {
-      cls = "go";
-      head = "Clear to ship. No blocking evidence found.";
-      const nc = (r.not_checked || []).length;
-      sub = `Exit code ${exitTxt} (GO) \u00b7 receipt verified, signer ${v.keyId} is trusted` + (nc ? ` \u00b7 ${nc} rule${nc === 1 ? "" : "s"} not checked` : "");
+      // Never "clear to ship" while any rule's evidence is UNKNOWN (or coverage is not recorded).
+      const es = r.evidence_states && typeof r.evidence_states === "object" ? r.evidence_states : null;
+      const nc = es
+        ? Math.max(Object.values(es).filter((s) => s === "UNKNOWN").length, (r.not_checked || []).length)
+        : Math.max(Object.keys(CHECK_META).length, (r.not_checked || []).length);
+      if (nc) {
+        cls = "held";
+        head = `No blocking evidence in what was checked. ${nc} rule${nc === 1 ? "" : "s"} not checked.`;
+      } else {
+        cls = "go";
+        head = "Clear to ship. No blocking evidence found.";
+      }
+      sub = `Exit code ${exitTxt} (GO) \u00b7 receipt verified, signer ${v.keyId} is trusted` + (nc ? " \u00b7 a rule with no input evidence is not a pass" : "");
     }
     el.className = "claim-banner " + cls;
     el.innerHTML = `<div class="claim-head">${escapeHtml(head)}</div><div class="claim-sub">${escapeHtml(sub)}</div>`;
