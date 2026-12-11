@@ -193,3 +193,24 @@ def test_evidence_presence_means_the_evidence_the_rule_uses() -> None:
     assert states["stale_doc_claims"] in {"PASS", "FAIL"}
     assert states["untested_risk_surface"] in {"PASS", "FAIL"}
     assert states["artifact_provenance_drift"] in {"PASS", "FAIL"}
+
+
+def test_finding_and_artifact_count_only_on_the_path_their_query_reads() -> None:
+    graph = _without_evidence()
+    # Finding that exists but flags a file no release commit touched; Artifact not built by the Release
+    graph.add_node("File", "elsewhere.py", path="elsewhere.py", risk_tier="low", sha256="s")
+    graph.add_node("Finding", "F-off", severity="critical", title="off path")
+    graph.add_edge("FLAGS", "Finding", "F-off", "File", "elsewhere.py")
+    graph.add_node("Artifact", "A-unbuilt", name="a", built_at="2026-01-01T00:00:00Z")
+    graph.add_edge("DERIVES_FROM", "Artifact", "A-unbuilt", "File", "src/security.py", input_sha256="abc")
+    states = evaluate_release(graph, replay=True)["evidence_states"]
+    assert states["unwaived_blockers"] == "UNKNOWN"
+    assert states["artifact_provenance_drift"] == "UNKNOWN"
+
+    # On the path: a finding on a touched file, an artifact the release builds
+    graph.add_node("Finding", "F-on", severity="low", title="on path")
+    graph.add_edge("FLAGS", "Finding", "F-on", "File", "src/security.py")
+    graph.add_edge("BUILDS", "Release", graph.release_id, "Artifact", "A-unbuilt")
+    states = evaluate_release(graph, replay=True)["evidence_states"]
+    assert states["unwaived_blockers"] == "PASS"
+    assert states["artifact_provenance_drift"] in {"PASS", "FAIL"}

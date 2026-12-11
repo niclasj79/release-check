@@ -32,19 +32,47 @@ EVIDENCE_REQUIREMENTS: dict[str, tuple[str, str]] = {
 }
 
 
+def release_finding_paths(graph: ReleaseGraph) -> list[tuple[str, str, str]]:
+    """(finding, commit, file) triples on the path unwaived_blockers.cypher reads."""
+    rid = graph.release_id
+    commits = {e.dst_id for e in graph.edges("INCLUDES") if e.src_id == rid and e.dst_label == "Commit"}
+    touched: dict[str, list[str]] = {}
+    for e in graph.edges("TOUCHES"):
+        if e.src_id in commits and e.dst_label == "File":
+            touched.setdefault(e.dst_id, []).append(e.src_id)
+    out = []
+    for e in graph.edges("FLAGS"):
+        if e.src_label == "Finding" and e.dst_label == "File" and e.dst_id in touched:
+            for c in touched[e.dst_id]:
+                out.append((e.src_id, c, e.dst_id))
+    return sorted(out)
+
+
+def release_artifact_witnesses(graph: ReleaseGraph) -> list[tuple[str, str]]:
+    """(artifact, file) pairs: Release-[:BUILDS]->Artifact-[:DERIVES_FROM {input_sha256}]->File."""
+    rid = graph.release_id
+    built = {e.dst_id for e in graph.edges("BUILDS") if e.src_id == rid and e.src_label == "Release"}
+    return sorted(
+        (e.src_id, e.dst_id)
+        for e in graph.edges("DERIVES_FROM")
+        if e.src_id in built
+        and e.dst_label == "File"
+        and str(e.properties.get("input_sha256", ""))
+        and graph.get_node("File", e.dst_id) is not None
+    )
+
+
 def _evidence_present(graph: ReleaseGraph, name: str, sarif_supplied: bool) -> bool:
     """True only when the evidence the rule's query actually reads exists.
 
     A bare node is not enough: a citation-only DocClaim has no targets and no
-    verification time, so the stale-doc rule cannot say anything about it.
+    verification time, a Finding off the release path is never read, and an
+    Artifact not built by the Release is never read.
     """
     if name == "unwaived_blockers":
-        return sarif_supplied or bool(graph.nodes("Finding"))
+        return sarif_supplied or bool(release_finding_paths(graph))
     if name == "artifact_provenance_drift":
-        return any(
-            e.dst_label == "File" and str(e.properties.get("input_sha256", ""))
-            for e in graph.edges("DERIVES_FROM")
-        )
+        return bool(release_artifact_witnesses(graph))
     if name == "stale_doc_claims":
         documented = {e.src_id for e in graph.edges("DOCUMENTS")}
         return any(
