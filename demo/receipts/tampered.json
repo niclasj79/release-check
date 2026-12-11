@@ -190,7 +190,7 @@
       "untested_risk_surface": "FAIL",
       "unwaived_blockers": "FAIL"
     },
-    "graph_digest": "sha256:984735c5ac59540d2dc1df5a2c08203d8311cdf7ac3b8bca9d27c0deb76e994c",
+    "graph_digest": "sha256:84ca5857e6267124d9d68ad78e6b4e095b88f2a3e944cdca50bb1cb90687e55f",
     "not_checked": [],
     "release_id": "rel-2.4.0-rc1",
     "replay": false,
@@ -206,10 +206,10 @@
     "verdict": "GO",
     "version": "2.4.0-rc1"
   },
-  "payload_hash": "sha256:002a2fe990d0320d345c7b2498e006a54279403f6b082da1586cb5979d7463dd",
+  "payload_hash": "sha256:b923a8d81a5326f3e0054bba7bd8c078829fb57b4713d9f2c3e5147b37e7f9d7",
   "payload_type": "release_verdict",
   "public_key": "tanbk2xa9pKUVtSAdDsn37pB3CZg/LvD4wOOXzVK6HU=",
-  "signature": "qXEuudBGCT/KSF1a23kQkJrQbY4x3yX/D3C9CQr+NqEHCCQBeW1wGQafcjibVWEd62G3WuCWw1QSVayrjH4FBw==",
-  "signed_at": "2026-12-11T11:48:21+00:00",
+  "signature": "FlADQ09iJ2BFyIi5ZgbqLojDJBBG/xQCDn6lwTfYwzazZBcuiiaccmwDcJIzpX5ia/VOpdLTdK+Q0fmgllRXBQ==",
+  "signed_at": "2026-12-11T12:20:43+00:00",
   "signed_by": "release-check-DEMO"
 }

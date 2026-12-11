@@ -126,3 +126,17 @@ def test_accepted_proof_export_is_moved_into_place(tmp_path: Path, capsys) -> No
     capsys.readouterr()
     assert out.is_file()
     assert [p.name for p in tmp_path.iterdir()] == ["proof.rl"]
+
+
+def test_default_demo_is_green_ci_but_blocked() -> None:
+    """The viewer says 'CI passed' only because every suite in the report passes."""
+    from release_check.graph import ReleaseGraph
+    from release_check.verdict import evaluate_release
+
+    root = Path(__file__).resolve().parents[1]
+    db = root / "demo" / "failing_release.rl"
+    report = evaluate_release(ReleaseGraph.from_relate_db(db), read_only_db=db, backend="relate")
+    assert report["verdict"] == "NO_GO"
+    status = report["test_suite_status"]
+    assert status["total"] > 0 and status["passed"] == status["total"]
+    assert report["summary"]["untested_risk_surface"] == 1

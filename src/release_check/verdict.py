@@ -177,6 +177,11 @@ def evaluate_with_store(
 
     has_hold = has_hold or (strict_evidence and bool(not_checked))
     verdict = "NO_GO" if has_no_go else ("HOLD" if has_hold else "GO")
+    suites = graph.nodes("TestSuite")
+    test_suite_status = {
+        "total": len(suites),
+        "passed": sum(1 for n in suites if n.properties.get("status") == "passed"),
+    }
 
     return {
         "schema": REPORT_SCHEMA,
@@ -191,6 +196,7 @@ def evaluate_with_store(
         "not_checked": not_checked,
         "summary": summary,
         "blast_radius": blast,
+        "test_suite_status": test_suite_status,
         "checks": checks,
         "cypher_queries": load_query_manifest(queries_dir),
     }

@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from release_check.graph import ReleaseGraph  # noqa: E402
 from release_check.receipt import load_or_create_key, sign_verdict_receipt  # noqa: E402
-from release_check.verdict import EVIDENCE_REQUIREMENTS, evaluate_release  # noqa: E402
+from release_check.verdict import EVIDENCE_REQUIREMENTS, HAZARD_SEVERITY, evaluate_release  # noqa: E402
 
 VIEWER = ROOT / "viewer" / "index.html"
 DEMO_KEY = ROOT / "demo" / "receipts" / "DEMO-private-key.pem"
@@ -43,6 +43,7 @@ DEMO_RELEASES = {
     "clean": ROOT / "demo" / "clean_release.rl",
 }
 
+HAZARD_ORDER = tuple(HAZARD_SEVERITY)
 REVIEW_KEEP = 40  # review candidates kept in the trimmed relate sample
 MUST_KEEP = {"doc_path": "AGENTS.md", "superseded_decision_id": "ADR-0071", "line_number": 798}
 HIT_KEYS = (
@@ -115,6 +116,24 @@ def derive_evidence(report: dict[str, Any]) -> None:
                 report["checks"][name]["count_label"] = "high-risk files with no JUnit attached"
     report["evidence_states"] = states
     report["not_checked"] = not_checked
+
+
+def mark_citation_only_docs_unchecked(report: dict[str, Any]) -> None:
+    """The zero-config relate run has only citation DocClaims (no targets, no
+    verification time), so the stale-doc rule had no evidence to read. Idempotent."""
+    states = report.get("evidence_states") or {}
+    stale = report["checks"]["stale_doc_claims"]
+    if states.get("stale_doc_claims") != "PASS" or stale["count"] != 0:
+        return
+    states["stale_doc_claims"] = "UNKNOWN"
+    stale["not_checked_reason"] = EVIDENCE_REQUIREMENTS["stale_doc_claims"][1]
+    unchecked = set(report.get("not_checked", [])) | {"stale_doc_claims"}
+    report["not_checked"] = [n for n in HAZARD_ORDER if n in unchecked]
+    if "trimmed_view" in report:
+        report["trimmed_view"]["evidence_states_derived"] = (
+            "from blast_radius counts using release_check.verdict rules; stale_doc_claims marked "
+            "not checked because every DocClaim here is a citation with no target files or verification time"
+        )
 
 
 def trim_relate(report: dict[str, Any], source_sha: str | None) -> dict[str, Any]:
@@ -219,6 +238,7 @@ def build(viewer: Path, relate_report: Path | None) -> dict[str, Any]:
         source = read_embedded(text)["relate"]["payload"]
         sha = None
     reports["relate"] = trim_relate(source, sha)
+    mark_citation_only_docs_unchecked(reports["relate"])
     expect = {"failing": "NO_GO", "hold": "HOLD", "clean": "GO", "relate": "HOLD"}
     samples = {}
     for name, report in reports.items():

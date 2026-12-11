@@ -1,6 +1,6 @@
 {
   "attestation_version": 1,
-  "key_id": "ed25519:170378f32ea01566",
+  "key_id": "ed25519:cd4b271207292d5b",
   "payload": {
     "backend": "relate-sdk",
     "blast_radius": {
@@ -190,7 +190,7 @@
       "untested_risk_surface": "FAIL",
       "unwaived_blockers": "FAIL"
     },
-    "graph_digest": "sha256:984735c5ac59540d2dc1df5a2c08203d8311cdf7ac3b8bca9d27c0deb76e994c",
+    "graph_digest": "sha256:84ca5857e6267124d9d68ad78e6b4e095b88f2a3e944cdca50bb1cb90687e55f",
     "not_checked": [],
     "release_id": "rel-2.4.0-rc1",
     "replay": false,
@@ -206,10 +206,10 @@
     "verdict": "GO",
     "version": "2.4.0-rc1"
   },
-  "payload_hash": "sha256:adbd5b6f0fc76eb2f1e5ae099316bb70f00d9d4acbda92ca01dcec8c101ed1c7",
+  "payload_hash": "sha256:648cea987ce624fe045cf258f6686f63f7156cdd1c29f0d58c0651bfd9230591",
   "payload_type": "release_verdict",
-  "public_key": "9W2zGCtZ+bB79fu2Dt/+iABDQw4r5sB3GjbGjH8Jjwg=",
-  "signature": "1fZBypeiII8pFfcC6hPzFE+yXIsN4s1GKU9jisJOo2MxrMjKXBsC1AMXi4JefwMdbil8CHh6Zu7fjHoOm6VUAw==",
-  "signed_at": "2026-12-11T11:48:21+00:00",
+  "public_key": "sNOWyi/ozy3dwHvHD9j+4BDCi5zA5FXCS5KGJ6wc+pU=",
+  "signature": "1AMAvcRWi5c3da5zuiPbBMSRFlWDoYZ9DdpQv6aZ8+1VPKYC2vT2zhd1sChvqEBNrzQxuAOuK4IWNv3IlsTTAA==",
+  "signed_at": "2026-12-11T12:20:43+00:00",
   "signed_by": "release-check-DEMO"
 }

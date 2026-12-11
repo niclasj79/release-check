@@ -19,7 +19,7 @@ Exit code: 0
 
 ```console
 $ release-check verify demo/receipts/tampered.json --trusted-key demo/receipts/DEMO-public-key.pem
-Attestation: invalid (payload hash mismatch: receipt says sha256:002a2fe990d0320d345c7b2498e006a54279403f6b082da1586cb5979d7463dd, content hashes to sha256:adbd5b6f0fc76eb2f1e5ae099316bb70f00d9d4acbda92ca01dcec8c101ed1c7)
+Attestation: invalid (payload hash mismatch: receipt says sha256:b923a8d81a5326f3e0054bba7bd8c078829fb57b4713d9f2c3e5147b37e7f9d7, content hashes to sha256:648cea987ce624fe045cf258f6686f63f7156cdd1c29f0d58c0651bfd9230591)
 Exit code: 1
 ```
 
@@ -29,7 +29,7 @@ Attestation: valid_untrusted
   Trust:     signature valid; payload hash matches; signer is NOT trusted (fingerprint does not match any trust anchor)
   Type:      release_verdict
   Signed by: release-check-DEMO
-  Key ID:    ed25519:170378f32ea01566
+  Key ID:    ed25519:cd4b271207292d5b
   Verdict:   GO
 Exit code: 2
 ```

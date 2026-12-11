@@ -55,7 +55,7 @@ flowchart LR
 
 - **Revoked waiver (`NO_GO`):** Security waived critical bug `F-01` under `D-01`. Architecture later replaced `D-01` with `D-02`, so the waiver is gone and the release is blocked.
 - **Post-build drift (`NO_GO`):** `payments-service.whl` was built against an older digest of `src/crypto/signer.py` than the file currently on disk.
-- **Stale docs, superseded ADRs & untested risk (`HOLD`):** `docs/security.md` was verified before `c-101` touched `rate_limit.py` and still cites revoked `D-01`; `src/payments/ledger.py` changed while its test suite failed.
+- **Stale docs, superseded ADRs & untested risk (`HOLD`):** `docs/security.md` was verified before `c-101` touched `rate_limit.py` and still cites revoked `D-01`; `src/payments/ledger.py` changed and no passing test suite covers it (the payments suite passes, but only covers the settlement client).
 
 ---
 

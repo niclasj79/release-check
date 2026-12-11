@@ -80,7 +80,7 @@ def test_failing_release_triggers_all_five_checks_and_no_go() -> None:
     assert sup_hits[0]["superseded_decision_id"] == "D-01"
     assert sup_hits[0]["superseding_decision_id"] == "D-02"
 
-    # Untested high-risk surface: ledger.py (TS-payments failed)
+    # Untested high-risk surface: ledger.py (TS-payments passes but covers only settlement_client.py)
     untested = [h["file_path"] for h in report["checks"]["untested_risk_surface"]["hits"]]
     assert untested == ["src/payments/ledger.py"]
 
@@ -716,7 +716,7 @@ def test_what_if_revoke_decision_flips_clean_release_go_to_no_go_and_matches_par
 
 
 def test_what_if_remediation_moves_failing_release_no_go_to_hold(tmp_path: Path) -> None:
-    """Waiving F-01/F-02, rebuilding drifted wheel, and passing TS-payments resolves NO_GO -> HOLD."""
+    """Waiving F-01/F-02 and rebuilding the drifted wheel resolves NO_GO -> HOLD (all suites already pass)."""
     out_json = tmp_path / "whatif-failing.json"
     rc = main([
         "what-if",
@@ -727,8 +727,6 @@ def test_what_if_remediation_moves_failing_release_no_go_to_hold(tmp_path: Path)
         "F-02",
         "--rebuild-artifact",
         "ART-wheel-2.4.0-rc1",
-        "--pass-suite",
-        "TS-payments",
         "--out",
         str(out_json),
     ])
@@ -738,7 +736,8 @@ def test_what_if_remediation_moves_failing_release_no_go_to_hold(tmp_path: Path)
     assert res["verdict_after"] == "HOLD"
     assert res["summary_after"]["unwaived_blockers"] == 0
     assert res["summary_after"]["artifact_provenance_drift"] == 0
-    assert res["summary_after"]["untested_risk_surface"] == 0
+    # ledger.py stays untested: the payments suite passes but does not cover it
+    assert res["summary_after"]["untested_risk_surface"] == 1
     assert res["summary_after"]["stale_doc_claims"] == 1
     assert res["summary_after"]["superseded_references"] == 1
 

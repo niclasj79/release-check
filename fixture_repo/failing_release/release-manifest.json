@@ -19,6 +19,11 @@
       "symbols": ["sign_envelope"]
     },
     {
+      "path": "src/payments/settlement_client.py",
+      "risk_tier": "low",
+      "symbols": ["submit_batch"]
+    },
+    {
       "path": "docs/security.md",
       "risk_tier": "low",
       "symbols": []
@@ -128,8 +133,8 @@
     {
       "id": "TS-payments",
       "name": "Payments Settlement Integration Suite",
-      "status": "failed",
-      "covers": ["src/payments/ledger.py"]
+      "status": "passed",
+      "covers": ["src/payments/settlement_client.py"]
     }
   ],
   "artifacts": [
