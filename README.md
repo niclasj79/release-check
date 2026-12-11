@@ -130,9 +130,14 @@ What-If [rel-2.4.0]: GO -> NO_GO (backend=relate-sdk)
 ```bash
 # Compare RC1 -> RC2 -> GA, and sign/verify an offline Ed25519 receipt
 release-check diff demo/failing_release.rl demo/hold_release.rl
-release-check check demo/failing_release.rl --sign failing.receipt.json
+release-check check demo/failing_release.rl --sign failing.receipt.json --key demo/receipts/DEMO-private-key.pem
+# Without a trust anchor the signature is valid but the signer is unproven: exit 2 (valid_untrusted)
 release-check verify failing.receipt.json
+# With the signer's fingerprint (distributed out of band) the receipt is trusted: exit 0 (valid_trusted)
+release-check verify failing.receipt.json --trusted-key ed25519:06ba1ac841aee27a
 ```
+
+The demo key is public on purpose (`demo/receipts/`), so its fingerprint `ed25519:06ba1ac841aee27a` is only a demonstration anchor. In real use, sign with your own key and give verifiers its fingerprint through a channel they already trust. Both verify commands above were run against this repository; they exit `2` and `0` as shown.
 
 ---
 
@@ -212,7 +217,7 @@ conn.close()
 | `release-check explain <target> <entity>` | Trace any entity (`F-01`, `D-01`, `src/crypto/signer.py`, or `Label:id`) across incoming/outgoing edges, causal notes, and active hazards. |
 | `release-check diff <before> <after>` | Compare two releases (`.rl` files, fixture dirs, or snapshots) and list resolved, newly introduced, and persisting hazards. |
 | `release-check scan <dir> --out snap.json` | Scan a fixture dir or Git repo (`--from-git`) into a canonical graph snapshot JSON and optional Cypher 25 seed script (`--cypher-out`). |
-| `release-check verify <receipt.json>` | Verify a signed Ed25519 receipt offline (`0` = `VALID`, `1` = `INVALID`). |
+| `release-check verify <receipt.json>` | Verify a signed Ed25519 receipt offline. Exit `0` = valid and signer trusted (`--trusted-key <fingerprint-or-.pem>` or `trusted_signers` via `--policy`), `2` = valid but signer untrusted (no anchor given, or a different key), `1` = invalid. |
 
 ---
 
