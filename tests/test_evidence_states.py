@@ -164,3 +164,32 @@ def test_no_evidence_never_yields_go_with_untested_high_risk_files() -> None:
     assert report["summary"]["untested_risk_surface"] >= 1
     assert report["evidence_states"]["untested_risk_surface"] == "UNKNOWN"
     assert report["verdict"] != "GO"
+
+
+def test_evidence_presence_means_the_evidence_the_rule_uses() -> None:
+    """Bare nodes (citation-only DocClaim, uncovering suite, digest-less artifact) are not evidence."""
+    graph = _without_evidence()
+    graph.add_node("Decision", "ADR-1", title="x", decided_at="2026-01-01T00:00:00Z")
+    graph.add_node("DocClaim", "DC-cite", doc_path="a.md", claim_text="see ADR-1",
+                   verified_at="", source_sha="")
+    graph.add_node("TestSuite", "TS-1", name="t", status="passed")
+    graph.add_node("Artifact", "A-1", name="a", built_at="2026-01-01T00:00:00Z")
+    graph.add_edge("BUILDS", "Release", graph.release_id, "Artifact", "A-1")
+    report = evaluate_release(graph, replay=True, policy={"strict_evidence": True})
+    states = report["evidence_states"]
+    assert states["stale_doc_claims"] == "UNKNOWN"
+    assert states["untested_risk_surface"] == "UNKNOWN"
+    assert states["artifact_provenance_drift"] == "UNKNOWN"
+    assert states["superseded_references"] == "PASS"
+    assert report["verdict"] == "HOLD"
+
+    # Give each rule the evidence it actually reads: all three become checked.
+    graph.add_node("DocClaim", "DC-real", doc_path="b.md", claim_text="c",
+                   verified_at="2026-01-01T00:00:00Z", source_sha="")
+    graph.add_edge("DOCUMENTS", "DocClaim", "DC-real", "File", "src/security.py", source_sha="")
+    graph.add_edge("COVERS", "TestSuite", "TS-1", "File", "src/security.py")
+    graph.add_edge("DERIVES_FROM", "Artifact", "A-1", "File", "src/security.py", input_sha256="abc")
+    states = evaluate_release(graph, replay=True)["evidence_states"]
+    assert states["stale_doc_claims"] in {"PASS", "FAIL"}
+    assert states["untested_risk_surface"] in {"PASS", "FAIL"}
+    assert states["artifact_provenance_drift"] in {"PASS", "FAIL"}

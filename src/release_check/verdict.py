@@ -19,11 +19,43 @@ HAZARD_SEVERITY: dict[str, str] = {
 # A rule cannot pass solely because its input evidence was never attached.
 EVIDENCE_REQUIREMENTS: dict[str, tuple[str, str]] = {
     "unwaived_blockers": ("Finding", "no Finding nodes or SARIF supplied"),
-    "artifact_provenance_drift": ("Artifact", "no Artifact nodes"),
-    "stale_doc_claims": ("DocClaim", "no DocClaim nodes"),
+    "artifact_provenance_drift": (
+        "Artifact", "no Artifact with a recorded input digest (DERIVES_FROM input_sha256)"
+    ),
+    "stale_doc_claims": (
+        "DocClaim", "no DocClaim with documented target files and a verification time"
+    ),
     "superseded_references": ("Decision", "no Decision nodes"),
-    "untested_risk_surface": ("TestSuite", "no TestSuite nodes (no JUnit attached)"),
+    "untested_risk_surface": (
+        "TestSuite", "no TestSuite nodes with COVERS edges (no JUnit attached)"
+    ),
 }
+
+
+def _evidence_present(graph: ReleaseGraph, name: str, sarif_supplied: bool) -> bool:
+    """True only when the evidence the rule's query actually reads exists.
+
+    A bare node is not enough: a citation-only DocClaim has no targets and no
+    verification time, so the stale-doc rule cannot say anything about it.
+    """
+    if name == "unwaived_blockers":
+        return sarif_supplied or bool(graph.nodes("Finding"))
+    if name == "artifact_provenance_drift":
+        return any(
+            e.dst_label == "File" and str(e.properties.get("input_sha256", ""))
+            for e in graph.edges("DERIVES_FROM")
+        )
+    if name == "stale_doc_claims":
+        documented = {e.src_id for e in graph.edges("DOCUMENTS")}
+        return any(
+            n.node_id in documented and str(n.properties.get("verified_at", ""))
+            for n in graph.nodes("DocClaim")
+        )
+    if name == "superseded_references":
+        return bool(graph.nodes("Decision"))
+    if name == "untested_risk_surface":
+        return bool(graph.edges("COVERS")) and bool(graph.nodes("TestSuite"))
+    return bool(graph.nodes(EVIDENCE_REQUIREMENTS[name][0]))
 
 
 def evaluate_release(
@@ -77,10 +109,8 @@ def evaluate_release(
                 review_candidates = [h for h in hits if not h["hold"]]
                 hits = [h for h in hits if h["hold"]]
             count = len(hits)
-            required_label, missing_reason = EVIDENCE_REQUIREMENTS[name]
-            present = bool(graph.nodes(required_label)) or (
-                name == "unwaived_blockers" and sarif_supplied
-            )
+            _, missing_reason = EVIDENCE_REQUIREMENTS[name]
+            present = _evidence_present(graph, name, sarif_supplied)
             # UNKNOWN = could not verify. A query hit still raises its original severity.
             state = ("FAIL" if count else "PASS") if present else "UNKNOWN"
             evidence_states[name] = state
