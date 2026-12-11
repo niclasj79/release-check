@@ -16,6 +16,8 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
+from collections.abc import Iterable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -85,7 +87,42 @@ def _public_raw(public_key: Any) -> bytes:
 
 
 def key_fingerprint(public_key: Any) -> str:
+    """Existing key ID: ed25519: + first 16 lowercase SHA-256 hex digits of raw key."""
     return "ed25519:" + hashlib.sha256(_public_raw(public_key)).hexdigest()[:16]
+
+
+def trusted_key_fingerprints(anchors: Iterable[str | Path]) -> set[str]:
+    """Resolve explicit fingerprints, public PEM strings, or public PEM paths.
+
+    Trust anchors must come from the caller, never from the receipt. Invalid or
+    missing anchors raise an error instead of silently disabling trust checks.
+    """
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+    if isinstance(anchors, (str, Path)):
+        raise ValueError("trusted keys must be a collection of fingerprints or public PEMs")
+    fingerprints: set[str] = set()
+    for anchor in anchors:
+        if not isinstance(anchor, (str, Path)):
+            raise ValueError("each trusted key must be a fingerprint or public PEM")
+        value = str(anchor).strip()
+        if re.fullmatch(r"ed25519:[0-9a-f]{16}", value):
+            fingerprints.add(value)
+            continue
+        if value.lower().startswith("ed25519:"):
+            raise ValueError(f"malformed trusted signer fingerprint: {value!r}")
+        if not value:
+            raise ValueError("trusted key cannot be empty")
+        pem = value.encode("utf-8") if value.startswith("-----BEGIN ") else Path(value).read_bytes()
+        try:
+            public_key = serialization.load_pem_public_key(pem)
+        except (ValueError, TypeError) as exc:
+            raise ValueError("trusted key must be an Ed25519 public key PEM") from exc
+        if not isinstance(public_key, Ed25519PublicKey):
+            raise ValueError("trusted key must be an Ed25519 public key PEM")
+        fingerprints.add(key_fingerprint(public_key))
+    return fingerprints
 
 
 def load_or_create_key(key_path: str | Path | None = None) -> Any:
@@ -156,8 +193,33 @@ def _degenerate_point_reason(point: bytes) -> str | None:
     return None
 
 
-def verify_verdict_receipt(envelope: Any) -> dict[str, Any]:
-    """Verify a signed Release Check receipt offline without any server."""
+def verify_verdict_receipt(
+    envelope: Any, *, trusted_keys: Iterable[str | Path] = ()
+) -> dict[str, Any]:
+    """Verify integrity and signer trust offline.
+
+    ``status`` is valid_trusted, valid_untrusted, or invalid. The legacy
+    ``valid`` field continues to mean cryptographic validity only; callers
+    making a trust decision must require ``status == 'valid_trusted'``.
+    """
+    fingerprints = trusted_key_fingerprints(trusted_keys)
+    result = _verify_receipt_integrity(envelope)
+    trusted = result["valid"] and result.get("key_id") in fingerprints
+    result["trusted"] = bool(trusted)
+    result["status"] = "invalid"
+    if result["valid"]:
+        result["status"] = "valid_trusted" if trusted else "valid_untrusted"
+        if trusted:
+            result["reason"] += "; signer matches a trusted key"
+        elif fingerprints:
+            result["reason"] += "; signer is NOT trusted (fingerprint does not match any trust anchor)"
+        else:
+            result["reason"] += "; signer is NOT trusted (no trust anchor provided)"
+    return result
+
+
+def _verify_receipt_integrity(envelope: Any) -> dict[str, Any]:
+    """Check the unchanged attestation envelope independently of trust policy."""
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 

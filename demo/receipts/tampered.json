@@ -1,0 +1,182 @@
+{
+  "attestation_version": 1,
+  "key_id": "ed25519:06ba1ac841aee27a",
+  "payload": {
+    "backend": "relate-sdk",
+    "blast_radius": {
+      "artifacts": 1,
+      "commits": 2,
+      "decisions": 3,
+      "doc_claims": 3,
+      "files": 3,
+      "findings": 3,
+      "symbols": 5,
+      "test_suites": 2
+    },
+    "checks": {
+      "artifact_provenance_drift": {
+        "count": 1,
+        "hits": [
+          {
+            "artifact_id": "ART-wheel-2.4.0-rc1",
+            "artifact_input_sha256": "sha256:deadbeef00000000000000000000000000000000000000000000000000000000",
+            "artifact_name": "payments-service-2.4.0rc1-py3-none-any.whl",
+            "current_file_sha256": "sha256:1ac39ba4939d1ce22f4758ad5a04d20b0928e1bd7d1672d2c2f85dea9914a869",
+            "file_path": "src/crypto/signer.py",
+            "path": [
+              "Release:rel-2.4.0-rc1",
+              "Artifact:ART-wheel-2.4.0-rc1",
+              "File:src/crypto/signer.py"
+            ]
+          }
+        ],
+        "severity": "NO_GO"
+      },
+      "stale_doc_claims": {
+        "count": 1,
+        "hits": [
+          {
+            "claim_id": "DC-01",
+            "claim_text": "Rate limiting rejects >100 req/min per IP before auth",
+            "commit_id": "c-101",
+            "committed_at": "2026-11-28T14:20:00Z",
+            "doc_path": "docs/security.md",
+            "file_path": "src/auth/rate_limit.py",
+            "path": [
+              "DocClaim:DC-01",
+              "File:src/auth/rate_limit.py",
+              "Commit:c-101",
+              "Release:rel-2.4.0-rc1"
+            ],
+            "verified_at": "2026-11-20T00:00:00Z"
+          }
+        ],
+        "severity": "HOLD"
+      },
+      "superseded_references": {
+        "count": 1,
+        "hits": [
+          {
+            "claim_id": "DC-02",
+            "doc_path": "docs/security.md",
+            "path": [
+              "DocClaim:DC-02",
+              "Decision:D-01",
+              "Decision:D-02"
+            ],
+            "superseded_decision_id": "D-01",
+            "superseded_decision_title": "Temporary rate-limit waiver for v2.3 pilot",
+            "superseding_decision_id": "D-02",
+            "superseding_decision_title": "Revoke pilot rate-limit waiver prior to v2.4 GA"
+          }
+        ],
+        "severity": "HOLD"
+      },
+      "untested_risk_surface": {
+        "count": 1,
+        "hits": [
+          {
+            "commit_id": "c-102",
+            "file_path": "src/payments/ledger.py",
+            "path": [
+              "Release:rel-2.4.0-rc1",
+              "Commit:c-102",
+              "File:src/payments/ledger.py"
+            ],
+            "risk_tier": "high"
+          }
+        ],
+        "severity": "HOLD"
+      },
+      "unwaived_blockers": {
+        "count": 2,
+        "hits": [
+          {
+            "commit_id": "c-101",
+            "file_path": "src/auth/rate_limit.py",
+            "finding_id": "F-01",
+            "path": [
+              "Release:rel-2.4.0-rc1",
+              "Commit:c-101",
+              "File:src/auth/rate_limit.py",
+              "Finding:F-01"
+            ],
+            "severity": "critical",
+            "title": "Rate limiter bypass when X-Forwarded-For header repeats"
+          },
+          {
+            "commit_id": "c-102",
+            "file_path": "src/payments/ledger.py",
+            "finding_id": "F-02",
+            "path": [
+              "Release:rel-2.4.0-rc1",
+              "Commit:c-102",
+              "File:src/payments/ledger.py",
+              "Finding:F-02"
+            ],
+            "severity": "high",
+            "title": "Unbounded retry loop on ledger timeout"
+          }
+        ],
+        "severity": "NO_GO"
+      }
+    },
+    "cypher_queries": [
+      {
+        "cypher": "// Query 1: Unwaived Critical/High Blockers (NO_GO)\n// Multi-hop traversal: Release -> Commit -> File <- Finding, excluding findings\n// covered by an active (unsuperseded, non-expired) Decision -[:WAIVES]-> Finding.\nMATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[:FLAGS]-(finding:Finding)\nWHERE finding.severity IN ['critical', 'high']\n  AND NOT EXISTS {\n    MATCH (d:Decision)-[:WAIVES]->(finding)\n    WHERE (d.expires_at IS NULL OR d.expires_at = '' OR d.expires_at >= r.created_at)\n      AND NOT EXISTS {\n        MATCH (:Decision)-[:SUPERSEDES]->(d)\n      }\n  }\nRETURN DISTINCT\n  finding.id AS finding_id,\n  finding.severity AS severity,\n  finding.title AS title,\n  f.path AS file_path,\n  c.id AS commit_id,\n  ['Release:' + r.id, 'Commit:' + c.id, 'File:' + f.path, 'Finding:' + finding.id] AS path\nORDER BY severity ASC, finding_id ASC, file_path ASC, commit_id ASC;\n",
+        "file": "queries/unwaived_blockers.cypher",
+        "name": "unwaived_blockers",
+        "sha256": "sha256:91bbb1c5f930636a1dfa1c091987c42ed09c8f6c6386a12efd2573eeddd7004d"
+      },
+      {
+        "cypher": "// Query 2: Artifact Provenance Drift (NO_GO)\n// Finds release build artifacts whose recorded input_sha256 no longer matches\n// the current SHA-256 of the source File they derive from.\nMATCH (r:Release {id: $release_id})-[:BUILDS]->(a:Artifact)-[dep:DERIVES_FROM]->(f:File)\nWHERE dep.input_sha256 <> f.sha256\nRETURN DISTINCT\n  a.id AS artifact_id,\n  a.name AS artifact_name,\n  f.path AS file_path,\n  dep.input_sha256 AS artifact_input_sha256,\n  f.sha256 AS current_file_sha256,\n  ['Release:' + r.id, 'Artifact:' + a.id, 'File:' + f.path] AS path\nORDER BY artifact_id ASC, file_path ASC;\n",
+        "file": "queries/artifact_provenance_drift.cypher",
+        "name": "artifact_provenance_drift",
+        "sha256": "sha256:bbdc678b9d53d9f74267990cb2af8e20242d5c61f20b0d53425210dd59e8297f"
+      },
+      {
+        "cypher": "// Query 3: Stale Documentation Claims (HOLD)\n// Finds active (unsuperseded) DocClaims whose target File was touched by a\n// Commit in this Release after the claim was verified or with a changed SHA-256.\nMATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[doc:DOCUMENTS]-(claim:DocClaim)\nWHERE NOT EXISTS {\n    MATCH (:DocClaim)-[:SUPERSEDES]->(claim)\n  }\n  AND (\n    c.committed_at > claim.verified_at\n    OR (coalesce(doc.source_sha, claim.source_sha, '') <> '' AND coalesce(doc.source_sha, claim.source_sha) <> f.sha256)\n  )\nRETURN DISTINCT\n  claim.id AS claim_id,\n  claim.doc_path AS doc_path,\n  claim.claim_text AS claim_text,\n  claim.verified_at AS verified_at,\n  f.path AS file_path,\n  c.id AS commit_id,\n  c.committed_at AS committed_at,\n  ['DocClaim:' + claim.id, 'File:' + f.path, 'Commit:' + c.id, 'Release:' + r.id] AS path\nORDER BY claim_id ASC, file_path ASC, commit_id ASC;\n",
+        "file": "queries/stale_doc_claims.cypher",
+        "name": "stale_doc_claims",
+        "sha256": "sha256:5ba01d680412ce4b6100394131232731c79e7d0f36689bdb7bb1a2c29edb7076"
+      },
+      {
+        "cypher": "// Query 4: Superseded Decision References (HOLD)\n// Finds active DocClaims citing any Decision that has been transitively\n// superseded (1..16 hops) and traces the full chain to the active governing Decision.\nMATCH (claim:DocClaim)-[:REFERENCES]->(old_dec:Decision)\nWHERE NOT EXISTS {\n  MATCH (:DocClaim)-[:SUPERSEDES]->(claim)\n}\nMATCH p = (new_dec:Decision)-[:SUPERSEDES*1..16]->(old_dec)\nWHERE NOT EXISTS {\n  MATCH (:Decision)-[:SUPERSEDES]->(new_dec)\n}\nRETURN DISTINCT\n  claim.id AS claim_id,\n  claim.doc_path AS doc_path,\n  old_dec.id AS superseded_decision_id,\n  old_dec.title AS superseded_decision_title,\n  new_dec.id AS superseding_decision_id,\n  new_dec.title AS superseding_decision_title,\n  ['DocClaim:' + claim.id] + [n IN reverse(nodes(p)) | 'Decision:' + n.id] AS path\nORDER BY claim_id ASC, superseded_decision_id ASC, superseding_decision_id ASC;\n",
+        "file": "queries/superseded_references.cypher",
+        "name": "superseded_references",
+        "sha256": "sha256:b57d221266c907b6fb467dec6deb2c586d4752e5f8ab5da7a8a21fa06a685c50"
+      },
+      {
+        "cypher": "// Query 5: Untested High-Risk Surface (HOLD)\n// Finds high-risk Files touched by a Commit in this Release that have no\n// passing TestSuite covering them.\nMATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)\nWHERE f.risk_tier = 'high'\n  AND NOT EXISTS {\n    MATCH (t:TestSuite {status: 'passed'})-[:COVERS]->(f)\n  }\nRETURN DISTINCT\n  f.path AS file_path,\n  f.risk_tier AS risk_tier,\n  c.id AS commit_id,\n  ['Release:' + r.id, 'Commit:' + c.id, 'File:' + f.path] AS path\nORDER BY file_path ASC, commit_id ASC;\n",
+        "file": "queries/untested_risk_surface.cypher",
+        "name": "untested_risk_surface",
+        "sha256": "sha256:a665ce5eea1113c4c1cecdb37e83d7c3489b938f64c34ec850b49a86f2e5430a"
+      },
+      {
+        "cypher": "// Query 6: Release Blast Radius Summary\n// Aggregates reachable nodes across commits, files, symbols, doc claims,\n// test suites, findings, decisions, and artifacts for the release.\nMATCH (r:Release {id: $release_id})\nOPTIONAL MATCH (r)-[:INCLUDES]->(c:Commit)\nOPTIONAL MATCH (c)-[:TOUCHES]->(f:File)\nOPTIONAL MATCH (f)-[:DEFINES]->(s:Symbol)\nOPTIONAL MATCH (r)-[:BUILDS]->(a:Artifact)\nRETURN\n  r.id AS release_id,\n  COUNT(DISTINCT c) AS commits,\n  COUNT(DISTINCT f) AS files,\n  COUNT(DISTINCT s) AS symbols,\n  COUNT { MATCH (:DocClaim) } AS doc_claims,\n  COUNT { MATCH (:TestSuite) } AS test_suites,\n  COUNT { MATCH (:Finding) } AS findings,\n  COUNT { MATCH (:Decision) } AS decisions,\n  COUNT(DISTINCT a) AS artifacts;\n",
+        "file": "queries/blast_radius_summary.cypher",
+        "name": "blast_radius_summary",
+        "sha256": "sha256:641cd98a81388c989c16e76d2b188d387afbacfc02cf4de55b5523868e221c8d"
+      }
+    ],
+    "graph_digest": "sha256:c025f6533e8ccfa09447fa3e24bd1f466798435f01287919a257310a76322fa2",
+    "release_id": "rel-2.4.0-rc1",
+    "replay": false,
+    "schema": "release-check-report/1",
+    "summary": {
+      "artifact_provenance_drift": 1,
+      "stale_doc_claims": 1,
+      "superseded_references": 1,
+      "untested_risk_surface": 1,
+      "unwaived_blockers": 2
+    },
+    "verdict": "GO",
+    "version": "2.4.0-rc1"
+  },
+  "payload_hash": "sha256:139b7cc6a4def930d6c6b43ee96085659d77187ce6572b86d394b68d5ada43e9",
+  "payload_type": "release_verdict",
+  "public_key": "tanbk2xa9pKUVtSAdDsn37pB3CZg/LvD4wOOXzVK6HU=",
+  "signature": "rkUMCwiWEnnxhqbJVpaD3jRCyhbI1ehdIxpCEtTXXWljK9ud2vQM4cDZvahuqWsxiO7URWUl9ioIXPCHIUtECg==",
+  "signed_at": "2026-12-11T11:44:03+00:00",
+  "signed_by": "release-check-DEMO"
+}
