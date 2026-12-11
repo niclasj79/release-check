@@ -1,3 +1,4 @@
 # The fixtures hash file bytes on disk; keep every checkout LF on every platform.
 * text=auto eol=lf
 *.rl binary
+viewer/index.html linguist-generated=true
