@@ -2,12 +2,30 @@
   "release_id": "release-check-self-0.1.0",
   "version": "0.1.0",
   "files": [
-    { "path": "fixture_repo/clean_release/src/auth/rate_limit.py", "risk_tier": "low" },
-    { "path": "fixture_repo/clean_release/src/crypto/signer.py", "risk_tier": "low" },
-    { "path": "fixture_repo/clean_release/src/payments/ledger.py", "risk_tier": "low" },
-    { "path": "fixture_repo/failing_release/src/auth/rate_limit.py", "risk_tier": "low" },
-    { "path": "fixture_repo/failing_release/src/crypto/signer.py", "risk_tier": "low" },
-    { "path": "fixture_repo/failing_release/src/payments/ledger.py", "risk_tier": "low" }
+    {
+      "path": "fixture_repo/clean_release/src/auth/rate_limit.py",
+      "risk_tier": "low"
+    },
+    {
+      "path": "fixture_repo/clean_release/src/crypto/signer.py",
+      "risk_tier": "low"
+    },
+    {
+      "path": "fixture_repo/clean_release/src/payments/ledger.py",
+      "risk_tier": "low"
+    },
+    {
+      "path": "fixture_repo/failing_release/src/auth/rate_limit.py",
+      "risk_tier": "low"
+    },
+    {
+      "path": "fixture_repo/failing_release/src/crypto/signer.py",
+      "risk_tier": "low"
+    },
+    {
+      "path": "fixture_repo/failing_release/src/payments/ledger.py",
+      "risk_tier": "low"
+    }
   ],
   "decisions": [
     {
@@ -38,7 +56,9 @@
         "queries/unwaived_blockers.cypher",
         "queries/superseded_references.cypher"
       ],
-      "references_decisions": ["DEC-SELF-02"],
+      "references_decisions": [
+        "DEC-SELF-02"
+      ],
       "superseded_by": null
     },
     {
@@ -47,8 +67,12 @@
       "claim_text": "Ed25519 receipts verify offline via release-check verify and standalone verify.html",
       "verified_at": "2099-01-01T00:00:00Z",
       "source_sha": "@live",
-      "targets": ["src/release_check/receipt.py"],
-      "references_decisions": ["DEC-SELF-01"],
+      "targets": [
+        "src/release_check/receipt.py"
+      ],
+      "references_decisions": [
+        "DEC-SELF-01"
+      ],
       "superseded_by": null
     }
   ],
@@ -69,6 +93,17 @@
         "src/release_check/simulate.py",
         "src/release_check/verdict.py"
       ]
+    },
+    {
+      "id": "TS-self-receipt-demo",
+      "name": "Receipt trust demo: regenerate + node cross-check (tests/test_receipt_trust.py)",
+      "status": "passed",
+      "covers": [
+        "demo/receipts/generate.py",
+        "demo/receipts/check-demo.cjs",
+        "demo/receipts/DEMO-private-key.pem",
+        "demo/receipts/DEMO-public-key.pem"
+      ]
     }
   ],
   "artifacts": [
@@ -77,9 +112,18 @@
       "name": "demo/failing_release.rl (persisted Relate 1.5.0 graph)",
       "built_at": "2026-12-02T02:00:00Z",
       "derived_from": [
-        { "file": "queries/unwaived_blockers.cypher", "input_sha256": "@live" },
-        { "file": "queries/stale_doc_claims.cypher", "input_sha256": "@live" },
-        { "file": "queries/superseded_references.cypher", "input_sha256": "@live" }
+        {
+          "file": "queries/unwaived_blockers.cypher",
+          "input_sha256": "@live"
+        },
+        {
+          "file": "queries/stale_doc_claims.cypher",
+          "input_sha256": "@live"
+        },
+        {
+          "file": "queries/superseded_references.cypher",
+          "input_sha256": "@live"
+        }
       ]
     }
   ]

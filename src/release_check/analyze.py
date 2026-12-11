@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from release_check.graph import Node, RelateGraphStore, ReleaseGraph
+from release_check.graph import Node, RelateGraphStore, ReleaseGraph, supersession_context
 from release_check.verdict import HAZARD_SEVERITY, evaluate_release
 
 EXPLAIN_SCHEMA = "release-check-explain/1"
@@ -121,7 +121,7 @@ def _neighborhood_from_relate(
 
 
 def _superseding_chain(graph: ReleaseGraph, dec_id: str, max_hops: int = 16) -> list[str]:
-    """Return one chain ``[dec_id, ..., governing_id]`` if ``dec_id`` is superseded."""
+    """Return one lineage for waiver context, without inferring governing scope."""
     superseding_of: dict[str, list[str]] = {}
     for e in graph.edges("SUPERSEDES"):
         if e.src_label == "Decision" and e.dst_label == "Decision":
@@ -182,9 +182,14 @@ def _build_causal_notes(graph: ReleaseGraph, node: Node) -> list[str]:
         chain = _superseding_chain(graph, node.node_id)
         exp = _expired_at(node.node_id)
         if chain:
+            direct = sorted(e.src_id for e in graph.edges("SUPERSEDES")
+                            if e.src_label == e.dst_label == "Decision" and e.dst_id == node.node_id)
             notes.append(
-                f"Decision {node.node_id} is SUPERSEDED; active governing lineage: {' -> '.join(chain)}."
+                f"Decision {node.node_id} is marked superseded; replaced by (direct): {', '.join(direct)}. "
+                "Replacement may be partial; review the cited clause."
             )
+            for context in supersession_context(graph, node.node_id):
+                notes.append(f"Supersession chain (context only): {' -> '.join(context)}.")
         elif exp:
             notes.append(
                 f"Decision {node.node_id} is EXPIRED (expired at {exp}, before release created_at {rel_created_at})."
@@ -239,7 +244,18 @@ def _build_causal_notes(graph: ReleaseGraph, node: Node) -> list[str]:
             if sup
             else f"DocClaim {node.node_id} is ACTIVE (not superseded)."
         )
+        for hit in _doc_reference_evidence(graph, node.node_id):
+            notes.append(
+                f"{hit['doc_path']}:{hit['line_number'] or 'unknown'} cites {hit['superseded_decision_id']}; "
+                f"replaced by (direct): {', '.join(hit['replaced_by'])}; "
+                f"{hit['classification']} ({hit['disposition']})."
+            )
     return notes
+
+
+def _doc_reference_evidence(graph: ReleaseGraph, claim_id: str) -> list[dict[str, Any]]:
+    with RelateGraphStore(graph, backend="memory") as store:
+        return [h for h in store.run_query("superseded_references") if h["claim_id"] == claim_id]
 
 
 def explain_entity(
@@ -305,6 +321,10 @@ def _semantic_hit_key(check_name: str, hit: dict[str, Any]) -> tuple[str, ...]:
             str(hit.get("claim_id", "")),
             str(hit.get("superseded_decision_id", "")),
             str(hit.get("superseding_decision_id", "")),
+            str(hit.get("line_number", "")),
+            str(hit.get("line_text", "")),
+            str(hit.get("classification", "")),
+            str(hit.get("replaced_by", "")),
         )
     if check_name == "untested_risk_surface":
         return (str(hit.get("file_path", "")),)

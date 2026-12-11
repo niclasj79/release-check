@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from release_check.importers import is_historical_reference
+
 QUERY_ORDER: tuple[str, ...] = (
     "unwaived_blockers",
     "artifact_provenance_drift",
@@ -99,6 +101,13 @@ class ReleaseGraph:
 
     def add_node(self, label: str, node_id: str, **properties: Any) -> Node:
         props = dict(properties)
+        if label == "DocClaim":
+            props.setdefault("line_number", None)
+            props.setdefault("line_text", str(props.get("claim_text", "")))
+            props.setdefault("historical", is_historical_reference(
+                str(props.get("doc_path", "")), str(props["line_text"])
+            ))
+            props.setdefault("section_references", [])
         props["id"] = node_id
         node = Node(label=label, node_id=node_id, properties=props)
         self._nodes[(label, node_id)] = node
@@ -497,6 +506,32 @@ class RelateGraphStore:
                 )
 
     def run_query(self, query_name: str) -> list[dict[str, Any]]:
+        rows = self._execute_query(query_name)
+        if query_name == "superseded_references":
+            contexts: dict[str, list[list[str]]] = {}
+            pairs = self._live_supersession_pairs()
+            for row in rows:
+                old_id = row["superseded_decision_id"]
+                if old_id not in contexts:
+                    contexts[old_id] = supersession_context(self.graph, old_id, pairs=pairs)
+                row["context_chains"] = contexts[old_id]
+        return rows
+
+    def _live_supersession_pairs(self) -> list[tuple[str, str]] | None:
+        """(successor, old) pairs from the live Relate connection (sees what-if mutations)."""
+        if self.backend != "relate-sdk":
+            return None
+        cur = self._relate_conn.execute(
+            "MATCH (n:Decision)-[:SUPERSEDES]->(o:Decision) RETURN n.id AS new_id, o.id AS old_id"
+        )
+        try:
+            rows = [dict(r) for r in cur.data()] if hasattr(cur, "data") else []
+        finally:
+            if hasattr(cur, "close"):
+                cur.close()
+        return [(str(r["new_id"]), str(r["old_id"])) for r in rows]
+
+    def _execute_query(self, query_name: str) -> list[dict[str, Any]]:
         if query_name not in QUERY_ORDER:
             raise ValueError(f"unknown decision query: {query_name!r}")
         if self.backend == "relate-sdk":
@@ -728,27 +763,7 @@ class RelateGraphStore:
                 if e.src_label == "Decision" and e.dst_label == "Decision":
                     superseding_of.setdefault(e.dst_id, []).append(e.src_id)
 
-            def _governing_chains(start_id: str, max_hops: int = 16) -> list[list[str]]:
-                """Walk transitive SUPERSEDES chains from old -> active governing decision."""
-                chains: list[list[str]] = []
-                stack: list[tuple[str, list[str]]] = [(start_id, [start_id])]
-                while stack:
-                    cur_id, trail = stack.pop()
-                    next_ids = sorted(superseding_of.get(cur_id, []))
-                    if not next_ids:
-                        if len(trail) > 1:
-                            chains.append(trail)
-                        continue
-                    if len(trail) - 1 >= max_hops:
-                        continue
-                    for nxt in next_ids:
-                        if nxt in trail:
-                            continue
-                        stack.append((nxt, trail + [nxt]))
-                return chains
-
             hits = []
-            seen_r: set[tuple[str, str, str, tuple[str, ...]]] = set()
             for e in g.edges("REFERENCES"):
                 if e.src_label != "DocClaim" or e.dst_label != "Decision":
                     continue
@@ -758,36 +773,42 @@ class RelateGraphStore:
                 old_dec = g.get_node("Decision", e.dst_id)
                 if claim is None or old_dec is None:
                     continue
-                for chain in _governing_chains(old_dec.node_id):
-                    new_dec = g.get_node("Decision", chain[-1])
-                    if new_dec is None:
-                        continue
-                    path_list = [f"DocClaim:{claim.node_id}"] + [
-                        f"Decision:{did}" for did in chain
-                    ]
-                    key = (claim.node_id, old_dec.node_id, new_dec.node_id, tuple(path_list))
-                    if key in seen_r:
-                        continue
-                    seen_r.add(key)
-                    hits.append(
-                        {
-                            "claim_id": claim.node_id,
-                            "doc_path": str(claim.properties.get("doc_path", "")),
-                            "superseded_decision_id": old_dec.node_id,
-                            "superseded_decision_title": str(old_dec.properties.get("title", "")),
-                            "superseding_decision_id": new_dec.node_id,
-                            "superseding_decision_title": str(new_dec.properties.get("title", "")),
-                            "path": path_list,
-                        }
-                    )
-            hits.sort(
-                key=lambda r: (
-                    r["claim_id"],
-                    r["superseded_decision_id"],
-                    r["superseding_decision_id"],
-                    r["path"],
-                )
-            )
+                successors = [g.get_node("Decision", did) for did in sorted(superseding_of.get(old_dec.node_id, []))]
+                successors = [n for n in successors if n is not None]
+                if not successors:
+                    continue
+                prefix = old_dec.node_id + "\u00a7"
+                cited_sections = [s for s in claim.properties.get("section_references", []) if s.startswith(prefix)]
+                replacement_sections = [s for n in successors for s in n.properties.get("section_references", []) if s.startswith(prefix)]
+                if claim.properties.get("historical", False):
+                    classification = "historical"
+                elif cited_sections:
+                    classification = "clause_match" if set(cited_sections) & set(replacement_sections) else "clause_untouched"
+                elif len(successors) > 1 or replacement_sections:
+                    classification = "partial_review"
+                else:
+                    classification = "superseded_single"
+                hold = classification in {"superseded_single", "clause_match"}
+                single = successors[0] if len(successors) == 1 else None
+                hits.append({
+                    "claim_id": claim.node_id,
+                    "doc_path": str(claim.properties.get("doc_path", "")),
+                    "line_number": claim.properties.get("line_number"),
+                    "line_text": str(claim.properties.get("line_text", "")),
+                    "superseded_decision_id": old_dec.node_id,
+                    "superseded_decision_title": str(old_dec.properties.get("title", "")),
+                    "superseding_decision_id": single.node_id if single else "",
+                    "superseding_decision_title": str(single.properties.get("title", "")) if single else "",
+                    "replaced_by": [n.node_id for n in successors],
+                    "direct_successor_titles": [str(n.properties.get("title", "")) for n in successors],
+                    "cited_sections": cited_sections,
+                    "replacement_sections": replacement_sections,
+                    "classification": classification,
+                    "hold": hold,
+                    "disposition": "HOLD" if hold else "review candidate",
+                    "path": [f"DocClaim:{claim.node_id}", f"Decision:{old_dec.node_id}"] + ([f"Decision:{single.node_id}"] if single else []),
+                })
+            hits.sort(key=lambda r: (r["claim_id"], r["superseded_decision_id"]))
             return hits
 
         if query_name == "untested_risk_surface":
@@ -853,6 +874,36 @@ class RelateGraphStore:
         ]
 
 
+def supersession_context(
+    graph: ReleaseGraph,
+    decision_id: str,
+    max_hops: int = 16,
+    *,
+    pairs: list[tuple[str, str]] | None = None,
+) -> list[list[str]]:
+    """Bounded, cycle-safe lineage for context only; never a governing claim."""
+    successors: dict[str, list[str]] = {}
+    if pairs is None:
+        pairs = [
+            (edge.src_id, edge.dst_id)
+            for edge in graph.edges("SUPERSEDES")
+            if edge.src_label == edge.dst_label == "Decision"
+        ]
+    for new_id, old_id in pairs:
+        successors.setdefault(old_id, []).append(new_id)
+    chains: list[list[str]] = []
+    stack = [[decision_id]]
+    while stack:
+        trail = stack.pop()
+        next_ids = sorted(n for n in successors.get(trail[-1], []) if n not in trail)
+        if not next_ids or len(trail) - 1 >= max_hops:
+            if len(trail) > 1:
+                chains.append(trail)
+            continue
+        stack.extend(trail + [n] for n in next_ids)
+    return sorted(chains)
+
+
 def extract_minimal_proof_graph(
     graph: ReleaseGraph,
     report: dict[str, Any],
@@ -870,7 +921,11 @@ def extract_minimal_proof_graph(
     surfaced_findings: set[str] = set()
 
     for check_name, check_data in (report.get("checks") or {}).items():
-        for hit in check_data.get("hits") or []:
+        for hit in (check_data.get("hits") or []) + (check_data.get("review_candidates") or []):
+            if check_name == "superseded_references":
+                kept_nodes.update(("Decision", did) for did in hit.get("replaced_by", []))
+                for chain in hit.get("context_chains", []):
+                    kept_nodes.update(("Decision", did) for did in chain)
             if check_name == "untested_risk_surface" and hit.get("file_path"):
                 untested_files.add(str(hit["file_path"]))
             if check_name == "unwaived_blockers" and hit.get("finding_id"):

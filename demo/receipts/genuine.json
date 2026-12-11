@@ -54,22 +54,46 @@
         "severity": "HOLD"
       },
       "superseded_references": {
+        "class_counts": {
+          "superseded_single": 1
+        },
         "count": 1,
         "hits": [
           {
+            "cited_sections": [],
             "claim_id": "DC-02",
+            "classification": "superseded_single",
+            "context_chains": [
+              [
+                "D-01",
+                "D-02"
+              ]
+            ],
+            "direct_successor_titles": [
+              "Revoke pilot rate-limit waiver prior to v2.4 GA"
+            ],
+            "disposition": "HOLD",
             "doc_path": "docs/security.md",
+            "hold": true,
+            "line_number": null,
+            "line_text": "Pilot waiver D-01 remains active for edge proxy headers",
             "path": [
               "DocClaim:DC-02",
               "Decision:D-01",
               "Decision:D-02"
             ],
+            "replaced_by": [
+              "D-02"
+            ],
+            "replacement_sections": [],
             "superseded_decision_id": "D-01",
             "superseded_decision_title": "Temporary rate-limit waiver for v2.3 pilot",
             "superseding_decision_id": "D-02",
             "superseding_decision_title": "Revoke pilot rate-limit waiver prior to v2.4 GA"
           }
         ],
+        "review_candidates": [],
+        "review_count": 0,
         "severity": "HOLD"
       },
       "untested_risk_surface": {
@@ -141,10 +165,10 @@
         "sha256": "sha256:5ba01d680412ce4b6100394131232731c79e7d0f36689bdb7bb1a2c29edb7076"
       },
       {
-        "cypher": "// Query 4: Superseded Decision References (HOLD)\n// Finds active DocClaims citing any Decision that has been transitively\n// superseded (1..16 hops) and traces the full chain to the active governing Decision.\nMATCH (claim:DocClaim)-[:REFERENCES]->(old_dec:Decision)\nWHERE NOT EXISTS {\n  MATCH (:DocClaim)-[:SUPERSEDES]->(claim)\n}\nMATCH p = (new_dec:Decision)-[:SUPERSEDES*1..16]->(old_dec)\nWHERE NOT EXISTS {\n  MATCH (:Decision)-[:SUPERSEDES]->(new_dec)\n}\nRETURN DISTINCT\n  claim.id AS claim_id,\n  claim.doc_path AS doc_path,\n  old_dec.id AS superseded_decision_id,\n  old_dec.title AS superseded_decision_title,\n  new_dec.id AS superseding_decision_id,\n  new_dec.title AS superseding_decision_title,\n  ['DocClaim:' + claim.id] + [n IN reverse(nodes(p)) | 'Decision:' + n.id] AS path\nORDER BY claim_id ASC, superseded_decision_id ASC, superseding_decision_id ASC;\n",
+        "cypher": "// Superseded reference evidence: one row per citing line and cited Decision.\n// Direct successors are \"replaced by\" evidence; no transitive governing claim.\nMATCH (claim:DocClaim)-[:REFERENCES]->(old_dec:Decision)\nWHERE NOT EXISTS { MATCH (:DocClaim)-[:SUPERSEDES]->(claim) }\nMATCH (new_dec:Decision)-[:SUPERSEDES]->(old_dec)\nWITH claim, old_dec, new_dec ORDER BY new_dec.id ASC\nWITH claim, old_dec, collect(new_dec) AS successors\nWITH claim, old_dec, successors,\n  [s IN coalesce(claim.section_references, []) WHERE s STARTS WITH old_dec.id + '\u00a7'] AS cited_sections,\n  reduce(refs = [], successor IN successors | refs + coalesce(successor.section_references, [])) AS all_sections\nWITH claim, old_dec, successors, cited_sections,\n  [s IN all_sections WHERE s STARTS WITH old_dec.id + '\u00a7'] AS replacement_sections\nWITH claim, old_dec, successors, cited_sections, replacement_sections,\n  CASE\n    WHEN coalesce(claim.historical,\n      toLower(replace(coalesce(claim.doc_path, ''), '\\\\', '/')) =~ '(^|.*/)(changelog[^/]*|history[^/]*|[^/]*release[-_ ]?notes[^/]*)$'\n      OR toLower(replace(coalesce(claim.doc_path, ''), '\\\\', '/')) =~ '(^|.*/)(archives?|changelogs?|release[-_ ]?notes)/.*'\n      OR toLower(coalesce(claim.line_text, claim.claim_text, '')) =~ '(?s)(^|.*[^a-z0-9_])(superseded|replaced|historical|formerly)([^a-z0-9_].*|$)'\n    ) THEN 'historical'\n    WHEN size(cited_sections) > 0 THEN\n      CASE WHEN any(s IN cited_sections WHERE s IN replacement_sections) THEN 'clause_match' ELSE 'clause_untouched' END\n    WHEN size(successors) > 1 OR size(replacement_sections) > 0 THEN 'partial_review'\n    ELSE 'superseded_single'\n  END AS classification\nRETURN\n  claim.id AS claim_id,\n  claim.doc_path AS doc_path,\n  claim.line_number AS line_number,\n  coalesce(claim.line_text, claim.claim_text, '') AS line_text,\n  old_dec.id AS superseded_decision_id,\n  old_dec.title AS superseded_decision_title,\n  CASE WHEN size(successors) = 1 THEN successors[0].id ELSE '' END AS superseding_decision_id,\n  CASE WHEN size(successors) = 1 THEN successors[0].title ELSE '' END AS superseding_decision_title,\n  [successor IN successors | successor.id] AS replaced_by,\n  [successor IN successors | successor.title] AS direct_successor_titles,\n  cited_sections AS cited_sections,\n  replacement_sections AS replacement_sections,\n  classification AS classification,\n  classification IN ['superseded_single', 'clause_match'] AS hold,\n  CASE WHEN classification IN ['superseded_single', 'clause_match'] THEN 'HOLD' ELSE 'review candidate' END AS disposition,\n  ['DocClaim:' + claim.id, 'Decision:' + old_dec.id] +\n    CASE WHEN size(successors) = 1 THEN ['Decision:' + successors[0].id] ELSE [] END AS path\nORDER BY claim_id ASC, superseded_decision_id ASC;\n",
         "file": "queries/superseded_references.cypher",
         "name": "superseded_references",
-        "sha256": "sha256:b57d221266c907b6fb467dec6deb2c586d4752e5f8ab5da7a8a21fa06a685c50"
+        "sha256": "sha256:72bf16f472d8a2612acae7172c5b37eb74964a5978fc68d0951eadaa7eb09023"
       },
       {
         "cypher": "// Query 5: Untested High-Risk Surface (HOLD)\n// Finds high-risk Files touched by a Commit in this Release that have no\n// passing TestSuite covering them.\nMATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)\nWHERE f.risk_tier = 'high'\n  AND NOT EXISTS {\n    MATCH (t:TestSuite {status: 'passed'})-[:COVERS]->(f)\n  }\nRETURN DISTINCT\n  f.path AS file_path,\n  f.risk_tier AS risk_tier,\n  c.id AS commit_id,\n  ['Release:' + r.id, 'Commit:' + c.id, 'File:' + f.path] AS path\nORDER BY file_path ASC, commit_id ASC;\n",
@@ -159,10 +183,19 @@
         "sha256": "sha256:641cd98a81388c989c16e76d2b188d387afbacfc02cf4de55b5523868e221c8d"
       }
     ],
-    "graph_digest": "sha256:c025f6533e8ccfa09447fa3e24bd1f466798435f01287919a257310a76322fa2",
+    "evidence_states": {
+      "artifact_provenance_drift": "FAIL",
+      "stale_doc_claims": "FAIL",
+      "superseded_references": "FAIL",
+      "untested_risk_surface": "FAIL",
+      "unwaived_blockers": "FAIL"
+    },
+    "graph_digest": "sha256:984735c5ac59540d2dc1df5a2c08203d8311cdf7ac3b8bca9d27c0deb76e994c",
+    "not_checked": [],
     "release_id": "rel-2.4.0-rc1",
     "replay": false,
     "schema": "release-check-report/1",
+    "strict_evidence": false,
     "summary": {
       "artifact_provenance_drift": 1,
       "stale_doc_claims": 1,
@@ -173,10 +206,10 @@
     "verdict": "NO_GO",
     "version": "2.4.0-rc1"
   },
-  "payload_hash": "sha256:139b7cc6a4def930d6c6b43ee96085659d77187ce6572b86d394b68d5ada43e9",
+  "payload_hash": "sha256:002a2fe990d0320d345c7b2498e006a54279403f6b082da1586cb5979d7463dd",
   "payload_type": "release_verdict",
   "public_key": "tanbk2xa9pKUVtSAdDsn37pB3CZg/LvD4wOOXzVK6HU=",
-  "signature": "rkUMCwiWEnnxhqbJVpaD3jRCyhbI1ehdIxpCEtTXXWljK9ud2vQM4cDZvahuqWsxiO7URWUl9ioIXPCHIUtECg==",
-  "signed_at": "2026-12-11T11:44:03+00:00",
+  "signature": "qXEuudBGCT/KSF1a23kQkJrQbY4x3yX/D3C9CQr+NqEHCCQBeW1wGQafcjibVWEd62G3WuCWw1QSVayrjH4FBw==",
+  "signed_at": "2026-12-11T11:48:21+00:00",
   "signed_by": "release-check-DEMO"
 }
