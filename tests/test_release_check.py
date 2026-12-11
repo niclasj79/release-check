@@ -212,7 +212,10 @@ def test_receipt_sign_verify_and_tamper_rejection(tmp_path: Path) -> None:
     valid_path = tmp_path / "receipt.json"
     valid_path.write_text(json.dumps(envelope, sort_keys=True, indent=2), encoding="utf-8")
     assert verify_verdict_receipt(envelope)["valid"] is True
-    assert main(["verify", str(valid_path)]) == 0
+    # Three-state contract: signature validity is not signer identity.
+    assert verify_verdict_receipt(envelope)["status"] == "valid_untrusted"
+    assert main(["verify", str(valid_path)]) == 2  # no trust anchor -> valid_untrusted
+    assert main(["verify", str(valid_path), "--trusted-key", envelope["signed_by"]]) == 0
 
     # Tamper 1: flip verdict NO_GO -> GO inside payload
     tampered_payload = json.loads(valid_path.read_text(encoding="utf-8"))

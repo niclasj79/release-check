@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -301,18 +302,31 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     try:
         envelope = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
-        print(f"Attestation: INVALID (could not parse JSON: {exc})")
+        print(f"Attestation: invalid (could not parse JSON: {exc})")
         return 1
-    result = verify_verdict_receipt(envelope)
+    anchors = list(args.trusted_key or ())
+    if args.policy:
+        policy = json.loads(Path(args.policy).read_text(encoding="utf-8"))
+        if not isinstance(policy, dict) or "trusted_signers" not in policy:
+            raise ValueError("verification policy must contain trusted_signers: [fingerprints]")
+        signers = policy["trusted_signers"]
+        if not isinstance(signers, list) or any(
+            not isinstance(signer, str) or not re.fullmatch(r"ed25519:[0-9a-f]{16}", signer)
+            for signer in signers
+        ):
+            raise ValueError("policy trusted_signers must be a list of ed25519 fingerprints")
+        anchors.extend(signers)
+    result = verify_verdict_receipt(envelope, trusted_keys=anchors)
     if result["valid"]:
-        print(f"Attestation: VALID")
+        print(f"Attestation: {result['status']}")
+        print(f"  Trust:     {result['reason']}")
         print(f"  Type:      {result.get('payload_type')}")
         print(f"  Signed by: {result['signed_by']}")
         print(f"  Key ID:    {result['key_id']}")
         if result.get("verdict") is not None:
             print(f"  Verdict:   {result.get('verdict')}")
-        return 0
-    print(f"Attestation: INVALID ({result['reason']})")
+        return 0 if result["trusted"] else 2
+    print(f"Attestation: invalid ({result['reason']})")
     return 1
 
 
@@ -407,8 +421,23 @@ def build_parser() -> argparse.ArgumentParser:
     _add_git_options(p_check)
     p_check.set_defaults(func=_cmd_check)
 
-    p_verify = sub.add_parser("verify", help="Verify a signed Release Check receipt offline.")
+    p_verify = sub.add_parser(
+        "verify",
+        help="Verify receipt integrity and signer trust offline.",
+        description=(
+            "Verify receipt integrity and signer trust offline. Exit codes: "
+            "0 = valid_trusted; 1 = invalid receipt or input error; "
+            "2 = valid_untrusted (including when no trust anchor is supplied)."
+        ),
+    )
     p_verify.add_argument("receipt", help="Path to signed receipt JSON file.")
+    p_verify.add_argument(
+        "--trusted-key", action="append", metavar="FINGERPRINT-OR-PEM",
+        help="Trusted ed25519 fingerprint, public PEM file path, or inline public PEM (repeatable).",
+    )
+    p_verify.add_argument(
+        "--policy", help="Policy JSON containing trusted_signers: [fingerprints]; combined with --trusted-key.",
+    )
     p_verify.set_defaults(func=_cmd_verify)
 
     p_whatif = sub.add_parser(
