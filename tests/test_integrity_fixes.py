@@ -67,3 +67,30 @@ def test_sarif_on_target_that_cannot_ingest_it_fails_loud(tmp_path: Path, capsys
         capsys.readouterr()
     assert main(["check", str(target), "--sarif", str(tmp_path / "nonexistent.sarif")]) == 1
     assert "--sarif can only be ingested with --from-git" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("scenario", ["partial", "historical", "single"])
+@pytest.mark.parametrize("strict", [False, True])
+def test_relate_what_if_matches_memory_verdict_logic(scenario: str, strict: bool) -> None:
+    """Review candidates must not hold, and strict evidence must escalate, on both backends."""
+    from release_check.simulate import simulate_what_if
+    from tests.test_supersession_rule import fixture_graph
+
+    graph = fixture_graph(scenario)
+    if strict:
+        graph.get_node("Release", graph.release_id).properties["strict_evidence"] = True
+    decision = graph.nodes("Decision")[0].node_id
+    mem = simulate_what_if(graph, backend="memory", revoke_decisions=[decision])
+    rel = simulate_what_if(graph, backend="relate", revoke_decisions=[decision])
+    assert rel["backend"] == "relate-sdk"
+    for side in ("baseline", "simulated"):
+        assert rel[side]["verdict"] == mem[side]["verdict"]
+        assert rel[side]["summary"] == mem[side]["summary"]
+        assert rel[side]["evidence_states"] == mem[side]["evidence_states"]
+        assert rel[side]["strict_evidence"] == mem[side]["strict_evidence"] == strict
+        rc_rel = rel[side]["checks"]["superseded_references"]
+        rc_mem = mem[side]["checks"]["superseded_references"]
+        assert rc_rel["review_count"] == rc_mem["review_count"]
+        assert rc_rel["class_counts"] == rc_mem["class_counts"]
+    if strict:
+        assert rel["simulated"]["verdict"] == "HOLD"

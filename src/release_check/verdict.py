@@ -76,18 +76,12 @@ def evaluate_release(
     may also be persisted as ``strict_evidence`` and ``sarif_supplied`` on the
     release node so snapshot/database evaluation preserves their meaning.
     """
-    checks: dict[str, dict[str, Any]] = {}
-    summary: dict[str, int] = {}
-    evidence_states: dict[str, str] = {}
-    not_checked: list[str] = []
     release = graph.get_node("Release", graph.release_id)
     release_properties = release.properties if release else {}
     strict_evidence = (policy or {}).get(
         "strict_evidence", release_properties.get("strict_evidence", False)
     ) is True
     sarif_supplied = sarif_supplied or release_properties.get("sarif_supplied") is True
-    has_no_go = False
-    has_hold = False
 
     with RelateGraphStore(
         graph,
@@ -97,45 +91,72 @@ def evaluate_release(
         replay=replay,
         queries_dir=queries_dir,
     ) as store:
-        backend_used = store.backend
-        for name, severity in HAZARD_SEVERITY.items():
-            hits = store.run_query(name)
-            review_candidates = []
-            class_counts: dict[str, int] = {}
-            if name == "superseded_references":
-                for hit in hits:
-                    cls = hit["classification"]
-                    class_counts[cls] = class_counts.get(cls, 0) + 1
-                review_candidates = [h for h in hits if not h["hold"]]
-                hits = [h for h in hits if h["hold"]]
-            count = len(hits)
-            _, missing_reason = EVIDENCE_REQUIREMENTS[name]
-            present = _evidence_present(graph, name, sarif_supplied)
-            # UNKNOWN = could not verify. A query hit still raises its original severity.
-            state = ("FAIL" if count else "PASS") if present else "UNKNOWN"
-            evidence_states[name] = state
-            summary[name] = count
-            checks[name] = {
-                "severity": severity,
-                "count": count,
-                "hits": hits,
-            }
-            if state == "UNKNOWN":
-                not_checked.append(name)
-                checks[name]["not_checked_reason"] = missing_reason
-                if name == "untested_risk_surface":
-                    checks[name]["count_label"] = "high-risk files with no JUnit attached"
-            if name == "superseded_references":
-                checks[name]["review_candidates"] = review_candidates
-                checks[name]["review_count"] = len(review_candidates)
-                checks[name]["class_counts"] = dict(sorted(class_counts.items()))
-            if count > 0:
-                if severity == "NO_GO":
-                    has_no_go = True
-                else:
-                    has_hold = True
+        return evaluate_with_store(
+            graph,
+            store,
+            backend_used=store.backend,
+            replay=replay,
+            queries_dir=queries_dir,
+            strict_evidence=strict_evidence,
+            sarif_supplied=sarif_supplied,
+        )
 
-        blast_rows = store.run_query("blast_radius_summary")
+
+def evaluate_with_store(
+    graph: ReleaseGraph,
+    store: RelateGraphStore,
+    *,
+    backend_used: str,
+    replay: bool,
+    queries_dir: Path | None,
+    strict_evidence: bool,
+    sarif_supplied: bool,
+) -> dict[str, Any]:
+    """Apply the verdict logic to an open query store (shared with the what-if simulator)."""
+    checks: dict[str, dict[str, Any]] = {}
+    summary: dict[str, int] = {}
+    evidence_states: dict[str, str] = {}
+    not_checked: list[str] = []
+    has_no_go = False
+    has_hold = False
+    for name, severity in HAZARD_SEVERITY.items():
+        hits = store.run_query(name)
+        review_candidates = []
+        class_counts: dict[str, int] = {}
+        if name == "superseded_references":
+            for hit in hits:
+                cls = hit["classification"]
+                class_counts[cls] = class_counts.get(cls, 0) + 1
+            review_candidates = [h for h in hits if not h["hold"]]
+            hits = [h for h in hits if h["hold"]]
+        count = len(hits)
+        _, missing_reason = EVIDENCE_REQUIREMENTS[name]
+        present = _evidence_present(graph, name, sarif_supplied)
+        # UNKNOWN = could not verify. A query hit still raises its original severity.
+        state = ("FAIL" if count else "PASS") if present else "UNKNOWN"
+        evidence_states[name] = state
+        summary[name] = count
+        checks[name] = {
+            "severity": severity,
+            "count": count,
+            "hits": hits,
+        }
+        if state == "UNKNOWN":
+            not_checked.append(name)
+            checks[name]["not_checked_reason"] = missing_reason
+            if name == "untested_risk_surface":
+                checks[name]["count_label"] = "high-risk files with no JUnit attached"
+        if name == "superseded_references":
+            checks[name]["review_candidates"] = review_candidates
+            checks[name]["review_count"] = len(review_candidates)
+            checks[name]["class_counts"] = dict(sorted(class_counts.items()))
+        if count > 0:
+            if severity == "NO_GO":
+                has_no_go = True
+            else:
+                has_hold = True
+
+    blast_rows = store.run_query("blast_radius_summary")
 
     blast = (
         dict(blast_rows[0])

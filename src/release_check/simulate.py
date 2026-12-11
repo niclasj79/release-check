@@ -12,8 +12,8 @@ import json
 from pathlib import Path
 from typing import Any, Sequence
 
-from release_check.graph import RelateGraphStore, ReleaseGraph, load_query_manifest
-from release_check.verdict import HAZARD_SEVERITY, REPORT_SCHEMA, evaluate_release
+from release_check.graph import RelateGraphStore, ReleaseGraph
+from release_check.verdict import HAZARD_SEVERITY, evaluate_release, evaluate_with_store
 
 WHAT_IF_SCHEMA = "release-check-what-if/1"
 
@@ -107,7 +107,7 @@ def _build_mutated_graph(
 
 def _simulate_in_relate_transaction(
     graph: ReleaseGraph,
-    mutated_digest: str,
+    mutated_graph: ReleaseGraph,
     *,
     revoke_decisions: Sequence[str],
     waive_findings: Sequence[str],
@@ -162,43 +162,27 @@ def _simulate_in_relate_transaction(
                 if hasattr(cur, "close"):
                     cur.close()
 
-            checks: dict[str, dict[str, Any]] = {}
-            summary: dict[str, int] = {}
-            has_no_go = False
-            has_hold = False
-            for name, severity in HAZARD_SEVERITY.items():
-                hits = store.run_query(name)
-                count = len(hits)
-                summary[name] = count
-                checks[name] = {"severity": severity, "count": count, "hits": hits}
-                if count > 0:
-                    if severity == "NO_GO":
-                        has_no_go = True
-                    else:
-                        has_hold = True
-            blast_rows = store.run_query("blast_radius_summary")
+            # Same verdict logic as evaluate_release (hold filter, evidence
+            # states, strict escalation); evidence presence is judged on the
+            # mutated graph so both backends agree.
+            release = mutated_graph.get_node("Release", mutated_graph.release_id)
+            props = release.properties if release else {}
+            simulated = evaluate_with_store(
+                mutated_graph,
+                store,
+                backend_used="relate-sdk",
+                replay=False,
+                queries_dir=queries_dir,
+                strict_evidence=props.get("strict_evidence") is True,
+                sarif_supplied=props.get("sarif_supplied") is True,
+            )
         finally:
             if hasattr(conn, "rollback"):
                 conn.rollback()
             if hasattr(conn, "autocommit"):
                 conn.autocommit = prev_ac
 
-    blast = dict(blast_rows[0]) if blast_rows else {}
-    blast.pop("release_id", None)
-    verdict = "NO_GO" if has_no_go else ("HOLD" if has_hold else "GO")
-    return {
-        "schema": REPORT_SCHEMA,
-        "release_id": graph.release_id,
-        "version": graph.version,
-        "backend": "relate-sdk",
-        "replay": False,
-        "verdict": verdict,
-        "graph_digest": mutated_digest,
-        "summary": summary,
-        "blast_radius": blast,
-        "checks": checks,
-        "cypher_queries": load_query_manifest(queries_dir),
-    }
+    return simulated
 
 
 def simulate_what_if(
@@ -245,7 +229,7 @@ def simulate_what_if(
     if baseline["backend"] == "relate-sdk":
         simulated = _simulate_in_relate_transaction(
             graph,
-            mutated_graph.graph_digest(),
+            mutated_graph,
             revoke_decisions=revokes,
             waive_findings=waives,
             pass_suites=passes,
