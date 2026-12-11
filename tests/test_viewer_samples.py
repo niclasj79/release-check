@@ -153,12 +153,25 @@ def test_banner_ci_phrase_comes_from_the_report() -> None:
     assert "Shipping blocked." in _banner_head(base)
 
 
-def test_go_banner_never_says_clear_with_unknown_evidence() -> None:
-    all_pass = {k: "PASS" for k in "abcde"}
+RULES = ["unwaived_blockers", "artifact_provenance_drift", "stale_doc_claims",
+         "superseded_references", "untested_risk_surface"]
+
+
+def test_go_banner_needs_an_explicit_pass_for_every_rule() -> None:
+    all_pass = {k: "PASS" for k in RULES}
     clear = _banner_head({"verdict": "GO", "evidence_states": all_pass, "not_checked": []})
     assert "Clear to ship. No blocking evidence found." in clear
-    partial = _banner_head({"verdict": "GO", "evidence_states": {**all_pass, "c": "UNKNOWN"}, "not_checked": ["c"]})
+    partial = _banner_head({"verdict": "GO", "evidence_states": {**all_pass, "stale_doc_claims": "UNKNOWN"},
+                            "not_checked": ["stale_doc_claims"]})
     assert "Clear to ship" not in partial
     assert "No blocking evidence in what was checked. 1 rule not checked." in partial
     assert partial.strip().endswith("|claim-banner held")
+    # empty and partial maps: missing rules are not checked
+    empty = _banner_head({"verdict": "GO", "evidence_states": {}, "not_checked": []})
+    assert "Clear to ship" not in empty and "5 rules not checked." in empty
+    some = _banner_head({"verdict": "GO", "evidence_states": {k: "PASS" for k in RULES[:3]}})
+    assert "Clear to ship" not in some and "2 rules not checked." in some
+    # a rule only present in report.summary must also be explicit
+    extra = _banner_head({"verdict": "GO", "evidence_states": all_pass, "summary": {"new_rule": 0}})
+    assert "Clear to ship" not in extra and "1 rule not checked." in extra
     assert "Clear to ship" not in _banner_head({"verdict": "GO"})

@@ -2080,10 +2080,13 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
       sub = `Exit code ${exitTxt} (HOLD) \u00b7 receipt verified, signer ${v.keyId} is trusted`;
     } else {
       // Never "clear to ship" while any rule's evidence is UNKNOWN (or coverage is not recorded).
-      const es = r.evidence_states && typeof r.evidence_states === "object" ? r.evidence_states : null;
-      const nc = es
-        ? Math.max(Object.values(es).filter((s) => s === "UNKNOWN").length, (r.not_checked || []).length)
-        : Math.max(Object.keys(CHECK_META).length, (r.not_checked || []).length);
+      const RULES = ["unwaived_blockers", "artifact_provenance_drift", "stale_doc_claims", "superseded_references", "untested_risk_surface"];
+      // A rule counts as checked only with an explicit PASS/FAIL for it; missing keys are not checked.
+      const ruleNames = Array.from(new Set(RULES.concat(Object.keys(r.summary || {}))));
+      const states = r.evidence_states && typeof r.evidence_states === "object" ? r.evidence_states : {};
+      const unchecked = new Set(r.not_checked || []);
+      ruleNames.forEach((k) => { if (states[k] !== "PASS" && states[k] !== "FAIL") unchecked.add(k); });
+      const nc = unchecked.size;
       if (nc) {
         cls = "held";
         head = `No blocking evidence in what was checked. ${nc} rule${nc === 1 ? "" : "s"} not checked.`;
