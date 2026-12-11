@@ -46,6 +46,11 @@ def _load_target(target_str: str, args: argparse.Namespace) -> tuple[ReleaseGrap
             ),
             None,
         )
+    if getattr(args, "sarif", None):
+        raise ValueError(
+            "--sarif can only be ingested with --from-git; a .rl database, snapshot or "
+            "release directory cannot take a SARIF report, so it would be silently ignored"
+        )
     target = Path(target_str)
     if target.is_file() and target.suffix == ".rl":
         graph = ReleaseGraph.from_relate_db(

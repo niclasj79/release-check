@@ -51,3 +51,19 @@ def test_strict_policy_and_sarif_survive_export_and_recheck(tmp_path: Path, caps
     snapped = json.loads(capsys.readouterr().out)
     assert snapped["strict_evidence"] is True
     assert snapped["evidence_states"]["unwaived_blockers"] == "PASS"
+
+
+@pytest.mark.parametrize("kind", ["snapshot", "directory", "rl"])
+def test_sarif_on_target_that_cannot_ingest_it_fails_loud(tmp_path: Path, capsys, kind: str) -> None:
+    root = Path(__file__).resolve().parents[1]
+    target = {
+        "directory": root / "fixture_repo" / "clean_release",
+        "rl": root / "demo" / "clean_release.rl",
+        "snapshot": None,
+    }[kind]
+    if target is None:
+        target = tmp_path / "s.json"
+        assert main(["scan", str(root / "fixture_repo" / "clean_release"), "--out", str(target)]) == 0
+        capsys.readouterr()
+    assert main(["check", str(target), "--sarif", str(tmp_path / "nonexistent.sarif")]) == 1
+    assert "--sarif can only be ingested with --from-git" in capsys.readouterr().err
