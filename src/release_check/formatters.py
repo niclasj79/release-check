@@ -56,9 +56,15 @@ def format_check_text(report: dict[str, Any]) -> str:
     ]
     triggered = False
     for name, count in report["summary"].items():
-        if _evidence_state(report, name) == "FAIL":
+        if count:
             triggered = True
-            lines.append(f"  - {name}: {count} ({report['checks'][name]['severity']})")
+            check = report["checks"][name]
+            label = check.get("count_label")
+            note = f" [{label}]" if label else ""
+            lines.append(f"  - {name}: {count}{note} ({check['severity']})")
+    review = report.get("checks", {}).get("superseded_references", {}).get("review_count", 0)
+    if review:
+        lines.append(f"  Review candidates (no verdict effect): {review} superseded-decision citations to check by hand")
     if not triggered:
         lines.append("  None found in the evidence checked.")
     return "\n".join(lines) + "\n"

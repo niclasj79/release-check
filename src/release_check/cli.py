@@ -12,6 +12,7 @@ from typing import Sequence
 from release_check.analyze import diff_releases, explain_entity
 from release_check.formatters import (
     format_check_markdown,
+    format_check_text,
     format_diff_markdown,
     format_what_if_markdown,
 )
@@ -84,12 +85,17 @@ def _cmd_check(args: argparse.Namespace) -> int:
     graph, readonly_rl = _load_target(args.target, args)
     use_readonly = readonly_rl if (readonly_rl is not None and not args.db and not args.replay and args.backend != "memory") else None
 
+    policy_doc = None
+    if getattr(args, "policy", None):
+        policy_doc = json.loads(Path(args.policy).read_text(encoding="utf-8"))
     report = evaluate_release(
         graph,
         db_path=args.db,
         read_only_db=use_readonly,
         backend=args.backend,
         replay=args.replay,
+        policy=policy_doc if isinstance(policy_doc, dict) else None,
+        sarif_supplied=bool(getattr(args, "sarif", None)),
     )
 
     if args.cypher_out:
@@ -157,13 +163,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
     elif fmt == "markdown":
         print(format_check_markdown(report, receipt_key_id=receipt_key_id), end="")
     else:
-        print(
-            f"Release Check [{report['release_id']}]: {report['verdict']} "
-            f"(backend={report['backend']}, digest={report['graph_digest'][:23]}...)"
-        )
-        for name, count in report["summary"].items():
-            if count:
-                print(f"  - {name}: {count} ({report['checks'][name]['severity']})")
+        print(format_check_text(report), end="")
     return EXIT_CODES.get(report["verdict"], 1)
 
 
