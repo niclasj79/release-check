@@ -385,7 +385,14 @@ def scan_git_repository(
     created_at = _to_utc_iso(str(overlay.get("created_at") or commits[0]["committed_at"]))
 
     graph = ReleaseGraph(release_id=rel_id, version=ver)
-    graph.add_node("Release", rel_id, version=ver, created_at=created_at)
+    # Persist how the evidence was gathered so an exported .rl or snapshot
+    # re-checked later keeps the same meaning (set only when true).
+    release_flags: dict[str, Any] = {}
+    if overlay.get("strict_evidence") is True:
+        release_flags["strict_evidence"] = True
+    if sarif_paths:
+        release_flags["sarif_supplied"] = True
+    graph.add_node("Release", rel_id, version=ver, created_at=created_at, **release_flags)
 
     # Optional explicit file risk/symbol overrides from policy overlay
     file_overrides: dict[str, dict[str, Any]] = {
@@ -504,6 +511,7 @@ def scan_release_directory(repo_dir: str | Path) -> ReleaseGraph:
         release_id,
         version=version,
         created_at=str(manifest.get("created_at", "")),
+        **({"strict_evidence": True} if manifest.get("strict_evidence") is True else {}),
     )
 
     # Files and symbols — live SHA-256 hashed from actual files on disk

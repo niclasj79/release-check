@@ -88,6 +88,12 @@ def _cmd_check(args: argparse.Namespace) -> int:
     policy_doc = None
     if getattr(args, "policy", None):
         policy_doc = json.loads(Path(args.policy).read_text(encoding="utf-8"))
+    if isinstance(policy_doc, dict) and policy_doc.get("strict_evidence") is True:
+        release_node = graph.get_node("Release", graph.release_id)
+        if release_node is not None:
+            release_node.properties["strict_evidence"] = True
+    # strict_evidence / sarif_supplied are read from the Release node, where the
+    # scanner recorded them (auto-discovered release-policy.json included).
     report = evaluate_release(
         graph,
         db_path=args.db,
@@ -95,7 +101,6 @@ def _cmd_check(args: argparse.Namespace) -> int:
         backend=args.backend,
         replay=args.replay,
         policy=policy_doc if isinstance(policy_doc, dict) else None,
-        sarif_supplied=bool(getattr(args, "sarif", None)),
     )
 
     if args.cypher_out:
