@@ -94,3 +94,35 @@ def test_relate_what_if_matches_memory_verdict_logic(scenario: str, strict: bool
         assert rc_rel["class_counts"] == rc_mem["class_counts"]
     if strict:
         assert rel["simulated"]["verdict"] == "HOLD"
+
+
+@pytest.mark.parametrize("suffix", [".json", ".rl"])
+def test_rejected_proof_export_leaves_no_file(tmp_path: Path, monkeypatch, capsys, suffix: str) -> None:
+    import release_check.cli as cli_mod
+    from release_check.graph import ReleaseGraph
+
+    root = Path(__file__).resolve().parents[1]
+
+    def broken_proof(graph, report):
+        stub = ReleaseGraph(graph.release_id, graph.version)
+        stub.add_node("Release", graph.release_id)
+        return stub, {"proof_nodes": 1, "full_nodes": 1, "proof_edges": 0,
+                      "full_edges": 0, "reduction_pct": 0}
+
+    monkeypatch.setattr(cli_mod, "extract_minimal_proof_graph", broken_proof)
+    out = tmp_path / f"proof{suffix}"
+    rc = main(["check", str(root / "fixture_repo" / "failing_release"),
+               "--export-proof", str(out), "--format", "json"])
+    assert rc == 1
+    assert "parity check failed" in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_accepted_proof_export_is_moved_into_place(tmp_path: Path, capsys) -> None:
+    root = Path(__file__).resolve().parents[1]
+    out = tmp_path / "proof.rl"
+    assert main(["check", str(root / "fixture_repo" / "failing_release"),
+                 "--export-proof", str(out), "--format", "json"]) == 3
+    capsys.readouterr()
+    assert out.is_file()
+    assert [p.name for p in tmp_path.iterdir()] == ["proof.rl"]

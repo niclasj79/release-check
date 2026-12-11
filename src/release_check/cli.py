@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -99,13 +100,14 @@ def _cmd_check(args: argparse.Namespace) -> int:
             release_node.properties["strict_evidence"] = True
     # strict_evidence / sarif_supplied are read from the Release node, where the
     # scanner recorded them (auto-discovered release-policy.json included).
+    policy_for_eval = policy_doc if isinstance(policy_doc, dict) else None
     report = evaluate_release(
         graph,
         db_path=args.db,
         read_only_db=use_readonly,
         backend=args.backend,
         replay=args.replay,
-        policy=policy_doc if isinstance(policy_doc, dict) else None,
+        policy=policy_for_eval,
     )
 
     if args.cypher_out:
@@ -117,22 +119,37 @@ def _cmd_check(args: argparse.Namespace) -> int:
         proof_path = Path(args.export_proof)
         proof_path.parent.mkdir(parents=True, exist_ok=True)
         proof_graph, proof_meta = extract_minimal_proof_graph(graph, report)
-        if proof_path.suffix.lower() == ".json":
-            proof_graph.save_snapshot(proof_path)
-            proof_report = evaluate_release(proof_graph, backend="memory", replay=True)
-        else:
-            proof_report = evaluate_release(
-                proof_graph,
-                db_path=proof_path,
-                backend="relate",
-                replay=False,
-            )
-        if proof_report["verdict"] != report["verdict"] or proof_report["summary"] != report["summary"]:
-            raise RuntimeError(
-                "Minimal proof export parity check failed: "
-                f"full={report['verdict']}/{report['summary']} vs "
-                f"proof={proof_report['verdict']}/{proof_report['summary']}"
-            )
+        # Build and validate beside the target; only a proof that reproduces the
+        # verdict is moved into place, a rejected one is deleted.
+        tmp_path = proof_path.with_name(f".{proof_path.stem}.partial{proof_path.suffix}")
+        try:
+            if proof_path.suffix.lower() == ".json":
+                proof_graph.save_snapshot(tmp_path)
+                proof_report = evaluate_release(
+                    proof_graph, backend="memory", replay=True, policy=policy_for_eval
+                )
+            else:
+                proof_report = evaluate_release(
+                    proof_graph,
+                    db_path=tmp_path,
+                    backend="relate",
+                    replay=False,
+                    policy=policy_for_eval,
+                )
+            if (
+                proof_report["verdict"] != report["verdict"]
+                or proof_report["summary"] != report["summary"]
+            ):
+                raise RuntimeError(
+                    "Minimal proof export parity check failed (proof file not written): "
+                    f"full={report['verdict']}/{report['summary']} vs "
+                    f"proof={proof_report['verdict']}/{proof_report['summary']}"
+                )
+            os.replace(tmp_path, proof_path)
+        except BaseException:
+            for leftover in tmp_path.parent.glob(tmp_path.name + "*"):
+                leftover.unlink(missing_ok=True)
+            raise
         proof_sha = "sha256:" + hashlib.sha256(proof_path.read_bytes()).hexdigest()
         print(
             f"Proof artifact exported: {proof_path} "
