@@ -1531,7 +1531,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   "use strict";
 
   const SAMPLE_CAPTIONS = {
-    failing: "Fixture RC1 (demo/failing_release.rl): revoked waiver D-01->D-02 exposes critical blocker F-01, unwaived blocker F-02, post-build SHA-256 drift on signer.py, stale doc claim, and failed payments suite.",
+    failing: "Fixture RC1 (demo/failing_release.rl): revoked waiver D-01->D-02 exposes critical blocker F-01, unwaived blocker F-02, post-build SHA-256 drift on signer.py, stale doc claim, and a coverage gap: ledger.py changed and no passing suite covers it (the payments suite passes but covers only the settlement client).",
     hold: "Fixture RC2 (demo/hold_release.rl): blockers fixed and wheel rebuilt cleanly (0 NO_GO), but Release Check holds GA for a 3-hop superseded decision chain (D-01 -> D-02 -> D-04), stale doc claim, and skipped reconciliation suite.",
     clean: "Fixture GA 2.4.0 (demo/clean_release.rl): all blockers resolved or actively waived, docs verified against live SHA-256 digests, all suites passing, and wheel provenance matches disk.",
     relate: "Real repo relatedb/relate, zero-config (v1.5.0..HEAD, no policy file). Counts below are computed from the signed report. Counts are citations (one per citing line and cited decision), not lines. This is a trimmed view: all likely conflicts are kept, review candidates are cut to a sample plus the hand-checked AGENTS.md citation."
