@@ -65,4 +65,10 @@ backstage (Spotify) is in the first table. Runs took 4 to 13 seconds each, twelv
 5. **Decision records that share a number collapse into one.** memgraph has three different decisions numbered `005` (multi-tenant RBAC, query memory tracking, USearch); the graph keeps only USearch, so two decisions disappear without a warning.
 6. **Code symbols are read only for Python, Rust and TypeScript/JavaScript** (already stated in the README's limitations): C, C++, Java and Erlang repos show 0 symbols, and their files are tracked by path and SHA-256 only.
 
+7. **Auto-detection looks in five folders only:** `docs/adr`, `docs/adrs`, `docs/decisions`, `adr`, `adrs`, top level of each. Without `--adr-dir`, adr-tools' own default `doc/adr` (adr-tools, cljdoc, skupper, openrewrite) and `docs/architecture-decisions` (backstage) give 0 decisions. memgraph's `ADRs/` was found only because Windows ignores letter case in folder names; on Linux it would be missed.
+
+### Release Check on its own repository
+
+Run at `c2b4403`, last 15 commits. Zero-config: `HOLD` (exit 2), 37 files, 30 symbols, 0 decisions (the repo keeps no decision records); the one hit is `src/release_check/graph.py`, high risk, with no test results attached. With [`examples/self-check-policy.json`](../../examples/self-check-policy.json), which declares the two test suites, two decisions, two doc claims and the build artifact: `GO` (exit 0), with four rules `PASS` and `unwaived_blockers` `UNKNOWN` because no SARIF scan was attached. The policy run is pinned by `tests/test_release_check.py`; CI runs the demos, not this self-check.
+
 What held up: commit and file discovery matched the independent count on every repo once deleted files are accounted for, memgraph's root-level `ADRs/` folder was found without `--adr-dir`, and every report and receipt was produced without an error.
