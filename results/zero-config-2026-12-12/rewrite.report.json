@@ -1,0 +1,3518 @@
+{
+  "backend": "relate-sdk",
+  "blast_radius": {
+    "artifacts": 0,
+    "commits": 15,
+    "decisions": 17,
+    "doc_claims": 0,
+    "files": 380,
+    "findings": 0,
+    "symbols": 93,
+    "test_suites": 0
+  },
+  "checks": {
+    "artifact_provenance_drift": {
+      "count": 0,
+      "hits": [],
+      "not_checked_reason": "no Artifact with a recorded input digest (DERIVES_FROM input_sha256)",
+      "severity": "NO_GO"
+    },
+    "stale_doc_claims": {
+      "count": 0,
+      "hits": [],
+      "not_checked_reason": "no DocClaim with documented target files and a verification time",
+      "severity": "HOLD"
+    },
+    "superseded_references": {
+      "class_counts": {},
+      "count": 0,
+      "hits": [],
+      "review_candidates": [],
+      "review_count": 0,
+      "severity": "HOLD"
+    },
+    "untested_risk_surface": {
+      "count": 340,
+      "count_label": "high-risk files with no JUnit attached",
+      "hits": [
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-gradle/src/main/java/org/openrewrite/gradle/marker/GradleDependencyConfiguration.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-gradle/src/main/java/org/openrewrite/gradle/marker/GradleDependencyConfiguration.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-gradle/src/test/java/org/openrewrite/gradle/UpgradeDependencyVersionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-gradle/src/test/java/org/openrewrite/gradle/UpgradeDependencyVersionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1cb1afb",
+          "file_path": "rewrite-javascript/rewrite/src/javascript/parser.ts",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:1cb1afb",
+            "File:rewrite-javascript/rewrite/src/javascript/parser.ts"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/DepPath.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/DepPath.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/DepsResolver.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/DepsResolver.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/Install.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/Install.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "e982dcf",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/Install.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:e982dcf",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/Install.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/LockedPeerVersions.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/LockedPeerVersions.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/PnpmLockRegenerator.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/PnpmLockRegenerator.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/PnpmRelease.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/PnpmRelease.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/PnpmRelease.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/PnpmRelease.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "e982dcf",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/PnpmRelease.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:e982dcf",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/PnpmRelease.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/Recursive.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/Recursive.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependencies.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependencies.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "e982dcf",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependencies.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:e982dcf",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependencies.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependencyTree.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependencyTree.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "e982dcf",
+          "file_path": "rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/Verification.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:e982dcf",
+            "File:rewrite-javascript/src/main/java/org/openrewrite/javascript/internal/lock/pnpm/Verification.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/DepPathTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/DepPathTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/LockedPeerVersionsTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/LockedPeerVersionsTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/Pnpm11Test.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/Pnpm11Test.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/Pnpm11Test.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/Pnpm11Test.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/PnpmRecording.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/PnpmRecording.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependenciesTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependenciesTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "e982dcf",
+          "file_path": "rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependenciesTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:e982dcf",
+            "File:rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependenciesTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependencyTreeTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/ResolveDependencyTreeTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "e982dcf",
+          "file_path": "rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/VerificationTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:e982dcf",
+            "File:rewrite-javascript/src/test/java/org/openrewrite/javascript/internal/lock/pnpm/VerificationTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/injected-link-follows-peers/.npmrc",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/injected-link-follows-peers/.npmrc"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/injected-link-follows-peers/consumer/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/injected-link-follows-peers/consumer/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/injected-link-follows-peers/n/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/injected-link-follows-peers/n/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/injected-link-follows-peers/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/injected-link-follows-peers/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/injected-link-follows-peers/q/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/injected-link-follows-peers/q/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-second/.npmrc",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-second/.npmrc"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-second/a/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-second/a/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-second/b/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-second/b/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-second/d/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-second/d/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-second/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-second/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-tiers/.npmrc",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-tiers/.npmrc"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-tiers/a/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-tiers/a/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-tiers/b/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-tiers/b/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-tiers/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-tiers/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/.npmrc",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/.npmrc"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/a/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/a/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/b/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/b/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/c/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/c/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/d/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/d/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6cb0724",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6cb0724",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/optional-peer-unlisted/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-any/.npmrc",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-any/.npmrc"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-any/app/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-any/app/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-any/lib/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-any/lib/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-any/other/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-any/other/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-any/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-any/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-named/.npmrc",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-named/.npmrc"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-named/app/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-named/app/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-named/lib/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-named/lib/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-named/other/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-named/other/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-named/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/stale-peer-pin-named/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/.npmrc",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/.npmrc"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/.recording-dir",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/.recording-dir"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/a/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/a/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/b/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/b/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/outcomes/11.28.6.err",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/outcomes/11.28.6.err"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/outcomes/11.28.7.err",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/outcomes/11.28.7.err"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/patches/is-odd.patch",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch-everywhere/patches/is-odd.patch"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/.npmrc",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/.npmrc"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/.recording-dir",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/.recording-dir"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/a/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/a/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/b/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/b/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/outcomes/11.28.6.err",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/outcomes/11.28.6.err"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/package.json.fixture",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/package.json.fixture"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4074e90",
+          "file_path": "rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/patches/is-odd.patch",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4074e90",
+            "File:rewrite-javascript/src/test/resources/pnpm/pnpm11/unshared-unused-patch/patches/is-odd.patch"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4633e02",
+          "file_path": "rewrite-kotlin/src/main/java/org/openrewrite/kotlin/KotlinParser.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4633e02",
+            "File:rewrite-kotlin/src/main/java/org/openrewrite/kotlin/KotlinParser.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "c944d8d",
+          "file_path": "rewrite-kotlin/src/main/java/org/openrewrite/kotlin/KotlinParser.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:c944d8d",
+            "File:rewrite-kotlin/src/main/java/org/openrewrite/kotlin/KotlinParser.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "c944d8d",
+          "file_path": "rewrite-kotlin/src/main/java/org/openrewrite/kotlin/internal/KotlinPrinter.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:c944d8d",
+            "File:rewrite-kotlin/src/main/java/org/openrewrite/kotlin/internal/KotlinPrinter.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "c944d8d",
+          "file_path": "rewrite-kotlin/src/main/java/org/openrewrite/kotlin/internal/KotlinTreeParserVisitor.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:c944d8d",
+            "File:rewrite-kotlin/src/main/java/org/openrewrite/kotlin/internal/KotlinTreeParserVisitor.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "c944d8d",
+          "file_path": "rewrite-kotlin/src/main/java/org/openrewrite/kotlin/marker/SquareBrackets.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:c944d8d",
+            "File:rewrite-kotlin/src/main/java/org/openrewrite/kotlin/marker/SquareBrackets.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "c944d8d",
+          "file_path": "rewrite-kotlin/src/main/kotlin/org/openrewrite/kotlin/KotlinTypeSignatureBuilder.kt",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:c944d8d",
+            "File:rewrite-kotlin/src/main/kotlin/org/openrewrite/kotlin/KotlinTypeSignatureBuilder.kt"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "c944d8d",
+          "file_path": "rewrite-kotlin/src/main/kotlin/org/openrewrite/kotlin/internal/ScriptCompilerPlugin.kt",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:c944d8d",
+            "File:rewrite-kotlin/src/main/kotlin/org/openrewrite/kotlin/internal/ScriptCompilerPlugin.kt"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "c944d8d",
+          "file_path": "rewrite-kotlin/src/test/java/org/openrewrite/kotlin/tree/AnnotationTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:c944d8d",
+            "File:rewrite-kotlin/src/test/java/org/openrewrite/kotlin/tree/AnnotationTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "c944d8d",
+          "file_path": "rewrite-kotlin/src/test/java/org/openrewrite/kotlin/tree/Kotlin25SyntaxTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:c944d8d",
+            "File:rewrite-kotlin/src/test/java/org/openrewrite/kotlin/tree/Kotlin25SyntaxTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/ChangeParentPom.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/ChangeParentPom.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/MavenDownloadingExceptions.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/MavenDownloadingExceptions.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/MavenExecutionContextView.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/MavenExecutionContextView.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "3181bec",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/MavenParser.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:3181bec",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/MavenParser.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/MavenParser.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/MavenParser.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/RemoveRedundantDependencyVersions.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/RemoveRedundantDependencyVersions.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/SharedMavenPomCacheExtension.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/SharedMavenPomCacheExtension.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/UpdateMavenModel.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/UpdateMavenModel.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/UpgradeDependencyVersion.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/UpgradeDependencyVersion.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/cache/CompositeMavenPomCache.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/cache/CompositeMavenPomCache.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/cache/InMemoryMavenPomCache.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/cache/InMemoryMavenPomCache.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/cache/MavenPomCache.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/cache/MavenPomCache.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/cache/RocksdbMavenPomCache.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/cache/RocksdbMavenPomCache.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/MavenPomDownloader.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/MavenPomDownloader.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b4f25a7",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/MavenPomDownloader.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:b4f25a7",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/MavenPomDownloader.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/MavenRepositoryRequests.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/MavenRepositoryRequests.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/MavenResolution.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/MavenResolution.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/MavenResolverClassLoader.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/MavenResolverClassLoader.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/MissingDependencyPoms.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/MissingDependencyPoms.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/PomXmlRegistry.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/PomXmlRegistry.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/SynchronizedResolutionEventListener.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/SynchronizedResolutionEventListener.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/VersionRequirement.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/VersionRequirement.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/BomGavAttributor.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/BomGavAttributor.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/CollectContext.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/CollectContext.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/CollectedGraph.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/CollectedGraph.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/DefaultMavenResolution.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/DefaultMavenResolution.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/DependencyConversions.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/DependencyConversions.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/DependencyGraphCollector.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/DependencyGraphCollector.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/DependencyGraphMapper.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/DependencyGraphMapper.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/EffectiveModelBuilder.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/EffectiveModelBuilder.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/EffectivePomMapper.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/EffectivePomMapper.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/EffectiveSettings.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/EffectiveSettings.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ExclusionAttributor.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ExclusionAttributor.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/FailedRequests.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/FailedRequests.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/HttpSenderTransporter.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/HttpSenderTransporter.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ModelBuildingErrors.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ModelBuildingErrors.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ModelBuildingOutcome.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ModelBuildingOutcome.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PinnedVersionResolver.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PinnedVersionResolver.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PluginConfigurations.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PluginConfigurations.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PomArtifactDescriptorReader.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PomArtifactDescriptorReader.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PomCacheModelResolver.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PomCacheModelResolver.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6d877f8",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PomCacheModelResolver.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6d877f8",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PomCacheModelResolver.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PomToModelConverter.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/PomToModelConverter.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ReactorWorkspace.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ReactorWorkspace.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b4f25a7",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ReactorWorkspace.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:b4f25a7",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ReactorWorkspace.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RegionMetadataResolver.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RegionMetadataResolver.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "d974989",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RegionMetadataResolver.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:d974989",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RegionMetadataResolver.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RepositoryCacheModelCache.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RepositoryCacheModelCache.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RepositoryPomReader.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RepositoryPomReader.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4f09c91",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RepositoryPomReader.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4f09c91",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RepositoryPomReader.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RepositorySystemSessionFactory.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/RepositorySystemSessionFactory.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ResolverSettings.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ResolverSettings.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6d877f8",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ResolverSettings.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6d877f8",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/internal/resolution/ResolverSettings.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6256956",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/marketplace/MavenRecipeBundleResolver.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6256956",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/marketplace/MavenRecipeBundleResolver.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/tree/MavenResolutionResult.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/tree/MavenResolutionResult.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/tree/Pom.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/tree/Pom.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/tree/ProfileActivation.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/tree/ProfileActivation.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/tree/ResolutionEventListener.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/tree/ResolutionEventListener.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/tree/ResolvedDependency.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/tree/ResolvedDependency.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/tree/ResolvedPom.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/tree/ResolvedPom.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/utilities/MavenArtifactDownloader.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/utilities/MavenArtifactDownloader.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/utilities/PrintMavenAsDot.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/utilities/PrintMavenAsDot.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/main/java/org/openrewrite/maven/utilities/RetainVersions.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/main/java/org/openrewrite/maven/utilities/RetainVersions.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/AddDependencyTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/AddDependencyTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/AddManagedDependencyTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/AddManagedDependencyTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/AddParentPomTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/AddParentPomTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/AddPluginTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/AddPluginTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/AddPropertyTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/AddPropertyTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/ChangeDependencyGroupIdAndArtifactIdTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/ChangeDependencyGroupIdAndArtifactIdTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/ChangeParentPomTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/ChangeParentPomTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/IncrementProjectVersionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/IncrementProjectVersionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/ManageDependenciesTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/ManageDependenciesTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/MavenDependencyFailuresTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/MavenDependencyFailuresTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "3181bec",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/MavenParserTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:3181bec",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/MavenParserTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/MavenParserTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/MavenParserTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b4f25a7",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/MavenParserTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:b4f25a7",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/MavenParserTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/OrderPomElementsTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/OrderPomElementsTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/RemoveDependencyTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/RemoveDependencyTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/RemoveRedundantDependencyVersionsTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/RemoveRedundantDependencyVersionsTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/RemoveRedundantPropertiesTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/RemoveRedundantPropertiesTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/RemoveUnusedPropertiesTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/RemoveUnusedPropertiesTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/ReproducibleBuildsTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/ReproducibleBuildsTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/UpdateMavenModelTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/UpdateMavenModelTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/UpdateMavenProjectPropertyJavaVersionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/UpdateMavenProjectPropertyJavaVersionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/UpdateScmFromGitOriginTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/UpdateScmFromGitOriginTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/UpgradeDependencyVersionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/UpgradeDependencyVersionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/UpgradeTransitiveDependencyVersionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/UpgradeTransitiveDependencyVersionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/cache/MavenPomBytesCacheTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/cache/MavenPomBytesCacheTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/cleanup/NoSystemScopeDependenciesTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/cleanup/NoSystemScopeDependenciesTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/MavenPomDownloaderTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/MavenPomDownloaderTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b4f25a7",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/MavenPomDownloaderTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:b4f25a7",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/MavenPomDownloaderTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/MavenRepositoryRequestsTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/MavenRepositoryRequestsTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/MavenResolverClassLoaderTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/MavenResolverClassLoaderTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/VersionRequirementTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/VersionRequirementTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/AuthFallbackTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/AuthFallbackTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/BomGavAttributorTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/BomGavAttributorTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/CanonicalResolution.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/CanonicalResolution.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/CanonicalResolutionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/CanonicalResolutionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/CompileScopeWideningTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/CompileScopeWideningTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/DefaultMavenResolutionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/DefaultMavenResolutionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/DependencyGraphCollectorTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/DependencyGraphCollectorTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/DependencyGraphMapperTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/DependencyGraphMapperTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/DeterminismTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/DeterminismTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/EffectiveModelBuilderTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/EffectiveModelBuilderTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/EffectivePomMapperTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/EffectivePomMapperTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/EffectivePomProjectionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/EffectivePomProjectionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/FileRepoTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/FileRepoTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/FixtureHarness.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/FixtureHarness.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/GraphAssertions.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/GraphAssertions.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/HtmlIndexMetadataTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/HtmlIndexMetadataTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/HttpSenderTransporterAuthFallbackTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/HttpSenderTransporterAuthFallbackTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/HttpSenderTransporterClassifyTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/HttpSenderTransporterClassifyTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "4f09c91",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MetaVersionFailureTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:4f09c91",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MetaVersionFailureTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "d974989",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MetaVersionFailureTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:d974989",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MetaVersionFailureTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MetadataRegionRoutingTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MetadataRegionRoutingTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MetaversionResolutionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MetaversionResolutionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MirrorMatrixTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MirrorMatrixTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6d877f8",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MirrorMatrixTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6d877f8",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MirrorMatrixTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MockMavenRepo.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MockMavenRepo.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MockMavenServer.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/MockMavenServer.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/NegativeCachingTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/NegativeCachingTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/NestedImportBomTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/NestedImportBomTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ParentRepositoriesTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ParentRepositoriesTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/PartialFailureCompleteModelTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/PartialFailureCompleteModelTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/PomToModelConverterTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/PomToModelConverterTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ReResolutionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ReResolutionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ReactorWorkspaceTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ReactorWorkspaceTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/RecordingHttpSender.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/RecordingHttpSender.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/RecordingResolutionListener.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/RecordingResolutionListener.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/RemoteRepositoryFilteringOffTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/RemoteRepositoryFilteringOffTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/RepositorySystemSessionFactoryTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/RepositorySystemSessionFactoryTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ResolutionDiff.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ResolutionDiff.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ResolutionEventsTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ResolutionEventsTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ResolutionNormalizer.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ResolutionNormalizer.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ResolverSettingsTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/ResolverSettingsTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/SnapshotResolutionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/SnapshotResolutionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/SupplierOverrideParityTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/SupplierOverrideParityTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/SyntheticHarness.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/SyntheticHarness.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/TestResolverSettings.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/TestResolverSettings.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/TinyMavenRepo.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/internal/resolution/TinyMavenRepo.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "6256956",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/marketplace/MavenRecipeBundleResolverTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:6256956",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/marketplace/MavenRecipeBundleResolverTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/search/EffectiveMavenRepositoriesTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/search/EffectiveMavenRepositoriesTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/search/FindDependencyTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/search/FindDependencyTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/search/FindMavenSettingsTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/search/FindMavenSettingsTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/search/ParentPomInsightTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/search/ParentPomInsightTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/tree/IdentityContractsTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/tree/IdentityContractsTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/tree/ResolvedPomTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/tree/ResolvedPomTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/java/org/openrewrite/maven/tree/SerializedLstCompatibilityTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/java/org/openrewrite/maven/tree/SerializedLstCompatibilityTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-multi/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-multi/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-multi/repo/org/example/bom-inner/1.0/bom-inner-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-multi/repo/org/example/bom-inner/1.0/bom-inner-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-multi/repo/org/example/bom-outer/1.0/bom-outer-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-multi/repo/org/example/bom-outer/1.0/bom-outer-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-multi/repo/org/example/managed-y/2.0/managed-y-2.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-multi/repo/org/example/managed-y/2.0/managed-y-2.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-multi/repo/org/example/managed-y/2.0/managed-y-2.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-multi/repo/org/example/managed-y/2.0/managed-y-2.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/bom/1.0/bom-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/bom/1.0/bom-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/defined-c/1.5/defined-c-1.5.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/defined-c/1.5/defined-c-1.5.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/defined-c/1.5/defined-c-1.5.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/defined-c/1.5/defined-c-1.5.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/managed-a/2.0/managed-a-2.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/managed-a/2.0/managed-a-2.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/managed-a/2.0/managed-a-2.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/managed-a/2.0/managed-a-2.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/managed-b/2.0/managed-b-2.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/managed-b/2.0/managed-b-2.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/managed-b/2.0/managed-b-2.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/bom-import-single/repo/org/example/managed-b/2.0/managed-b-2.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/classifiers/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/classifiers/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/classifiers/repo/org/example/multi/1.0/multi-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/classifiers/repo/org/example/multi/1.0/multi-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/classifiers/repo/org/example/multi/1.0/multi-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/classifiers/repo/org/example/multi/1.0/multi-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/classifiers/repo/org/example/multi/1.1/multi-1.1.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/classifiers/repo/org/example/multi/1.1/multi-1.1.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/classifiers/repo/org/example/multi/1.1/multi-1.1.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/classifiers/repo/org/example/multi/1.1/multi-1.1.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/a/1.0/a-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/a/1.0/a-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/a/1.0/a-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/a/1.0/a-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/b/1.0/b-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/b/1.0/b-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/b/1.0/b-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/b/1.0/b-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/c/1.0/c-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/c/1.0/c-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/c/1.0/c-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/c/1.0/c-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/c/2.0/c-2.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/c/2.0/c-2.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/c/2.0/c-2.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-equal-depth/repo/org/example/c/2.0/c-2.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/a/1.0/a-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/a/1.0/a-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/a/1.0/a-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/a/1.0/a-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/b/1.0/b-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/b/1.0/b-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/b/1.0/b-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/b/1.0/b-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/c/1.0/c-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/c/1.0/c-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/c/1.0/c-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/c/1.0/c-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/c/2.0/c-2.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/c/2.0/c-2.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/c/2.0/c-2.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/c/2.0/c-2.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/d/1.0/d-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/d/1.0/d-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/d/1.0/d-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/conflict-unequal-depth/repo/org/example/d/1.0/d-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/empty-classifier/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/empty-classifier/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/empty-classifier/repo/org/example/leaf/1.0/leaf-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/empty-classifier/repo/org/example/leaf/1.0/leaf-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/empty-classifier/repo/org/example/leaf/1.0/leaf-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/empty-classifier/repo/org/example/leaf/1.0/leaf-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/empty-classifier/repo/org/example/mid/1.0/mid-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/empty-classifier/repo/org/example/mid/1.0/mid-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/empty-classifier/repo/org/example/mid/1.0/mid-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/empty-classifier/repo/org/example/mid/1.0/mid-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/exclusions/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/exclusions/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/a/1.0/a-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/a/1.0/a-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/a/1.0/a-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/a/1.0/a-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/c/1.0/c-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/c/1.0/c-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/c/1.0/c-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/c/1.0/c-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/d/1.0/d-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/d/1.0/d-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/d/1.0/d-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/exclusions/repo/org/example/d/1.0/d-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/file-activation/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/file-activation/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/file-activation/repo/org/example/present-dep/1.0/present-dep-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/file-activation/repo/org/example/present-dep/1.0/present-dep-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/optional/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/optional/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/a/1.0/a-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/a/1.0/a-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/a/1.0/a-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/a/1.0/a-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/c/1.0/c-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/c/1.0/c-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/c/1.0/c-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/c/1.0/c-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/e/1.0/e-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/e/1.0/e-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/e/1.0/e-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/optional/repo/org/example/e/1.0/e-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/from-parent/1.0/from-parent-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/from-parent/1.0/from-parent-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/from-parent/1.0/from-parent-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/from-parent/1.0/from-parent-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/grandparent/1/grandparent-1.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/grandparent/1/grandparent-1.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/leaf/1.0/leaf-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/leaf/1.0/leaf-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/leaf/1.0/leaf-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/leaf/1.0/leaf-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/parent/1/parent-1.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-chain/repo/org/example/parent/1/parent-1.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/repo/org/example/leaf/2.5/leaf-2.5.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/repo/org/example/leaf/2.5/leaf-2.5.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/repo/org/example/leaf/2.5/leaf-2.5.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/repo/org/example/leaf/2.5/leaf-2.5.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/repo/org/example/mid-parent/2.5/mid-parent-2.5.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/repo/org/example/mid-parent/2.5/mid-parent-2.5.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/repo/org/example/mid/1.0/mid-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/repo/org/example/mid/1.0/mid-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/repo/org/example/mid/1.0/mid-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/parent-version-expr/repo/org/example/mid/1.0/mid-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/plugins-executions/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/plugins-executions/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/plugins-executions/repo/org/example/plugin-parent/1/plugin-parent-1.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/plugins-executions/repo/org/example/plugin-parent/1/plugin-parent-1.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/explicit-dep/1.0/explicit-dep-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/explicit-dep/1.0/explicit-dep-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/explicit-dep/1.0/explicit-dep-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/explicit-dep/1.0/explicit-dep-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/jdk-dep/1.0/jdk-dep-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/jdk-dep/1.0/jdk-dep-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/jdk-dep/1.0/jdk-dep-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/jdk-dep/1.0/jdk-dep-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/prop-dep/1.0/prop-dep-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/prop-dep/1.0/prop-dep-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/prop-dep/1.0/prop-dep-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/profile-activation/repo/org/example/prop-dep/1.0/prop-dep-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/property-indirection/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/property-indirection/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/property-indirection/repo/org/example/p/2.0/p-2.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/property-indirection/repo/org/example/p/2.0/p-2.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/property-indirection/repo/org/example/p/2.0/p-2.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/property-indirection/repo/org/example/p/2.0/p-2.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/property-indirection/repo/org/example/prop-parent/1/prop-parent-1.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/property-indirection/repo/org/example/prop-parent/1/prop-parent-1.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/relocation/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/relocation/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/relocation/repo/org/example/newg/1.0/newg-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/relocation/repo/org/example/newg/1.0/newg-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/relocation/repo/org/example/newg/1.0/newg-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/relocation/repo/org/example/newg/1.0/newg-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/relocation/repo/org/example/oldg/1.0/oldg-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/relocation/repo/org/example/oldg/1.0/oldg-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/relocation/repo/org/example/oldg/1.0/oldg-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/relocation/repo/org/example/oldg/1.0/oldg-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/pom.xml",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/pom.xml"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/c-dep/1.0/c-dep-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/c-dep/1.0/c-dep-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/c-dep/1.0/c-dep-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/c-dep/1.0/c-dep-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/c-trans/1.0/c-trans-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/c-trans/1.0/c-trans-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/c-trans/1.0/c-trans-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/c-trans/1.0/c-trans-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/o-dep/1.0/o-dep-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/o-dep/1.0/o-dep-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/o-dep/1.0/o-dep-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/o-dep/1.0/o-dep-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/p-dep/1.0/p-dep-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/p-dep/1.0/p-dep-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/p-dep/1.0/p-dep-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/p-dep/1.0/p-dep-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/r-dep/1.0/r-dep-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/r-dep/1.0/r-dep-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/r-dep/1.0/r-dep-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/r-dep/1.0/r-dep-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/r-trans/1.0/r-trans-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/r-trans/1.0/r-trans-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/r-trans/1.0/r-trans-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/r-trans/1.0/r-trans-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/t-dep/1.0/t-dep-1.0.jar",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/t-dep/1.0/t-dep-1.0.jar"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45334d5",
+          "file_path": "rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/t-dep/1.0/t-dep-1.0.pom",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:45334d5",
+            "File:rewrite-maven/src/test/resources/resolution-fixtures/scope-matrix/repo/org/example/t-dep/1.0/t-dep-1.0.pom"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "e0c9cef",
+          "file_path": "rewrite-python/rewrite/src/rewrite/python/ty_client.py",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:e0c9cef",
+            "File:rewrite-python/rewrite/src/rewrite/python/ty_client.py"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "e0c9cef",
+          "file_path": "rewrite-python/rewrite/src/rewrite/python/type_mapping.py",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:e0c9cef",
+            "File:rewrite-python/rewrite/src/rewrite/python/type_mapping.py"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "34b7158",
+          "file_path": "rewrite-scala/src/main/java/org/openrewrite/scala/ScalaParser.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:34b7158",
+            "File:rewrite-scala/src/main/java/org/openrewrite/scala/ScalaParser.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "34b7158",
+          "file_path": "rewrite-scala/src/main/java/org/openrewrite/scala/marker/ScalaVersion.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:34b7158",
+            "File:rewrite-scala/src/main/java/org/openrewrite/scala/marker/ScalaVersion.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "34b7158",
+          "file_path": "rewrite-scala/src/main/java/org/openrewrite/scala/search/UsesScalaVersion.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:34b7158",
+            "File:rewrite-scala/src/main/java/org/openrewrite/scala/search/UsesScalaVersion.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "34b7158",
+          "file_path": "rewrite-scala/src/test/java/org/openrewrite/scala/ScalaVersionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:34b7158",
+            "File:rewrite-scala/src/test/java/org/openrewrite/scala/ScalaVersionTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "34b7158",
+          "file_path": "rewrite-scala/src/test/java/org/openrewrite/scala/search/UsesScalaVersionTest.java",
+          "path": [
+            "Release:git-b4f25a7",
+            "Commit:34b7158",
+            "File:rewrite-scala/src/test/java/org/openrewrite/scala/search/UsesScalaVersionTest.java"
+          ],
+          "risk_tier": "high"
+        }
+      ],
+      "not_checked_reason": "no TestSuite nodes with COVERS edges (no JUnit attached)",
+      "severity": "HOLD"
+    },
+    "unwaived_blockers": {
+      "count": 0,
+      "hits": [],
+      "not_checked_reason": "no Finding nodes or SARIF supplied",
+      "severity": "NO_GO"
+    }
+  },
+  "cypher_queries": [
+    {
+      "cypher": "// Query 1: Unwaived Critical/High Blockers (NO_GO)\n// Multi-hop traversal: Release -> Commit -> File <- Finding, excluding findings\n// covered by an active (unsuperseded, non-expired) Decision -[:WAIVES]-> Finding.\nMATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[:FLAGS]-(finding:Finding)\nWHERE finding.severity IN ['critical', 'high']\n  AND NOT EXISTS {\n    MATCH (d:Decision)-[:WAIVES]->(finding)\n    WHERE (d.expires_at IS NULL OR d.expires_at = '' OR d.expires_at >= r.created_at)\n      AND NOT EXISTS {\n        MATCH (:Decision)-[:SUPERSEDES]->(d)\n      }\n  }\nRETURN DISTINCT\n  finding.id AS finding_id,\n  finding.severity AS severity,\n  finding.title AS title,\n  f.path AS file_path,\n  c.id AS commit_id,\n  ['Release:' + r.id, 'Commit:' + c.id, 'File:' + f.path, 'Finding:' + finding.id] AS path\nORDER BY severity ASC, finding_id ASC, file_path ASC, commit_id ASC;\n",
+      "file": "queries/unwaived_blockers.cypher",
+      "name": "unwaived_blockers",
+      "sha256": "sha256:91bbb1c5f930636a1dfa1c091987c42ed09c8f6c6386a12efd2573eeddd7004d"
+    },
+    {
+      "cypher": "// Query 2: Artifact Provenance Drift (NO_GO)\n// Finds release build artifacts whose recorded input_sha256 no longer matches\n// the current SHA-256 of the source File they derive from.\nMATCH (r:Release {id: $release_id})-[:BUILDS]->(a:Artifact)-[dep:DERIVES_FROM]->(f:File)\nWHERE dep.input_sha256 <> f.sha256\nRETURN DISTINCT\n  a.id AS artifact_id,\n  a.name AS artifact_name,\n  f.path AS file_path,\n  dep.input_sha256 AS artifact_input_sha256,\n  f.sha256 AS current_file_sha256,\n  ['Release:' + r.id, 'Artifact:' + a.id, 'File:' + f.path] AS path\nORDER BY artifact_id ASC, file_path ASC;\n",
+      "file": "queries/artifact_provenance_drift.cypher",
+      "name": "artifact_provenance_drift",
+      "sha256": "sha256:bbdc678b9d53d9f74267990cb2af8e20242d5c61f20b0d53425210dd59e8297f"
+    },
+    {
+      "cypher": "// Query 3: Stale Documentation Claims (HOLD)\n// Finds active (unsuperseded) DocClaims whose target File was touched by a\n// Commit in this Release after the claim was verified or with a changed SHA-256.\nMATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[doc:DOCUMENTS]-(claim:DocClaim)\nWHERE NOT EXISTS {\n    MATCH (:DocClaim)-[:SUPERSEDES]->(claim)\n  }\n  AND (\n    c.committed_at > claim.verified_at\n    OR (coalesce(doc.source_sha, claim.source_sha, '') <> '' AND coalesce(doc.source_sha, claim.source_sha) <> f.sha256)\n  )\nRETURN DISTINCT\n  claim.id AS claim_id,\n  claim.doc_path AS doc_path,\n  claim.claim_text AS claim_text,\n  claim.verified_at AS verified_at,\n  f.path AS file_path,\n  c.id AS commit_id,\n  c.committed_at AS committed_at,\n  ['DocClaim:' + claim.id, 'File:' + f.path, 'Commit:' + c.id, 'Release:' + r.id] AS path\nORDER BY claim_id ASC, file_path ASC, commit_id ASC;\n",
+      "file": "queries/stale_doc_claims.cypher",
+      "name": "stale_doc_claims",
+      "sha256": "sha256:5ba01d680412ce4b6100394131232731c79e7d0f36689bdb7bb1a2c29edb7076"
+    },
+    {
+      "cypher": "// Superseded reference evidence: one row per citing line and cited Decision.\n// Direct successors are \"replaced by\" evidence; no transitive governing claim.\nMATCH (claim:DocClaim)-[:REFERENCES]->(old_dec:Decision)\nWHERE NOT EXISTS { MATCH (:DocClaim)-[:SUPERSEDES]->(claim) }\nMATCH (new_dec:Decision)-[:SUPERSEDES]->(old_dec)\nWITH claim, old_dec, new_dec ORDER BY new_dec.id ASC\nWITH claim, old_dec, collect(new_dec) AS successors\nWITH claim, old_dec, successors,\n  [s IN coalesce(claim.section_references, []) WHERE s STARTS WITH old_dec.id + '§'] AS cited_sections,\n  reduce(refs = [], successor IN successors | refs + coalesce(successor.section_references, [])) AS all_sections\nWITH claim, old_dec, successors, cited_sections,\n  [s IN all_sections WHERE s STARTS WITH old_dec.id + '§'] AS replacement_sections\nWITH claim, old_dec, successors, cited_sections, replacement_sections,\n  CASE\n    WHEN coalesce(claim.historical,\n      toLower(replace(coalesce(claim.doc_path, ''), '\\\\', '/')) =~ '(^|.*/)(changelog[^/]*|history[^/]*|[^/]*release[-_ ]?notes[^/]*)$'\n      OR toLower(replace(coalesce(claim.doc_path, ''), '\\\\', '/')) =~ '(^|.*/)(archives?|changelogs?|release[-_ ]?notes)/.*'\n      OR toLower(coalesce(claim.line_text, claim.claim_text, '')) =~ '(?s)(^|.*[^a-z0-9_])(superseded|replaced|historical|formerly)([^a-z0-9_].*|$)'\n    ) THEN 'historical'\n    WHEN size(cited_sections) > 0 THEN\n      CASE WHEN any(s IN cited_sections WHERE s IN replacement_sections) THEN 'clause_match' ELSE 'clause_untouched' END\n    WHEN size(successors) > 1 OR size(replacement_sections) > 0 THEN 'partial_review'\n    ELSE 'superseded_single'\n  END AS classification\nRETURN\n  claim.id AS claim_id,\n  claim.doc_path AS doc_path,\n  claim.line_number AS line_number,\n  coalesce(claim.line_text, claim.claim_text, '') AS line_text,\n  old_dec.id AS superseded_decision_id,\n  old_dec.title AS superseded_decision_title,\n  CASE WHEN size(successors) = 1 THEN successors[0].id ELSE '' END AS superseding_decision_id,\n  CASE WHEN size(successors) = 1 THEN successors[0].title ELSE '' END AS superseding_decision_title,\n  [successor IN successors | successor.id] AS replaced_by,\n  [successor IN successors | successor.title] AS direct_successor_titles,\n  cited_sections AS cited_sections,\n  replacement_sections AS replacement_sections,\n  classification AS classification,\n  classification IN ['superseded_single', 'clause_match'] AS hold,\n  CASE WHEN classification IN ['superseded_single', 'clause_match'] THEN 'HOLD' ELSE 'review candidate' END AS disposition,\n  ['DocClaim:' + claim.id, 'Decision:' + old_dec.id] +\n    CASE WHEN size(successors) = 1 THEN ['Decision:' + successors[0].id] ELSE [] END AS path\nORDER BY claim_id ASC, superseded_decision_id ASC;\n",
+      "file": "queries/superseded_references.cypher",
+      "name": "superseded_references",
+      "sha256": "sha256:72bf16f472d8a2612acae7172c5b37eb74964a5978fc68d0951eadaa7eb09023"
+    },
+    {
+      "cypher": "// Query 5: Untested High-Risk Surface (HOLD)\n// Finds high-risk Files touched by a Commit in this Release that have no\n// passing TestSuite covering them.\nMATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)\nWHERE f.risk_tier = 'high'\n  AND NOT EXISTS {\n    MATCH (t:TestSuite {status: 'passed'})-[:COVERS]->(f)\n  }\nRETURN DISTINCT\n  f.path AS file_path,\n  f.risk_tier AS risk_tier,\n  c.id AS commit_id,\n  ['Release:' + r.id, 'Commit:' + c.id, 'File:' + f.path] AS path\nORDER BY file_path ASC, commit_id ASC;\n",
+      "file": "queries/untested_risk_surface.cypher",
+      "name": "untested_risk_surface",
+      "sha256": "sha256:a665ce5eea1113c4c1cecdb37e83d7c3489b938f64c34ec850b49a86f2e5430a"
+    },
+    {
+      "cypher": "// Query 6: Release Blast Radius Summary\n// Aggregates reachable nodes across commits, files, symbols, doc claims,\n// test suites, findings, decisions, and artifacts for the release.\nMATCH (r:Release {id: $release_id})\nOPTIONAL MATCH (r)-[:INCLUDES]->(c:Commit)\nOPTIONAL MATCH (c)-[:TOUCHES]->(f:File)\nOPTIONAL MATCH (f)-[:DEFINES]->(s:Symbol)\nOPTIONAL MATCH (r)-[:BUILDS]->(a:Artifact)\nRETURN\n  r.id AS release_id,\n  COUNT(DISTINCT c) AS commits,\n  COUNT(DISTINCT f) AS files,\n  COUNT(DISTINCT s) AS symbols,\n  COUNT { MATCH (:DocClaim) } AS doc_claims,\n  COUNT { MATCH (:TestSuite) } AS test_suites,\n  COUNT { MATCH (:Finding) } AS findings,\n  COUNT { MATCH (:Decision) } AS decisions,\n  COUNT(DISTINCT a) AS artifacts;\n",
+      "file": "queries/blast_radius_summary.cypher",
+      "name": "blast_radius_summary",
+      "sha256": "sha256:641cd98a81388c989c16e76d2b188d387afbacfc02cf4de55b5523868e221c8d"
+    }
+  ],
+  "evidence_states": {
+    "artifact_provenance_drift": "UNKNOWN",
+    "stale_doc_claims": "UNKNOWN",
+    "superseded_references": "PASS",
+    "untested_risk_surface": "UNKNOWN",
+    "unwaived_blockers": "UNKNOWN"
+  },
+  "graph_digest": "sha256:32d5f8459804b8f22e3504e440caa54be28dfebe74b5fb96001cb772398861b2",
+  "not_checked": [
+    "unwaived_blockers",
+    "artifact_provenance_drift",
+    "stale_doc_claims",
+    "untested_risk_surface"
+  ],
+  "release_id": "git-b4f25a7",
+  "replay": false,
+  "schema": "release-check-report/1",
+  "strict_evidence": false,
+  "summary": {
+    "artifact_provenance_drift": 0,
+    "stale_doc_claims": 0,
+    "superseded_references": 0,
+    "untested_risk_surface": 340,
+    "unwaived_blockers": 0
+  },
+  "test_suite_status": {
+    "passed": 0,
+    "total": 0
+  },
+  "verdict": "HOLD",
+  "version": "b4f25a7"
+}

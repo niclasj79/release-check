@@ -263,7 +263,7 @@ What points that way so far: on Relate's own repo, re-deriving the verdict takes
 ## Limitations
 
 To be upfront about what works out of the box vs. what needs structured CI inputs:
-- **Zero-config `--from-git` alone** always builds the Git commit/file/symbol blast radius, flags untested high-risk files, and auto-discovers Markdown ADRs + superseded citations under `docs/adr/` (both YAML frontmatter and MADR/Nygard styles).
+- **Zero-config `--from-git` alone** always builds the Git commit/file/symbol blast radius, flags untested high-risk files, and auto-discovers Markdown ADRs + superseded citations under `docs/adr/` (YAML frontmatter, and `Status: Superseded by ADR-NNNN` bodies in numbered `NNNN-title.md` files). Supersession written as a Markdown link, and `adr001-` or date-prefixed file names, are not read yet: see the [zero-config runs on six public repositories](results/zero-config-2026-12-12/README.md).
 - **Security findings and test coverage** need standard CI outputs (`--sarif` from CodeQL/Semgrep/Trivy/Bandit/Ruff and `--junit` from pytest/cargo nextest/Jest). Missing evidence is never read as safe: each rule reports `PASS`, `FAIL` or `UNKNOWN` (evidence not supplied), touched high-risk files with no JUnit attached still HOLD, and `"strict_evidence": true` in the policy file turns any `UNKNOWN` into at least HOLD.
 - **Explicit waivers, doc-to-file SHA claims, and build-artifact input hashes** require either structured ADR/manifest metadata or an optional `--policy` overlay JSON (see [`examples/self-check-policy.json`](examples/self-check-policy.json)).
 - **Symbol extraction** currently parses Python (stdlib `ast`), Rust, and TypeScript/JavaScript; other languages are tracked at the file + SHA-256 level.
