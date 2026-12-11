@@ -1,0 +1,1090 @@
+{
+  "backend": "relate-sdk",
+  "blast_radius": {
+    "artifacts": 0,
+    "commits": 15,
+    "decisions": 0,
+    "doc_claims": 0,
+    "files": 62,
+    "findings": 0,
+    "symbols": 0,
+    "test_suites": 0
+  },
+  "checks": {
+    "artifact_provenance_drift": {
+      "count": 0,
+      "hits": [],
+      "not_checked_reason": "no Artifact with a recorded input digest (DERIVES_FROM input_sha256)",
+      "severity": "NO_GO"
+    },
+    "stale_doc_claims": {
+      "count": 0,
+      "hits": [],
+      "not_checked_reason": "no DocClaim with documented target files and a verification time",
+      "severity": "HOLD"
+    },
+    "superseded_references": {
+      "class_counts": {},
+      "count": 0,
+      "hits": [],
+      "not_checked_reason": "no Decision nodes",
+      "review_candidates": [],
+      "review_count": 0,
+      "severity": "HOLD"
+    },
+    "untested_risk_surface": {
+      "count": 97,
+      "count_label": "high-risk files with no JUnit attached",
+      "hits": [
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/GraphSageModelTrainer.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/GraphSageModelTrainer.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/GraphSageModelTrainer.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/GraphSageModelTrainer.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSage.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSage.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSage.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSage.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSageModelResolver.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSageModelResolver.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSageTrain.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSageTrain.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSageTrain.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSageTrain.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/MultiLabelGraphSageTrain.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/MultiLabelGraphSageTrain.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/MultiLabelGraphSageTrain.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/MultiLabelGraphSageTrain.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/SingleLabelGraphSageTrain.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/SingleLabelGraphSageTrain.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/SingleLabelGraphSageTrain.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:algo/src/main/java/org/neo4j/gds/embeddings/graphsage/algo/SingleLabelGraphSageTrain.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "algo/src/test/java/org/neo4j/gds/embeddings/graphsage/GraphSageTest.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:algo/src/test/java/org/neo4j/gds/embeddings/graphsage/GraphSageTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "algo/src/test/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSageAlgorithmFactoryTest.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:algo/src/test/java/org/neo4j/gds/embeddings/graphsage/algo/GraphSageAlgorithmFactoryTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageModelCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageModelCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageModelCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageModelCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageTrainWriteToDiskStep.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageTrainWriteToDiskStep.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageTrainWriteToDiskStep.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageTrainWriteToDiskStep.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageValidationHook.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageValidationHook.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageValidationHook.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/GraphSageValidationHook.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingAlgorithms.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingAlgorithms.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingAlgorithms.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingAlgorithms.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingAlgorithmsTrainModeBusinessFacade.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingAlgorithmsTrainModeBusinessFacade.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingAlgorithmsTrainModeBusinessFacade.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingAlgorithmsTrainModeBusinessFacade.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingBusinessAlgorithms.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingBusinessAlgorithms.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingBusinessAlgorithms.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:applications/algorithms/node-embeddings/src/main/java/org/neo4j/gds/applications/algorithms/embeddings/NodeEmbeddingBusinessAlgorithms.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/CatalogModelContainer.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/CatalogModelContainer.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/CatalogModelContainer.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/CatalogModelContainer.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/CustomInfo.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/CustomInfo.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "098f07d",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:098f07d",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "2d22950",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:2d22950",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "ad0fc47",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:ad0fc47",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b698937",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b698937",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "db87a12",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:db87a12",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/Model.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "add80d0",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:add80d0",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "7363ce4",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelHash.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:7363ce4",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelHash.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "098f07d",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelKey.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:098f07d",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelKey.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "098f07d",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelMetaData.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:098f07d",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelMetaData.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "31abcb8",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelMetaData.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:31abcb8",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelMetaData.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelMetaData.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelMetaData.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "ad0fc47",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelMetaData.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:ad0fc47",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/ModelMetaData.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/TestCustomInfo.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/TestCustomInfo.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "098f07d",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/TypedModel.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:098f07d",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/TypedModel.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/TypedModel.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/TypedModel.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "db87a12",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/TypedModel.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:db87a12",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/TypedModel.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "fb4585a",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/TypedModel.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:fb4585a",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/TypedModel.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/UserCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/UserCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "add80d0",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/UserCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:add80d0",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/UserCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "db87a12",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/UserCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:db87a12",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/UserCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "2d22950",
+          "file_path": "model-catalog-api/src/main/java/org/neo4j/gds/core/model/catalog/ModelMetadata.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:2d22950",
+            "File:model-catalog-api/src/main/java/org/neo4j/gds/core/model/catalog/ModelMetadata.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenModelCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenModelCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "add80d0",
+          "file_path": "open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenModelCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:add80d0",
+            "File:open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenModelCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "78d7efa",
+          "file_path": "open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenUserCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:78d7efa",
+            "File:open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenUserCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenUserCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenUserCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "add80d0",
+          "file_path": "open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenUserCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:add80d0",
+            "File:open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenUserCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "db87a12",
+          "file_path": "open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenUserCatalog.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:db87a12",
+            "File:open-model-catalog/src/main/java/org/neo4j/gds/core/model/OpenUserCatalog.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "open-model-catalog/src/test/java/org/neo4j/gds/core/model/OpenModelCatalogTest.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:open-model-catalog/src/test/java/org/neo4j/gds/core/model/OpenModelCatalogTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "add80d0",
+          "file_path": "open-model-catalog/src/test/java/org/neo4j/gds/core/model/OpenModelCatalogTest.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:add80d0",
+            "File:open-model-catalog/src/test/java/org/neo4j/gds/core/model/OpenModelCatalogTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b698937",
+          "file_path": "open-model-catalog/src/test/java/org/neo4j/gds/core/model/OpenModelCatalogTest.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b698937",
+            "File:open-model-catalog/src/test/java/org/neo4j/gds/core/model/OpenModelCatalogTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "pipeline/src/main/java/org/neo4j/gds/ml/pipeline/linkPipeline/LinkPredictionModelInfo.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:pipeline/src/main/java/org/neo4j/gds/ml/pipeline/linkPipeline/LinkPredictionModelInfo.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45df742",
+          "file_path": "pipeline/src/main/java/org/neo4j/gds/ml/pipeline/linkPipeline/LinkPredictionTrainingPipeline.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:45df742",
+            "File:pipeline/src/main/java/org/neo4j/gds/ml/pipeline/linkPipeline/LinkPredictionTrainingPipeline.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "ad0fc47",
+          "file_path": "pipeline/src/main/java/org/neo4j/gds/ml/pipeline/linkPipeline/LinkPredictionTrainingPipeline.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:ad0fc47",
+            "File:pipeline/src/main/java/org/neo4j/gds/ml/pipeline/linkPipeline/LinkPredictionTrainingPipeline.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "pipeline/src/main/java/org/neo4j/gds/ml/pipeline/linkPipeline/train/LinkPredictionTrainPipelineExecutor.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:pipeline/src/main/java/org/neo4j/gds/ml/pipeline/linkPipeline/train/LinkPredictionTrainPipelineExecutor.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/classification/train/NodeClassificationModelResult.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/classification/train/NodeClassificationModelResult.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/classification/train/NodeClassificationPipelineModelInfo.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/classification/train/NodeClassificationPipelineModelInfo.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/classification/train/NodeClassificationToModelConverter.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/classification/train/NodeClassificationToModelConverter.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/regression/NodeRegressionPipelineModelInfo.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/regression/NodeRegressionPipelineModelInfo.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/regression/NodeRegressionToModelConverter.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/regression/NodeRegressionToModelConverter.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/regression/NodeRegressionTrainResult.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:pipeline/src/main/java/org/neo4j/gds/ml/pipeline/nodePipeline/regression/NodeRegressionTrainResult.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "45df742",
+          "file_path": "pipeline/src/test/java/org/neo4j/gds/ml/pipeline/linkPipeline/LinkPredictionTrainingPipelineTest.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:45df742",
+            "File:pipeline/src/test/java/org/neo4j/gds/ml/pipeline/linkPipeline/LinkPredictionTrainingPipelineTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "2d22950",
+          "file_path": "pipeline/src/test/java/org/neo4j/gds/ml/pipeline/nodePipeline/classification/train/NodeClassificationToModelConverterTest.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:2d22950",
+            "File:pipeline/src/test/java/org/neo4j/gds/ml/pipeline/nodePipeline/classification/train/NodeClassificationToModelConverterTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "2d22950",
+          "file_path": "pipeline/src/test/java/org/neo4j/gds/ml/pipeline/nodePipeline/regression/NodeRegressionToModelConverterTest.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:2d22950",
+            "File:pipeline/src/test/java/org/neo4j/gds/ml/pipeline/nodePipeline/regression/NodeRegressionToModelConverterTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "1e8c8d8",
+          "file_path": "procedures/algorithms-facade/src/main/java/org/neo4j/gds/procedures/algorithms/embeddings/GraphSageResultBuilderForTrainMode.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:1e8c8d8",
+            "File:procedures/algorithms-facade/src/main/java/org/neo4j/gds/procedures/algorithms/embeddings/GraphSageResultBuilderForTrainMode.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/algorithms-facade/src/main/java/org/neo4j/gds/procedures/algorithms/embeddings/GraphSageResultBuilderForTrainMode.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/algorithms-facade/src/main/java/org/neo4j/gds/procedures/algorithms/embeddings/GraphSageResultBuilderForTrainMode.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/machine-learning/src/main/java/org/neo4j/gds/ml/linkmodels/pipeline/LinkPredictionPipelineCompanion.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/machine-learning/src/main/java/org/neo4j/gds/ml/linkmodels/pipeline/LinkPredictionPipelineCompanion.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "procedures/machine-learning/src/main/java/org/neo4j/gds/ml/pipeline/node/NodePropertyPredictPipelineFilterUtil.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:procedures/machine-learning/src/main/java/org/neo4j/gds/ml/pipeline/node/NodePropertyPredictPipelineFilterUtil.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "add80d0",
+          "file_path": "procedures/machine-learning/src/main/java/org/neo4j/gds/ml/pipeline/node/NodePropertyPredictPipelineFilterUtil.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:add80d0",
+            "File:procedures/machine-learning/src/main/java/org/neo4j/gds/ml/pipeline/node/NodePropertyPredictPipelineFilterUtil.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/machine-learning/src/test/java/org/neo4j/gds/ml/pipeline/node/classification/predict/NodeClassificationPipelinePredictProcTestUtil.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/machine-learning/src/test/java/org/neo4j/gds/ml/pipeline/node/classification/predict/NodeClassificationPipelinePredictProcTestUtil.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/machine-learning/src/test/java/org/neo4j/gds/ml/pipeline/node/classification/predict/NodeClassificationPredictPipelineExecutorTest.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/machine-learning/src/test/java/org/neo4j/gds/ml/pipeline/node/classification/predict/NodeClassificationPredictPipelineExecutorTest.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade-api/src/main/java/org/neo4j/gds/procedures/pipelines/LinkPredictionTrainResult.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade-api/src/main/java/org/neo4j/gds/procedures/pipelines/LinkPredictionTrainResult.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade-api/src/main/java/org/neo4j/gds/procedures/pipelines/MLTrainResult.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade-api/src/main/java/org/neo4j/gds/procedures/pipelines/MLTrainResult.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade-api/src/main/java/org/neo4j/gds/procedures/pipelines/NodeClassificationPipelineTrainResult.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade-api/src/main/java/org/neo4j/gds/procedures/pipelines/NodeClassificationPipelineTrainResult.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade-api/src/main/java/org/neo4j/gds/procedures/pipelines/NodeRegressionPipelineTrainResult.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade-api/src/main/java/org/neo4j/gds/procedures/pipelines/NodeRegressionPipelineTrainResult.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/LinkPredictionPipelineEstimator.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/LinkPredictionPipelineEstimator.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/ModelPersister.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/ModelPersister.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeClassificationPredictConfigPreProcessor.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeClassificationPredictConfigPreProcessor.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "add80d0",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeClassificationPredictConfigPreProcessor.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:add80d0",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeClassificationPredictConfigPreProcessor.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeClassificationPredictPipelineEstimator.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeClassificationPredictPipelineEstimator.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeClassificationPredictPipelineExecutor.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeClassificationPredictPipelineExecutor.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "8f81bdd",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeRegressionPredictConfigPreProcessor.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:8f81bdd",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeRegressionPredictConfigPreProcessor.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "add80d0",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeRegressionPredictConfigPreProcessor.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:add80d0",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/NodeRegressionPredictConfigPreProcessor.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/PipelineApplications.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/PipelineApplications.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/TrainedLPPipelineModel.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/TrainedLPPipelineModel.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/TrainedNCPipelineModel.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/TrainedNCPipelineModel.java"
+          ],
+          "risk_tier": "high"
+        },
+        {
+          "commit_id": "b2e9ba9",
+          "file_path": "procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/TrainedNRPipelineModel.java",
+          "path": [
+            "Release:git-76a1681",
+            "Commit:b2e9ba9",
+            "File:procedures/pipelines-facade/src/main/java/org/neo4j/gds/procedures/pipelines/TrainedNRPipelineModel.java"
+          ],
+          "risk_tier": "high"
+        }
+      ],
+      "not_checked_reason": "no TestSuite nodes with COVERS edges (no JUnit attached)",
+      "severity": "HOLD"
+    },
+    "unwaived_blockers": {
+      "count": 0,
+      "hits": [],
+      "not_checked_reason": "no Finding nodes or SARIF supplied",
+      "severity": "NO_GO"
+    }
+  },
+  "cypher_queries": [
+    {
+      "cypher": "// Query 1: Unwaived Critical/High Blockers (NO_GO)\n// Multi-hop traversal: Release -> Commit -> File <- Finding, excluding findings\n// covered by an active (unsuperseded, non-expired) Decision -[:WAIVES]-> Finding.\nMATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[:FLAGS]-(finding:Finding)\nWHERE finding.severity IN ['critical', 'high']\n  AND NOT EXISTS {\n    MATCH (d:Decision)-[:WAIVES]->(finding)\n    WHERE (d.expires_at IS NULL OR d.expires_at = '' OR d.expires_at >= r.created_at)\n      AND NOT EXISTS {\n        MATCH (:Decision)-[:SUPERSEDES]->(d)\n      }\n  }\nRETURN DISTINCT\n  finding.id AS finding_id,\n  finding.severity AS severity,\n  finding.title AS title,\n  f.path AS file_path,\n  c.id AS commit_id,\n  ['Release:' + r.id, 'Commit:' + c.id, 'File:' + f.path, 'Finding:' + finding.id] AS path\nORDER BY severity ASC, finding_id ASC, file_path ASC, commit_id ASC;\n",
+      "file": "queries/unwaived_blockers.cypher",
+      "name": "unwaived_blockers",
+      "sha256": "sha256:91bbb1c5f930636a1dfa1c091987c42ed09c8f6c6386a12efd2573eeddd7004d"
+    },
+    {
+      "cypher": "// Query 2: Artifact Provenance Drift (NO_GO)\n// Finds release build artifacts whose recorded input_sha256 no longer matches\n// the current SHA-256 of the source File they derive from.\nMATCH (r:Release {id: $release_id})-[:BUILDS]->(a:Artifact)-[dep:DERIVES_FROM]->(f:File)\nWHERE dep.input_sha256 <> f.sha256\nRETURN DISTINCT\n  a.id AS artifact_id,\n  a.name AS artifact_name,\n  f.path AS file_path,\n  dep.input_sha256 AS artifact_input_sha256,\n  f.sha256 AS current_file_sha256,\n  ['Release:' + r.id, 'Artifact:' + a.id, 'File:' + f.path] AS path\nORDER BY artifact_id ASC, file_path ASC;\n",
+      "file": "queries/artifact_provenance_drift.cypher",
+      "name": "artifact_provenance_drift",
+      "sha256": "sha256:bbdc678b9d53d9f74267990cb2af8e20242d5c61f20b0d53425210dd59e8297f"
+    },
+    {
+      "cypher": "// Query 3: Stale Documentation Claims (HOLD)\n// Finds active (unsuperseded) DocClaims whose target File was touched by a\n// Commit in this Release after the claim was verified or with a changed SHA-256.\nMATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)<-[doc:DOCUMENTS]-(claim:DocClaim)\nWHERE NOT EXISTS {\n    MATCH (:DocClaim)-[:SUPERSEDES]->(claim)\n  }\n  AND (\n    c.committed_at > claim.verified_at\n    OR (coalesce(doc.source_sha, claim.source_sha, '') <> '' AND coalesce(doc.source_sha, claim.source_sha) <> f.sha256)\n  )\nRETURN DISTINCT\n  claim.id AS claim_id,\n  claim.doc_path AS doc_path,\n  claim.claim_text AS claim_text,\n  claim.verified_at AS verified_at,\n  f.path AS file_path,\n  c.id AS commit_id,\n  c.committed_at AS committed_at,\n  ['DocClaim:' + claim.id, 'File:' + f.path, 'Commit:' + c.id, 'Release:' + r.id] AS path\nORDER BY claim_id ASC, file_path ASC, commit_id ASC;\n",
+      "file": "queries/stale_doc_claims.cypher",
+      "name": "stale_doc_claims",
+      "sha256": "sha256:5ba01d680412ce4b6100394131232731c79e7d0f36689bdb7bb1a2c29edb7076"
+    },
+    {
+      "cypher": "// Superseded reference evidence: one row per citing line and cited Decision.\n// Direct successors are \"replaced by\" evidence; no transitive governing claim.\nMATCH (claim:DocClaim)-[:REFERENCES]->(old_dec:Decision)\nWHERE NOT EXISTS { MATCH (:DocClaim)-[:SUPERSEDES]->(claim) }\nMATCH (new_dec:Decision)-[:SUPERSEDES]->(old_dec)\nWITH claim, old_dec, new_dec ORDER BY new_dec.id ASC\nWITH claim, old_dec, collect(new_dec) AS successors\nWITH claim, old_dec, successors,\n  [s IN coalesce(claim.section_references, []) WHERE s STARTS WITH old_dec.id + '§'] AS cited_sections,\n  reduce(refs = [], successor IN successors | refs + coalesce(successor.section_references, [])) AS all_sections\nWITH claim, old_dec, successors, cited_sections,\n  [s IN all_sections WHERE s STARTS WITH old_dec.id + '§'] AS replacement_sections\nWITH claim, old_dec, successors, cited_sections, replacement_sections,\n  CASE\n    WHEN coalesce(claim.historical,\n      toLower(replace(coalesce(claim.doc_path, ''), '\\\\', '/')) =~ '(^|.*/)(changelog[^/]*|history[^/]*|[^/]*release[-_ ]?notes[^/]*)$'\n      OR toLower(replace(coalesce(claim.doc_path, ''), '\\\\', '/')) =~ '(^|.*/)(archives?|changelogs?|release[-_ ]?notes)/.*'\n      OR toLower(coalesce(claim.line_text, claim.claim_text, '')) =~ '(?s)(^|.*[^a-z0-9_])(superseded|replaced|historical|formerly)([^a-z0-9_].*|$)'\n    ) THEN 'historical'\n    WHEN size(cited_sections) > 0 THEN\n      CASE WHEN any(s IN cited_sections WHERE s IN replacement_sections) THEN 'clause_match' ELSE 'clause_untouched' END\n    WHEN size(successors) > 1 OR size(replacement_sections) > 0 THEN 'partial_review'\n    ELSE 'superseded_single'\n  END AS classification\nRETURN\n  claim.id AS claim_id,\n  claim.doc_path AS doc_path,\n  claim.line_number AS line_number,\n  coalesce(claim.line_text, claim.claim_text, '') AS line_text,\n  old_dec.id AS superseded_decision_id,\n  old_dec.title AS superseded_decision_title,\n  CASE WHEN size(successors) = 1 THEN successors[0].id ELSE '' END AS superseding_decision_id,\n  CASE WHEN size(successors) = 1 THEN successors[0].title ELSE '' END AS superseding_decision_title,\n  [successor IN successors | successor.id] AS replaced_by,\n  [successor IN successors | successor.title] AS direct_successor_titles,\n  cited_sections AS cited_sections,\n  replacement_sections AS replacement_sections,\n  classification AS classification,\n  classification IN ['superseded_single', 'clause_match'] AS hold,\n  CASE WHEN classification IN ['superseded_single', 'clause_match'] THEN 'HOLD' ELSE 'review candidate' END AS disposition,\n  ['DocClaim:' + claim.id, 'Decision:' + old_dec.id] +\n    CASE WHEN size(successors) = 1 THEN ['Decision:' + successors[0].id] ELSE [] END AS path\nORDER BY claim_id ASC, superseded_decision_id ASC;\n",
+      "file": "queries/superseded_references.cypher",
+      "name": "superseded_references",
+      "sha256": "sha256:72bf16f472d8a2612acae7172c5b37eb74964a5978fc68d0951eadaa7eb09023"
+    },
+    {
+      "cypher": "// Query 5: Untested High-Risk Surface (HOLD)\n// Finds high-risk Files touched by a Commit in this Release that have no\n// passing TestSuite covering them.\nMATCH (r:Release {id: $release_id})-[:INCLUDES]->(c:Commit)-[:TOUCHES]->(f:File)\nWHERE f.risk_tier = 'high'\n  AND NOT EXISTS {\n    MATCH (t:TestSuite {status: 'passed'})-[:COVERS]->(f)\n  }\nRETURN DISTINCT\n  f.path AS file_path,\n  f.risk_tier AS risk_tier,\n  c.id AS commit_id,\n  ['Release:' + r.id, 'Commit:' + c.id, 'File:' + f.path] AS path\nORDER BY file_path ASC, commit_id ASC;\n",
+      "file": "queries/untested_risk_surface.cypher",
+      "name": "untested_risk_surface",
+      "sha256": "sha256:a665ce5eea1113c4c1cecdb37e83d7c3489b938f64c34ec850b49a86f2e5430a"
+    },
+    {
+      "cypher": "// Query 6: Release Blast Radius Summary\n// Aggregates reachable nodes across commits, files, symbols, doc claims,\n// test suites, findings, decisions, and artifacts for the release.\nMATCH (r:Release {id: $release_id})\nOPTIONAL MATCH (r)-[:INCLUDES]->(c:Commit)\nOPTIONAL MATCH (c)-[:TOUCHES]->(f:File)\nOPTIONAL MATCH (f)-[:DEFINES]->(s:Symbol)\nOPTIONAL MATCH (r)-[:BUILDS]->(a:Artifact)\nRETURN\n  r.id AS release_id,\n  COUNT(DISTINCT c) AS commits,\n  COUNT(DISTINCT f) AS files,\n  COUNT(DISTINCT s) AS symbols,\n  COUNT { MATCH (:DocClaim) } AS doc_claims,\n  COUNT { MATCH (:TestSuite) } AS test_suites,\n  COUNT { MATCH (:Finding) } AS findings,\n  COUNT { MATCH (:Decision) } AS decisions,\n  COUNT(DISTINCT a) AS artifacts;\n",
+      "file": "queries/blast_radius_summary.cypher",
+      "name": "blast_radius_summary",
+      "sha256": "sha256:641cd98a81388c989c16e76d2b188d387afbacfc02cf4de55b5523868e221c8d"
+    }
+  ],
+  "evidence_states": {
+    "artifact_provenance_drift": "UNKNOWN",
+    "stale_doc_claims": "UNKNOWN",
+    "superseded_references": "UNKNOWN",
+    "untested_risk_surface": "UNKNOWN",
+    "unwaived_blockers": "UNKNOWN"
+  },
+  "graph_digest": "sha256:7f647773707157e4e7da57a5a07c244a67c175c2a9401c87d6a0e9c76b88dbb2",
+  "not_checked": [
+    "unwaived_blockers",
+    "artifact_provenance_drift",
+    "stale_doc_claims",
+    "superseded_references",
+    "untested_risk_surface"
+  ],
+  "release_id": "git-76a1681",
+  "replay": false,
+  "schema": "release-check-report/1",
+  "strict_evidence": false,
+  "summary": {
+    "artifact_provenance_drift": 0,
+    "stale_doc_claims": 0,
+    "superseded_references": 0,
+    "untested_risk_surface": 97,
+    "unwaived_blockers": 0
+  },
+  "test_suite_status": {
+    "passed": 0,
+    "total": 0
+  },
+  "verdict": "HOLD",
+  "version": "76a1681"
+}
