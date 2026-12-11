@@ -446,10 +446,13 @@ def test_scan_git_repository_with_real_commits_symbols_and_policy_overlay(tmp_pa
     assert file_node.properties["risk_tier"] == "high"
 
     bare_out = tmp_path / "bare.json"
+    # No JUnit attached: still HOLD (could not verify is not a pass); state is UNKNOWN.
     assert main(["check", str(repo), "--from-git", "--replay", "--out", str(bare_out)]) == 2
     bare_rep = json.loads(bare_out.read_text(encoding="utf-8"))
     assert bare_rep["verdict"] == "HOLD"
     assert bare_rep["summary"]["untested_risk_surface"] == 1
+    assert bare_rep["evidence_states"]["untested_risk_surface"] == "UNKNOWN"
+    assert "untested_risk_surface" in bare_rep["not_checked"]
 
     # Policy overlay adding a passing test suite clears HOLD -> GO
     policy_path = tmp_path / "policy-go.json"
