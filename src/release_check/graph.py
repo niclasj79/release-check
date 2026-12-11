@@ -936,6 +936,74 @@ def extract_minimal_proof_graph(
                     if graph.get_node(lbl, nid) is not None:
                         kept_nodes.add((lbl, nid))
 
+    # Keep the evidence each rule's presence check reads, so a rule that was
+    # checked in the full release is still checked (PASS) in the proof. Without
+    # this a strict clean GO would re-evaluate as HOLD (all rules UNKNOWN).
+    from release_check.verdict import (  # local import: verdict imports this module
+        _evidence_present,
+        release_artifact_witnesses,
+        release_finding_paths,
+    )
+
+    def _trial() -> ReleaseGraph:
+        trial = ReleaseGraph(release_id=graph.release_id, version=graph.version)
+        for node in graph.nodes():
+            if (node.label, node.node_id) in kept_nodes:
+                trial.add_node(node.label, node.node_id, **{k: v for k, v in node.properties.items() if k != "id"})
+        for edge in graph.edges():
+            if (edge.src_label, edge.src_id) in kept_nodes and (edge.dst_label, edge.dst_id) in kept_nodes:
+                trial.add_edge(edge.rel_type, edge.src_label, edge.src_id, edge.dst_label, edge.dst_id, **edge.properties)
+        return trial
+
+    release_node = graph.get_node("Release", graph.release_id)
+    sarif_supplied = bool(release_node and release_node.properties.get("sarif_supplied") is True)
+    states = report.get("evidence_states") or {}
+    for rule in ("unwaived_blockers", "artifact_provenance_drift", "stale_doc_claims",
+                 "superseded_references", "untested_risk_surface"):
+        if states.get(rule, "UNKNOWN") == "UNKNOWN" or _evidence_present(_trial(), rule, sarif_supplied):
+            continue
+        if rule == "unwaived_blockers":
+            paths = release_finding_paths(graph)
+            if paths:
+                fid, cid, fpath = paths[0]
+                kept_nodes.update({("Finding", fid), ("Commit", cid), ("File", fpath), ("Release", graph.release_id)})
+                surfaced_findings.add(fid)  # keeps its waiver lineage so it stays non-hit
+        elif rule == "artifact_provenance_drift":
+            pairs = release_artifact_witnesses(graph)
+            if pairs:
+                kept_nodes.update({("Artifact", pairs[0][0]), ("File", pairs[0][1])})
+        elif rule == "stale_doc_claims":
+            documented: dict[str, list[str]] = {}
+            for e in graph.edges("DOCUMENTS"):
+                documented.setdefault(e.src_id, []).append(e.dst_id)
+            superseded = {e.dst_id for e in graph.edges("SUPERSEDES") if e.dst_label == "DocClaim"}
+            claims = [
+                n.node_id for n in graph.nodes("DocClaim")
+                if n.node_id in documented and str(n.properties.get("verified_at", ""))
+            ]
+            claims.sort(key=lambda c: (c in superseded, c))
+            if claims:
+                kept_nodes.add(("DocClaim", claims[0]))
+                kept_nodes.add(("File", documented[claims[0]][0]))
+                if claims[0] in superseded:  # keep its superseders so it is not newly active
+                    kept_nodes.update(
+                        ("DocClaim", e.src_id) for e in graph.edges("SUPERSEDES")
+                        if e.dst_label == "DocClaim" and e.dst_id == claims[0]
+                    )
+        elif rule == "superseded_references":
+            involved = {e.src_id for e in graph.edges("SUPERSEDES")} | {e.dst_id for e in graph.edges("SUPERSEDES")}
+            referenced = {e.dst_id for e in graph.edges("REFERENCES")}
+            decs = sorted(
+                (n.node_id for n in graph.nodes("Decision")),
+                key=lambda d: (d in referenced, d in involved, d),
+            )
+            if decs:
+                kept_nodes.add(("Decision", decs[0]))
+        elif rule == "untested_risk_surface":
+            covers = sorted((e.src_id, e.dst_id) for e in graph.edges("COVERS") if e.src_label == "TestSuite")
+            if covers:
+                kept_nodes.update({("TestSuite", covers[0][0]), ("File", covers[0][1])})
+
     # Preserve revoked/expired waiver lineage for surfaced findings so explain() stays causal
     superseding_of: dict[str, list[str]] = {}
     for e in graph.edges("SUPERSEDES"):

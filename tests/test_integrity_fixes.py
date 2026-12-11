@@ -165,3 +165,35 @@ def test_failed_export_removes_only_its_own_temp_and_keeps_lookalikes(tmp_path: 
     capsys.readouterr()
     assert all(f.read_text(encoding="utf-8") == "keep me" for f in lookalikes)
     assert sorted(p.name for p in tmp_path.iterdir()) == sorted(f.name for f in lookalikes)
+
+
+@pytest.mark.parametrize("fixture, verdict, code", [("clean_release", "GO", 0)])
+@pytest.mark.parametrize("suffix", [".json", ".rl"])
+def test_strict_clean_go_exports_a_proof_that_reproduces_go(tmp_path: Path, capsys, fixture, verdict, code, suffix) -> None:
+    root = Path(__file__).resolve().parents[1]
+    policy = tmp_path / "strict.json"
+    policy.write_text(json.dumps({"strict_evidence": True}), encoding="utf-8")
+    out = tmp_path / f"proof{suffix}"
+    assert main(["check", str(root / "fixture_repo" / fixture), "--policy", str(policy),
+                 "--export-proof", str(out), "--format", "json"]) == code
+    report = json.loads(capsys.readouterr().out)
+    assert report["verdict"] == verdict and report["strict_evidence"] is True
+    assert out.is_file()
+    # the exported proof, re-checked on its own, is still strict and still clean
+    assert main(["check", str(out), "--policy", str(policy), "--format", "json"]) == code
+    again = json.loads(capsys.readouterr().out)
+    assert again["verdict"] == verdict
+    assert again["not_checked"] == []
+
+
+def test_strict_hold_proof_still_reproduces_hold(tmp_path: Path, capsys) -> None:
+    root = Path(__file__).resolve().parents[1]
+    policy = tmp_path / "strict.json"
+    policy.write_text(json.dumps({"strict_evidence": True}), encoding="utf-8")
+    out = tmp_path / "proof.rl"
+    assert main(["check", str(root / "fixture_repo" / "hold_release"), "--policy", str(policy),
+                 "--export-proof", str(out), "--format", "json"]) == 2
+    capsys.readouterr()
+    assert out.is_file()
+    assert main(["check", str(out), "--policy", str(policy), "--format", "json"]) == 2
+    assert json.loads(capsys.readouterr().out)["verdict"] == "HOLD"
