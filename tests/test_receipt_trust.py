@@ -226,3 +226,34 @@ def test_demo_genuine_receipt_matches_failing_database():
     report = evaluate_release(graph, replay=True)
     for field in ("release_id", "graph_digest", "summary", "verdict"):
         assert envelope["payload"][field] == report[field]
+
+
+def test_demo_generator_reproduces_all_three_states(tmp_path):
+    pytest.importorskip("relate")
+    import os, shutil, subprocess, sys
+
+    root = Path(__file__).resolve().parents[1]
+    dest = tmp_path / "demo" / "receipts"
+    dest.mkdir(parents=True)
+    shutil.copy(root / "demo" / "receipts" / "generate.py", dest / "generate.py")
+    shutil.copy(root / "demo" / "failing_release.rl", tmp_path / "demo" / "failing_release.rl")
+    env = dict(os.environ, PYTHONPATH=str(root / "src"))
+    subprocess.run([sys.executable, str(dest / "generate.py")], check=True, env=env, cwd=tmp_path)
+    anchors = [dest / "DEMO-public-key.pem"]
+    expected = {"genuine.json": "valid_trusted", "tampered.json": "invalid", "forged.json": "valid_untrusted"}
+    for name, status in expected.items():
+        envelope = json.loads((dest / name).read_text(encoding="utf-8"))
+        assert verify_verdict_receipt(envelope, trusted_keys=anchors)["status"] == status
+
+
+def test_browser_side_checker_agrees_on_committed_demo_receipts():
+    import shutil, subprocess
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node not installed")
+    root = Path(__file__).resolve().parents[1]
+    out = subprocess.run([node, str(root / "demo" / "receipts" / "check-demo.cjs")], capture_output=True, text=True, cwd=root, check=True).stdout
+    assert "genuine.json: valid_trusted" in out
+    assert "tampered.json: invalid" in out
+    assert "forged.json: valid_untrusted" in out
