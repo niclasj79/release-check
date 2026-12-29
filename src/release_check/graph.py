@@ -309,7 +309,10 @@ class ReleaseGraph:
 
 
 def default_queries_dir() -> Path:
-    """Locate the package's bundled ``queries/`` directory."""
+    """Locate the package's bundled ``queries/`` directory (wheel or source checkout)."""
+    packaged = Path(__file__).resolve().parent / "queries"
+    if packaged.is_dir():
+        return packaged
     pkg_root = Path(__file__).resolve().parents[2]
     return pkg_root / "queries"
 

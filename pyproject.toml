@@ -20,5 +20,13 @@ dev = ["pytest>=8.0", "cryptography>=42.0"]
 release-check = "release_check.cli:main"
 release-check-mcp = "release_check.mcp_server:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["release_check", "release_check.queries"]
+include-package-data = true
+
+[tool.setuptools.package-dir]
+release_check = "src/release_check"
+"release_check.queries" = "queries"
+
+[tool.setuptools.package-data]
+"release_check.queries" = ["*.cypher"]
